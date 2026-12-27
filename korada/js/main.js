@@ -1,0 +1,89 @@
+// KORADA – an open world survival game. This file starts everything and runs one frame after the other.
+import * as THREE from 'three';
+import { Gfx, U } from './gfx/gfx.js';
+import { initUniforms } from './gfx/uniforms.js';
+import { PRESETS, settings, saveSettings, store } from './core/settings.js';
+import { Input } from './core/input.js';
+import { Emitter, clamp, dist2, qaxis } from './core/util.js';
+import { loadAll } from './gfx/assets.js';
+import { Island } from './world/island.js';
+import { Sky } from './gfx/sky.js';
+import { Shadows } from './gfx/shadow.js';
+import { Terrain } from './gfx/terrain.js';
+import { Pipeline } from './gfx/pipeline.js';
+import { Water } from './gfx/water.js';
+import { Instances } from './gfx/instances.js';
+import { Flora } from './gfx/flora.js';
+import { Nature } from './world/nature.js';
+import { Physics } from './world/physics.js';
+import { Weather } from './world/weather.js';
+import { setLayers } from './gfx/kit.js';
+import { Chars } from './gfx/chars.js';
+import { Fx } from './gfx/fx.js';
+import { setModels } from './game/models.js';
+import { ViewModel } from './game/viewmodel.js';
+import { Inventory } from './game/inventory.js';
+import { Player } from './game/player.js';
+import { Combat } from './game/combat.js';
+import { Build, Ghost } from './game/build.js';
+import { Deploy } from './game/deploy.js';
+import { Usables, Drops, itemKind } from './game/use.js';
+import { Sites } from './world/sites.js';
+import { Mobs } from './game/ai.js';
+import { Events } from './game/events.js';
+import { Save } from './game/save.js';
+import { UI } from './ui/ui.js';
+import { Audio } from './audio/audio.js';
+
+const P = new URLSearchParams(location.search), T0 = performance.now(), TEST = P.has('test'), log = (...a) => { if (TEST || P.has('log')) console.log(((performance.now() - T0) / 1000).toFixed(1) + 's', ...a); };
+const G = Object.assign(new Emitter(), { THREE, U, mobs: [], time: 0, busyUI: false, paused: false, torchOn: false, test: TEST }); window.KORADA = G; if (TEST) window.K = G;
+const bar = document.getElementById('bar'), say = document.getElementById('loadtext'), step = (f, t) => { if (bar) bar.style.transform = `scaleX(${f})`; if (t && say) say.textContent = t; };
+const fail = (t) => { document.getElementById('load').classList.add('bad'); if (say) say.textContent = t; };
+const breathe = () => new Promise((r) => setTimeout(r));
+
+function preset(g) { const q = P.get('q') || settings.preset; if (PRESETS[q]) return q; const s = g.gpu, touch = matchMedia('(pointer: coarse)').matches; if (g.soft) return 'low'; if (touch) return /apple/i.test(s) ? 'medium' : 'low'; if (/rtx|radeon rx|radeon pro|apple m\d|arc a\d/i.test(s)) return 'high'; if (/intel|uhd|iris|mali|adreno/i.test(s)) return 'medium'; return /nvidia|geforce|radeon|amd/i.test(s) ? 'high' : 'medium'; }
+
+async function boot() {
+  const cv = document.getElementById('view'); let g; try { g = new Gfx(cv); } catch { fail('Tarayıcın WebGL 2 açamadı. Güncel Chrome, Edge ya da Firefox ile dene ve donanım hızlandırmayı aç.'); return; } if (!g.gl.createVertexArray) { fail('Bu oyun için WebGL 2 gerekiyor.'); return; }
+  initUniforms(); const name = preset(g), q = { ...PRESETS[name] }; if (P.has('tex')) q.tex = +P.get('tex'); Object.assign(G, { gfx: g, q, preset: name }); log('gpu', g.gpu, name); step(0.02, 'Ada yükleniyor'); const A = await loadAll(g, q, (f) => step(0.02 + f * 0.8)); G.packs = A.packs; G.tex = A.tex; log('assets', (A.texBytes / 1e6 | 0) + 'MB'); step(0.84, 'Dağlar yükseliyor'); await breathe();
+  const isl = G.isl = new Island(A.packs.world, A.m1, A.m2); setLayers(A.packs.props.head.layers); setModels(A.packs.props); const sky = G.sky = new Sky(g, q); const sh = G.sh = new Shadows(g, q); G.ter = new Terrain(g, isl, A.tex.t); G.wat = new Water(g, isl, q); G.pipe = new Pipeline(g, q); sky.update(true); step(0.88, 'Ormanlar büyüyor'); await breathe();
+  const inst = G.inst = new Instances(sh); G.flora = new Flora(g, inst, A.tex, q, A.packs.trees); G.nat = new Nature(inst, isl, A.packs, A.tex, g, q); log('nature', G.nat.nodes.length); step(0.92, 'Harabeler kuruluyor'); await breathe(); G.phys = new Physics(isl); G.phys.nature = G.nat; G.wx = new Weather(sky, G.wat, isl); G.fx = new Fx(g, q); G.chars = new Chars(g, sh, A.packs, A.tex, q);
+  const sc = G.scene = new THREE.Scene(); sc.matrixWorldAutoUpdate = false; sc.add(G.ter.mesh, sky.mesh, inst.scene, G.flora.grass.scene, G.chars.scene); G.cam = new THREE.PerspectiveCamera(settings.fov, 1, 0.06, 6000); G.fr = new THREE.Frustum(); G.m4 = new THREE.Matrix4();
+  G.input = new Input(cv); G.audio = new Audio(G); G.use = new Usables(G); G.drops = new Drops(G); G.inv = new Inventory(G); G.ghost = new Ghost(G); G.build = new Build(G); G.deploy = new Deploy(G); G.sites = new Sites(G); step(0.96, 'Kurtlar uyanıyor'); await breathe(); G.player = new Player(G); G.vm = new ViewModel(g, G.chars, A.packs, A.tex); G.combat = new Combat(G); G.ai = new Mobs(G); G.events = new Events(G); G.ui = new UI(G); G.save = new Save(G);
+  G.nat.blocked = (x, z) => G.build.covers(x, z) || G.sites.covers(x, z); size(); addEventListener('resize', size); log('built'); if (P.has('new')) G.save.wipe(); if (!(!P.has('new') && G.save.load())) G.save.fresh(); G.player.third = settings.third; frame(1 / 60, true); G.ui.icons(); step(1, ''); await breathe(); document.getElementById('load').classList.add('done'); setTimeout(() => document.getElementById('load').remove(), 1400); G.input.active = true; G.ready = true; window.READY = true; log('ready'); if (!TEST) { G.ui.begin(); last = performance.now(); requestAnimationFrame(loop); }
+}
+function size() { const w = Math.max(2, innerWidth), h = Math.max(2, innerHeight); G.pipe.resize(w, h); G.cam.aspect = w / h; G.cam.updateProjectionMatrix(); G.ui?.resize?.(); }
+
+// ---- helpers other modules call
+G.drink = (n) => { const p = G.player; p.water = Math.min(100, p.water + n); G.audio.play('ic'); G.emit('drank'); };
+G.takeNode = (n) => { n.gone = true; G.nat.hide(n); G.combat.gone.set(n.id, G.time); };
+G.respawnNodes = () => { const p = G.player.pos; for (const [id, t] of G.combat.gone) { const n = G.nat.nodes[id - (G.nat.nodes[0]?.id ?? 0)] || G.nodeById?.get(id); if (!n) { G.combat.gone.delete(id); continue; } const w = n.kind === 'mush' || n.kind === 'berry' || n.kind === 'fibre' ? 620 : n.kind === 'pine' || n.kind === 'birch' ? 1500 : 1300; if (G.time - t > w && dist2(n.x, n.z, p[0], p[2]) > 75 && !G.build.near(n.x, n.z, 5).length) { n.hp = 0; G.nat.show(n); G.combat.gone.delete(id); } } };
+G.alarm = (p, r, src) => G.ai.hear(p, r, src);
+G.shelter = (p) => { if (G.time - (G.shT || -9) > 0.4) { G.shT = G.time; G.shV = G.build.indoor(p); } return G.shV; };
+G.hold = (a, id) => { // puts an item into the hand of a figure
+  if (id && !a.shown && !a.showItem) id = null; if (a.itemId !== id) { if (a.itemInst !== undefined) G.inst.remove(a.itemInst); a.itemInst = undefined; a.itemId = id; if (id) a.itemInst = G.inst.add(itemKind(G, id), a.pos[0], a.pos[1], a.pos[2], undefined, 1); } if (a.itemInst !== undefined) a.after = () => { const q = [0, 0, 0, 1], p = a.gripAt('r', q); G.inst.place(a.itemInst, p[0], p[1], p[2], q); }; else a.after = null;
+};
+G.sleepIn = (D) => { const p = G.player, w = G.wx; if (G.ai.danger(p.pos, 34)) { G.ui.toast('Yakında düşman varken uyuyamazsın', 'no'); return; } const night = w.hour > 18.2 || w.hour < 5.4; G.home = [D.x, D.y, D.z]; p.sleep(night ? (30 - w.hour + 0.4) % 24 : 1); G.ui.fade(1, 1.1); setTimeout(() => { if (p.sleepT <= 0) { G.ui.fade(0, 0.8); return; } const h = p.sleepH; w.skip(h); p.food = Math.max(12, p.food - h * 2.4); p.water = Math.max(10, p.water - h * 3); p.hp = Math.min(100, p.hp + h * 7); p.heat = 100; G.time += h * 60; G.emit('slept', h); G.save.now(); }, 2100); setTimeout(() => { p.wake(); G.ui.fade(0, 1.4); }, 3400); };
+G.saveSettings = saveSettings; G.settings = settings; G.store = store;
+
+// ---- one frame
+let n = 0, last = 0, avg = 16, slow = 0, tune = 0; const Q0 = [0, 0, 0, 1];
+export function frame(dt, first = false) {
+  n++; const g = G.gfx, cam = G.cam, pl = G.player, gt = G.paused ? 0 : dt; U.uFrame.value = n % 64; first = first || n < 3; const jump = G.jump; G.time += gt; G.ui.input(dt);
+  if (gt > 0) { if (pl.sleepT > 0) pl.sleepT -= dt; pl.update(gt); if (G.cine) G.cine(cam, dt); if (!G.freeze) { G.combat.update(gt); G.build.update(gt); G.deploy.update(gt); G.drops.update(gt); G.ai.update(gt); G.events.update(gt); G.sites.update(gt); G.inv.tick(gt); if (n % 240 === 0) G.respawnNodes(); G.save.tick(gt); } if (!G.stopClock) G.wx.update(gt, cam, first || G.jump); G.jump = false; } G.wx.expo(G.pipe); G.fx.update(gt, cam); U.uCam.value.copy(cam.position); G.audio.update(dt); G.each?.(dt);
+  if (G.skip) { cam.updateMatrixWorld(); G.chars.update(gt, cam, G.fr, []); G.ui.update(dt); G.input.end(); return; }
+  const fxu = G.pipe.fx, hp = pl.hp; if (fxu) { fxu.uHurt.value = clamp(pl.hurtT * 0.8 + (hp < 30 ? (1 - hp / 30) * (0.45 + 0.15 * Math.sin(performance.now() / 260)) : 0) + pl.gas * 0.3); fxu.uCold.value = clamp((38 - pl.heat) / 38) * 0.8; fxu.uUnder.value = cam.position.y < G.isl.water(cam.position.x, cam.position.z) - 0.03 ? 1 : 0; fxu.uFade.value = G.ui.fadeV; fxu.uBlur.value = G.ui.blurV; fxu.uAds.value = pl.ads && pl.zoom > 1.2 ? 1 : 0; }
+  const T = G.flora.grass.tread.value; T[0].set(pl.pos[0], pl.pos[1], pl.pos[2], pl.ground ? 0.55 : 0.1); for (let i = 1; i < 4; i++) { const m = G.ai.closest?.[i - 1]; if (m) T[i].set(m.pos[0], m.pos[1], m.pos[2], 0.6); else T[i].y = -99; }
+  cam.updateMatrixWorld(); G.pipe.jitter(cam); G.m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); G.fr.setFromProjectionMatrix(G.m4); G.sky.update(first || jump); G.ter.sunShadow(first || jump); const list = G.sh.plan(cam, first || jump); G.nat.update(cam); G.chars.update(gt, cam, G.fr, list); G.inst.update(cam, G.fr, list, G.q.veg); G.flora.grass.update(cam, G.fr, G.isl); G.sh.render(list); G.ter.update(cam, G.fr); g.r.info.reset();
+  G.pipe.run(cam, () => { if (!G.hideArms) g.r.render(G.vm.scene, cam); g.r.render(G.scene, cam); }, (B, A2) => { G.wat.draw(g.r, cam, A2, G.pipe.w, G.pipe.h); G.fx.draw(g.r, cam, A2, G.pipe.w, G.pipe.h); }, Math.max(gt, 1e-3)); G.ui.update(dt); G.input.end(); void Q0;
+}
+function loop(t) {
+  requestAnimationFrame(loop); if (document.hidden) { last = t; return; } let ms = t - last; if (settings.cap && ms < 1000 / settings.cap - 1) return; last = t; ms = Math.min(ms, 250); frame(Math.min(ms, 60) / 1000); avg += (ms - avg) * 0.05; G.fps = 1000 / avg;
+  if (settings.autoRes && G.time > 4 && (tune += ms) > 1300) { tune = 0; const p = G.pipe, top = G.q.scale; if (avg > 24 && p.scale > 0.45) p.setScale(Math.max(0.45, p.scale - (avg > 34 ? 0.14 : 0.07))); else if (avg < 14.5 && p.scale < top - 0.01 && ++slow > 3) { slow = 0; p.setScale(Math.min(top, p.scale + 0.05)); } }
+}
+if (TEST) { // hooks for automatic checks
+  G.frame = (dt = 1 / 30) => frame(dt); let was = null; Object.defineProperty(G, 'hour', { set(h) { G.wx.hour = h; G.jump = true; G.stopClock = false; }, get() { return G.wx.hour; } });
+  G.set = (o) => { if (o.h !== undefined) { G.wx.hour = o.h; G.jump = true; } if (o.p) { const p = G.player; p.spawn(o.p[0], o.p[2], ((o.yaw ?? 0) * Math.PI) / 180, o.p[1] ?? undefined); p.pitch = ((o.pitch ?? 0) * Math.PI) / 180; p.third = !!o.third; p.camD = p.third ? 2.9 : 0; } };
+  G.fly = (o) => { was = o; G.hideArms = !!o; if (!o) { G.cine = null; return; } G.player.actor && (G.player.actor.force = true); G.cine = (cam) => { const y = o.p[1] ?? G.isl.height(o.p[0], o.p[2]) + (o.up ?? 1.7); cam.position.set(o.p[0], y, o.p[2]); cam.rotation.set(((o.pitch ?? 0) * Math.PI) / 180, ((o.yaw ?? 0) * Math.PI) / 180, 0, 'YXZ'); cam.fov = o.fov ?? 60; cam.updateProjectionMatrix(); }; if (o.h !== undefined) { G.wx.hour = o.h; G.jump = true; } }; void was; void qaxis;
+}
+boot().catch((e) => { console.error(e); fail('Bir şey ters gitti: ' + (e?.message || e) + '. Sayfayı yenilemeyi dene.'); });

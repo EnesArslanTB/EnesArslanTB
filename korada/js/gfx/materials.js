@@ -1,0 +1,151 @@
+// Lit materials for everything that is not ground, sky or water. One shader source, switched by defines.
+import * as THREE from 'three';
+import { U } from './gfx.js';
+import { lit } from './uniforms.js';
+import { HEAD, WORLD, LIGHT } from './glsl.js';
+import { GROUND, HM } from './terrain.js';
+
+export const AUTUMN = `vec3 autumn(vec3 c,float au,float h){ if(au<.02)return c; float isL=smoothstep(-.012,.02,c.g-c.r*.94)*smoothstep(.0,.03,c.g-c.b); float gr=dot(c,vec3(.34,.5,.16)); vec3 e=mix(vec3(2.7,.70,.12),vec3(3.1,1.45,.20),h); e=mix(e,vec3(2.2,.33,.09),smoothstep(.72,.95,au)*step(.45,h)); return mix(c,e*(gr*1.05+.012),isL*sat(au*1.6)); }`;
+const VS = `
+in vec3 position; in vec4 normal; in vec2 uv; in float layer; in vec4 color;
+#ifdef INST
+in vec4 iA,iQ,iT,iM;
+#endif
+#ifdef SKIN
+in vec4 skinI,skinW; uniform highp sampler2D uBones; uniform mat4 modelMatrix;
+#ifdef FUR
+uniform float uShells;
+#endif
+#endif
+uniform mat4 viewMatrix,projectionMatrix; uniform float uTime; uniform vec3 uWind,uCam;
+#ifdef VIEWMODEL
+uniform mat4 uVmProj;
+#endif
+#ifndef SKIN
+uniform vec4 uObjA,uObjQ;
+#endif
+out vec3 vP,vN; out vec2 vUv; flat out float vL; out vec4 vC,vT; flat out vec4 vM; out vec3 vR; out float vSh;
+${HEAD.includes('qrot') ? '' : ''}
+void main(){ vec3 p=position,n=normal.xyz; vUv=uv; vL=layer; vC=color; vT=vec4(.5,.5,.5,1.); vM=vec4(1.,0.,0.,0.); vR=p; vSh=0.;
+#ifdef SKIN
+ vec3 q=vec3(0.),m=vec3(0.); int row=int(modelMatrix[3].x+.5); 
+#ifdef FUR
+ float sh=float(gl_InstanceID+1)/uShells; vSh=sh; float fl=color.a*.06; p+=normalize(n)*fl*sh+vec3(0.,-.35,0.)*fl*sh*sh;
+#endif
+ for(int k=0;k<4;k++){ float w=skinW[k]; if(w<=0.)continue; int b=int(skinI[k]+.5)*3; vec4 a=texelFetch(uBones,ivec2(b,row),0),c=texelFetch(uBones,ivec2(b+1,row),0),d=texelFetch(uBones,ivec2(b+2,row),0); q+=w*vec3(dot(a.xyz,p)+a.w,dot(c.xyz,p)+c.w,dot(d.xyz,p)+d.w); m+=w*vec3(dot(a.xyz,n),dot(c.xyz,n),dot(d.xyz,n)); }
+ vec3 P=q; vec3 N=m;
+#else
+#ifdef INST
+ vec4 A=iA,Q=iQ; vT=iT; vM=iM;
+#else
+ vec4 A=uObjA,Q=uObjQ;
+#endif
+#ifdef WIND
+ { float ph=dot(A.xz,vec2(.13,.17)); float gu=.55+.45*sin(uTime*.9+ph*1.3)+.35*sin(uTime*2.3+ph*3.1); float hh=max(p.y,0.); float bend=hh*hh*.00042*uWind.z*gu*color.b*4.; vec3 wl=qrot(vec4(-Q.xyz,Q.w),vec3(uWind.x,0.,uWind.y)); p+=wl*bend; float fl=color.a*uWind.z; p+=(wl*.6+vec3(0.,.5,0.))*fl*.11*sin(uTime*(3.1+color.g*2.)+dot(position,vec3(2.1,1.7,2.6))+ph*5.)+vec3(.0,1.,.0)*fl*.03*sin(uTime*7.3+dot(position,vec3(9.1,5.3,7.7))); }
+#endif
+ vec3 P=A.xyz+qrot(Q,p*A.w),N=qrot(Q,n);
+#endif
+ vP=P; vN=N;
+#ifdef VIEWMODEL
+ vec4 c=uVmProj*viewMatrix*vec4(P,1.); c.z=(c.z/c.w*.5+.5)*.09*c.w-c.w; gl_Position=c;
+#else
+ gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
+#endif
+}`;
+const FS = `
+#ifdef BAKE
+#define FBIAS 1.
+#else
+#define FBIAS .42
+#endif
+in vec3 vP,vN; in vec2 vUv; flat in float vL; in vec4 vC,vT; flat in vec4 vM; in vec3 vR; in float vSh; layout(location=0) out vec4 o;
+#ifdef BAKE
+layout(location=1) out vec4 o2;
+#endif
+uniform sampler2DArray uA,uB; uniform vec3 uGlow;
+#ifdef PROP
+uniform vec3 uPal[32];
+#endif
+#ifdef TREE
+uniform sampler2DArray uFA,uFB;
+#endif
+void main(){
+ if(vM.x<.995){ float d=ign(gl_FragCoord.xy+uFrame*3.1); if(vM.x>.5?d>(vM.x-.5)*2.:d<1.-vM.x*2.)discard; }
+ vec2 t=vec2(vUv.x,1.-vUv.y); vec2 gx=dFdx(t),gy=dFdy(t); vec3 N=normalize(vN),V=normalize(uCam-vP); float vd=distance(uCam,vP); Surf s; s.trans=0.; s.emis=vec3(0.); s.metal=0.; s.sky=1.; float ao=1.-vC.r; vec4 A,B;
+#ifdef TREE
+ if(vL>199.5){ vec3 tc=vec3(t,vL-200.); A=textureGrad(uFA,tc,gx*FBIAS,gy*FBIAS); if(A.a<.34+.22*ign(gl_FragCoord.xy+uFrame*2.7))discard; B=textureGrad(uFB,tc,gx,gy); vec3 Ng=N; if(!gl_FrontFacing)N=-N; s.N=normalize(mix(normalize(perturb(N,vP,vUv,B.xy)),normalize(vN),.45)); vec3 c=A.rgb*vT.rgb*2.; if(vL<200.5){ c=c*1.25+vec3(.004,.006,.0); c=autumn(c,vT.a,vC.g); if(vT.a<.02)c*=mix(vec3(.50,.74,.62),vec3(.92,.94,.66),vC.g); } else c*=mix(vec3(1.),vec3(1.12,1.04,.72),sat(vC.g)); s.alb=c*mix(1.,.72,vC.r); s.rough=clamp(B.z,.45,.95); s.trans=.75*(1.-vC.r*.7); ao=mix(1.,.32,vC.r); }
+ else
+#endif
+ { vec3 tc=vec3(t,vL); A=textureGrad(uA,tc,gx,gy); B=textureGrad(uB,tc,gx,gy);
+#ifdef CUT
+ if(CUTL&&A.a<.4)discard; float ro=CUTL?.62:A.a;
+#else
+ float ro=A.a;
+#endif
+#ifdef TWOSIDE
+ if(!gl_FrontFacing)N=-N;
+#endif
+#ifdef BEAST
+ s.rough=B.z;
+#else
+ s.rough=ro; s.metal=B.z;
+#endif
+ s.N=perturb(N,vP,vUv,B.xy); s.alb=A.rgb;
+ }
+#ifdef BEAST
+ if(vL>250.){ s.alb=vC.rgb*vC.rgb; s.rough=.85; s.N=N; ao=1.; } else { ao=1.; }
+#ifdef FUR
+ if(vC.a<.02)discard; { vec3 rp=vR*230.; vec3 ap=abs(normalize(vN)); vec2 cu=rp.xz; if(ap.x>ap.y&&ap.x>ap.z)cu=rp.zy; else if(ap.z>ap.y)cu=rp.xy; cu+=vec2(0.,-vSh*1.1); vec2 ci=floor(cu),cf=cu-ci-.5; float h=h12(ci); float r=length(cf-.35*(h22(ci)-.5)); float th=(1.-vSh)*.62; if(vSh>h*.55+.45||r>th)discard; float dk=mix(.42,1.12,vSh); s.alb*=dk*(.82+.36*h); ao*=mix(.45,1.,vSh); s.rough=.72; s.trans=.25*vSh; }
+#else
+ s.alb*=mix(1.,.62,smoothstep(.0,.3,vC.a));
+#endif
+#else
+#ifndef TREE
+ s.alb*=vT.rgb*2.;
+#else
+ if(vL<199.5)s.alb*=vT.rgb*2.;
+#endif
+#endif
+#ifdef PROP
+ if(vC.a>.002){ int pi=int(vC.a*255.+.5); float lu=dot(s.alb,vec3(.3,.6,.1)); s.alb=uPal[pi]*(.28+lu*1.7); }
+ if(vC.g>0.){ s.alb=mix(s.alb,s.alb*1.45+.02,vC.g*.6*(1.-s.metal)); s.rough=mix(s.rough,s.rough*.85,vC.g); }
+ if(vM.y>0.){ float cr=abs(vnoise(vP.xz*2.3+vP.y*1.7)-.5)*2.; float k=smoothstep(.02+vM.y*.10,.0,cr)*step(.12,vM.y); s.alb*=mix(1.,.12,k); s.alb*=1.-vM.y*.35*vnoise(vP.xy*3.+vP.z*2.); }
+ if(vM.z>0.){ float m=smoothstep(.25,.7,N.y*.8+fbm(vP.xz*1.3+vP.y)*.9-.55)*vM.z; vec3 mc=mix(vec3(.055,.075,.022),vec3(.12,.13,.035),vnoise(vP.xz*7.)); s.alb=mix(s.alb,mc,m); s.rough=mix(s.rough,.95,m); s.metal*=1.-m; }
+ { float g=vC.b*vT.a; if(g>0.)s.emis=(vC.a>.01&&vC.a<.014?vec3(1.,.16,.025)*2.6:uGlow*7.)*g*g*(.25+A.r); }
+#endif
+ s.P=vP; s.V=V; s.ao=ao; s.vd=vd; s.N=normalize(s.N);
+#if !defined(VIEWMODEL)&&!defined(BEAST)
+ weather(s.alb,s.rough,s.metal,vP,N,1.);
+#endif
+#ifdef VIEWMODEL
+ s.sky=1.;
+#endif
+#ifdef BAKE
+ o=vec4(sqrt(sat(s.alb)),1.); o2=vec4(s.N*.5+.5,s.ao); return;
+#endif
+ o=shade(s); 
+#ifdef GHOST
+ o=vec4(uGlow*(.35+.65*pow(1.-abs(dot(N,V)),2.))*(.7+.3*sin(uTime*5.)),.42);
+#endif
+}`;
+const DFS = `in vec2 vUv; flat in float vL; flat in vec4 vM; uniform sampler2DArray uA; 
+#ifdef TREE
+uniform sampler2DArray uFA;
+#endif
+void main(){
+#ifdef TREE
+ if(vL>199.5&&texture(uFA,vec3(vUv.x,1.-vUv.y,vL-200.)).a<.4)discard;
+#endif
+#ifdef CUT
+ if(CUTL&&texture(uA,vec3(vUv.x,1.-vUv.y,vL)).a<.4)discard;
+#endif
+}`;
+export const PAL = { ore: 1, sulphur: 2, ember: 3, raw: 4, cooked: 5, berry: 6, leaf: 7, straw: 8, cloth: 9, leather: 10, fat: 11, bone: 12, coal: 13, powder: 14, steel: 15, brass: 16, red: 17, green: 18, paper: 19, ink: 20, copper: 21, orange: 22, glass: 23, white: 24, fish: 25, root: 26, herb: 27, dark: 28, cel: 29, wood: 30, soil: 31 }; // recolours for plain materials
+const PALC = [[1, 1, 1], [0.30, 0.13, 0.065], [0.72, 0.52, 0.06], [0.95, 0.2, 0.03], [0.42, 0.05, 0.045], [0.16, 0.062, 0.026], [0.05, 0.06, 0.24], [0.1, 0.2, 0.04], [0.42, 0.33, 0.15], [0.44, 0.39, 0.29], [0.19, 0.095, 0.045], [0.7, 0.64, 0.48], [0.6, 0.54, 0.4], [0.014, 0.014, 0.016], [0.05, 0.05, 0.055], [0.33, 0.35, 0.38], [0.55, 0.38, 0.12], [0.36, 0.03, 0.02], [0.05, 0.125, 0.065], [0.6, 0.54, 0.4], [0.12, 0.27, 0.28], [0.6, 0.26, 0.13], [0.82, 0.25, 0.05], [0.28, 0.5, 0.5], [0.74, 0.74, 0.7], [0.33, 0.4, 0.43], [0.44, 0.29, 0.13], [0.12, 0.27, 0.1], [0.04, 0.042, 0.045], [0.16, 0.2, 0.26], [0.24, 0.115, 0.045], [0.06, 0.042, 0.028]];
+export const shared = { uPal: { value: PALC.map((c) => new THREE.Vector3(...c)) }, uVmProj: { value: new THREE.Matrix4() }, uBones: { value: null } };
+export function makeMat(o) { // {a,n, fa,fn, inst, skin, defines:{}, side}
+  const d = { ...(o.defines || {}) }; if (o.inst) d.INST = 1; if (o.skin) d.SKIN = 1; const u = { uA: { value: o.a }, uB: { value: o.n }, uFA: { value: o.fa || null }, uFB: { value: o.fn || null }, uGlow: { value: o.glow || new THREE.Vector3(1, 0.62, 0.28) }, uObjA: { value: new THREE.Vector4(0, 0, 0, 1) }, uObjQ: { value: new THREE.Vector4(0, 0, 0, 1) }, uRow: { value: 0 }, uShells: { value: 10 }, uBones: shared.uBones, uVmProj: shared.uVmProj, uPal: shared.uPal };
+  const vs = HEAD + VS.replace('uniform float uTime; uniform vec3 uWind,uCam;', 'uniform float uTime; uniform vec3 uWind,uCam;'), side = o.side ?? THREE.FrontSide; const m = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vs, fragmentShader: HEAD + WORLD + LIGHT + AUTUMN + FS, uniforms: lit(u), defines: d, side, ...(o.ghost ? { transparent: true, depthWrite: false } : {}) });
+  const depth = o.noDepth ? null : new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vs, fragmentShader: HEAD + DFS, uniforms: { ...u, uTime: U.uTime, uWind: U.uWind, uCam: U.uCam }, defines: d, side: o.shadowSide ?? THREE.DoubleSide, colorWrite: false }); for (const x of [m, depth]) if (x) x.defaultAttributeValues = { color: [0, 0, 0, 0], layer: [0], uv: [0, 0] }; m.userData.depth = depth; return m;
+}
+void GROUND; void HM;

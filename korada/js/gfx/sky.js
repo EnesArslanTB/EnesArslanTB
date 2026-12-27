@@ -1,0 +1,74 @@
+// Atmosphere, clouds, stars, aurora, and everything the lighting needs from the sky (environment map, irradiance, cloud shadow).
+import * as THREE from 'three';
+import { U, uni } from './gfx.js';
+import { clamp, smooth, TAU } from '../core/util.js';
+
+const RG = 6360e3, RT = 6460e3, BR = [5.802e-6, 13.558e-6, 33.1e-6], BO = [0.65e-6, 1.881e-6, 0.085e-6], BM = 4.4e-6;
+const density = (h, haze) => [Math.exp(-h / 8000), Math.exp(-h / 1200) * haze, Math.max(0, 1 - Math.abs(h - 25000) / 15000)];
+export function transmittance(h, mu, haze = 1) { // clear air between height h and space along a direction with cosine mu
+  const r = RG + h, b = r * mu, disc = b * b - r * r + RT * RT; if (b < 0 && b * b - r * r + RG * RG > 0) return [0, 0, 0]; const d = -b + Math.sqrt(disc); let a = 0, m = 0, o = 0; const n = 40;
+  for (let i = 0; i < n; i++) { const t0 = (i / n) ** 2 * d, t1 = ((i + 1) / n) ** 2 * d, t = (t0 + t1) / 2, q = density(Math.max(0, Math.sqrt(r * r + t * t + 2 * r * t * mu) - RG), haze); a += q[0] * (t1 - t0); m += q[1] * (t1 - t0); o += q[2] * (t1 - t0); }
+  return [0, 1, 2].map((i) => Math.exp(-(BR[i] * a + BM * 1.1 * m + BO[i] * o)));
+}
+const NOISE3 = `uniform float z; vec3 H(vec3 p){p=mod(p,uP);p=fract(p*vec3(.1031,.1030,.0973)+.13);p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
+float worley(vec3 p,float n){p*=n;vec3 i=floor(p),f=p-i;float d=9.;for(int a=-1;a<2;a++)for(int b=-1;b<2;b++)for(int c=-1;c<2;c++){vec3 g=vec3(a,b,c);uP=vec3(n);vec3 r=g+H(i+g+n)-f;d=min(d,dot(r,r));}return 1.-sqrt(d);}
+float perlin(vec3 p,float n){p*=n;vec3 i=floor(p),f=p-i,u=f*f*f*(f*(f*6.-15.)+10.);uP=vec3(n);
+#define G(o) dot(H(i+o)*2.-1.,f-o)
+return mix(mix(mix(G(vec3(0)),G(vec3(1,0,0)),u.x),mix(G(vec3(0,1,0)),G(vec3(1,1,0)),u.x),u.y),mix(mix(G(vec3(0,0,1)),G(vec3(1,0,1)),u.x),mix(G(vec3(0,1,1)),G(vec3(1,1,1)),u.x),u.y),u.z);}
+void main(){vec3 p=vec3(vUv,z);float pf=0.,a=.5;for(int i=0;i<4;i++){pf+=a*perlin(p,float(4<<i));a*=.5;}pf=sat(pf*1.15+.5);float w=worley(p,4.)*.625+worley(p,8.)*.25+worley(p,16.)*.125,w2=worley(p,8.)*.625+worley(p,16.)*.25+worley(p,32.)*.125;o=vec4(sat((pf-(w-1.))/(2.-w)*1.05*pf*1.3+w*.25),w,w2,pf);}`;
+const ATM = `uniform sampler2D uTr; uniform vec3 uS1,uS2,uE1,uE2; uniform float uHaze;
+vec3 trLut(float h,float mu){return texture(uTr,vec2(sqrt(sat((mu+.2)/1.2)),sqrt(sat(h/60e3)))).rgb;}
+vec3 atmos(vec3 d,float h0){ const float RG=6360e3,RT=6460e3; const vec3 BR=vec3(5.802e-6,13.558e-6,33.1e-6),BO=vec3(.65e-6,1.881e-6,.085e-6); const float BM=4.4e-6; float r=RG+h0,b=r*d.y; float dist=-b+sqrt(b*b-r*r+RT*RT); float q=b*b-r*r+RG*RG; if(d.y<0.&&q>0.)dist=-b-sqrt(q); dist=min(dist,4.2e5);
+ vec3 T=vec3(1.),L=vec3(0.); float m1=dot(d,uS1),m2=dot(d,uS2); vec2 ph=.0597*(1.+vec2(m1*m1,m2*m2)); float g=.76; vec2 hg=.0796*(1.-g*g)/pow(1.+g*g-2.*g*vec2(m1,m2),vec2(1.5)); float tp=0.;
+ for(int i=0;i<18;i++){ float t1=pow(float(i+1)/18.,2.4)*dist; float t=(tp+t1)*.5,dt=t1-tp; tp=t1; float rr=sqrt(r*r+t*t+2.*r*t*d.y),h=max(rr-RG,0.); vec3 up=vec3(d.x*t,r+d.y*t,d.z*t)/rr; float a=exp(-h/8000.),m=exp(-h/1200.)*uHaze,oz=max(0.,1.-abs(h-25e3)/15e3); vec3 ex=BR*a+BM*1.1*m+BO*oz; vec3 st=exp(-ex*dt);
+  vec3 s1=trLut(h,dot(up,uS1))*uE1,s2=trLut(h,dot(up,uS2))*uE2; vec3 ms=(uE1*smoothstep(-.18,.35,uS1.y)+uE2*smoothstep(-.18,.35,uS2.y))*.022*exp(-ex*9e3);
+  vec3 S=BR*a*(s1*ph.x+s2*ph.y)+BM*m*(s1*hg.x+s2*hg.y)+(BR*a+BM*m)*ms; L+=T*S*(1.-st)/max(ex,vec3(1e-9)); T*=st; } return L; }`;
+const LUTMAP = `uniform vec2 uAz; uniform sampler2D uSkyLut; vec3 skyLut(vec3 d){float az=acos(clamp(dot(normalize(d.xz+1e-5),uAz),-1.,1.))/PI;float e=asin(clamp(d.y,-1.,1.))/(PI*.5);return texture(uSkyLut,vec2(az*(1.-1./192.)+.5/192.,sign(e)*sqrt(abs(e))*.5+.5)).rgb;}`;
+const HEMI = `vec2 hemiE(vec3 n){n/=abs(n.x)+abs(n.y)+abs(n.z);return vec2(n.x+n.z,n.x-n.z)*.5+.5;} vec3 hemiD(vec2 u){u=u*2.-1.;vec2 p=vec2(u.x+u.y,u.x-u.y)*.5;return normalize(vec3(p.x,1.-abs(p.x)-abs(p.y),p.y));}`;
+const CLOUD = `uniform sampler3D uN3; uniform vec4 uCl; uniform vec3 uClOff; // uCl: coverage, density, anvil, time
+float cover(vec2 p){ vec2 q=p*.00011; float n=fbm(q*1.0+7.3)*.62+fbm(q*2.7-3.1)*.38; return sat((n-(1.-uCl.x)*.78-.08)*3.4); }
+float cdens(vec3 p,bool hi){ float h=(p.y-900.)/1500.; if(h<0.||h>1.)return 0.; vec3 q=p+uClOff; float c=cover(q.xz); if(c<=.01)return 0.; vec4 n=texture(uN3,q*vec3(1.,1.6,1.)*.00024); float gr=smoothstep(0.,.10,h)*smoothstep(1.,.22+.5*c,h); float d=sat((n.r+n.g*.35-.25)*gr-(1.-c)*.92+.12*c); if(hi&&d>0.){vec4 m=texture(uN3,q*.0016+vec3(0.,-uCl.w*.004,0.)); d=sat(d-(1.-m.b)*.26*(1.-d));} return d*uCl.y; }`;
+
+export class Sky {
+  constructor(gfx, quality) {
+    this.g = gfx; const f32 = THREE.FloatType; void f32; this.haze = 1.4; const W = 128, H = 32, data = new Float32Array(W * H * 4);
+    const fill = (hz) => { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const mu = ((x + 0.5) / W) ** 2 * 1.2 - 0.2, h = ((y + 0.5) / H) ** 2 * 60e3, t = transmittance(h, mu, hz), i = (y * W + x) * 4; data[i] = t[0]; data[i + 1] = t[1]; data[i + 2] = t[2]; data[i + 3] = 1; } }; fill(this.haze);
+    const half = new Uint16Array(data.length); for (let i = 0; i < data.length; i++) half[i] = THREE.DataUtils.toHalfFloat(data[i]); const tr = new THREE.DataTexture(half, W, H, THREE.RGBAFormat, THREE.HalfFloatType); tr.minFilter = tr.magFilter = THREE.LinearFilter; tr.needsUpdate = true;
+    const n3 = new THREE.WebGL3DRenderTarget(64, 64, 64, { depthBuffer: false }); n3.texture.minFilter = THREE.LinearMipmapLinearFilter; n3.texture.magFilter = THREE.LinearFilter; n3.texture.wrapS = n3.texture.wrapT = n3.texture.wrapR = THREE.RepeatWrapping; n3.texture.generateMipmaps = false; n3.texture.minFilter = THREE.LinearFilter; const pn = gfx.pass('vec3 uP; ' + NOISE3, { z: { value: 0 } });
+    for (let i = 0; i < 64; i++) { pn.uniforms.z.value = (i + 0.5) / 64; gfx.mesh.material = pn; gfx.r.setRenderTarget(n3, i); gfx.r.render(gfx.fsScene, gfx.cam); } this.n3 = n3;
+    uni({ uTr: tr, uN3: n3.texture, uS1: new THREE.Vector3(0, 1, 0), uS2: new THREE.Vector3(0, -1, 0), uE1: new THREE.Vector3(), uE2: new THREE.Vector3(), uHaze: this.haze, uCl: new THREE.Vector4(0.45, 1, 0, 0), uClOff: new THREE.Vector3(), uAz: new THREE.Vector2(1, 0), uNight: 0, uAurora: 0, uStarRot: new THREE.Vector2(1, 0), uVol: new THREE.Vector4(0, 0, 1, 0), uStormCol: new THREE.Vector3(0.2, 0.1, 0.05), uFlash: 0, uCloudLit: new THREE.Vector3(), uCloudAmb: new THREE.Vector3() });
+    this.lut = gfx.rt(192, 108); U.uSkyLut = { value: this.lut.texture }; this.cs = quality.clouds * 2; this.cl = [0, 1].map(() => gfx.rt(this.cs, this.cs)); U.uClouds = { value: this.cl[0].texture }; this.slice = 0; this.env = gfx.rt(256, 256, { mips: true, min: THREE.LinearMipmapLinearFilter }); this.irr = gfx.rt(32, 32); this.csh = gfx.rt(256, 256, { type: THREE.UnsignedByteType, wrap: THREE.RepeatWrapping });
+    U.uEnv.value = this.env.texture; U.uIrr.value = this.irr.texture; U.uCloudSh.value = this.csh.texture;
+    const u = (...k) => Object.fromEntries(k.map((n) => [n, U[n]])); const atm = ['uTr', 'uS1', 'uS2', 'uE1', 'uE2', 'uHaze'];
+    this.pLut = gfx.pass(`uniform vec2 uAz; ${ATM} void main(){float az=vUv.x*PI,e=(vUv.y-.5)*2.;e=sign(e)*e*e*PI*.5;vec2 s=vec2(-uAz.y,uAz.x);vec2 h=uAz*cos(az)+s*sin(az);o=vec4(atmos(vec3(h.x*cos(e),sin(e),h.y*cos(e)),60.),1.);}`, u(...atm, 'uAz'));
+    this.pCloud = gfx.pass(`${HEMI}${CLOUD} uniform sampler2D uPrev; uniform vec3 uSunDir,uCloudLit,uCloudAmb; uniform float uFrame,uFlash,uStorm; ${LUTMAP}
+      void main(){ vec3 d=hemiD(vUv); d.y=max(d.y,.012); d=normalize(d); const float R=9e5; float a=900.,b=2400.; float s=R*d.y; float t0=-s+sqrt(s*s+2.*R*a+a*a),t1=-s+sqrt(s*s+2.*R*b+b*b); t1=min(t1,t0+9000.); int N=36; float dt=(t1-t0)/float(N),j=fract(ign(gl_FragCoord.xy)+uFrame*.618); float T=1.; vec3 L=vec3(0.); float mu=dot(d,uSunDir); float hg=mix(.0796*(1.-.49)/pow(1.49-1.4*mu,1.5),.0796*(1.-.09)/pow(1.09+.6*mu,1.5),.45)*12.566; float wd=0.,ws=0.;
+       for(int i=0;i<N;i++){ float t=t0+(float(i)+j)*dt; vec3 p=d*t; float hh=length(vec2(t*length(d.xz),R+d.y*t))-R; p.y=hh; float c=cdens(p,true); if(c>0.){ float od=0.,ls=60.; vec3 lp=p; for(int k=0;k<4;k++){lp+=uSunDir*ls;od+=cdens(lp,false)*ls;ls*=1.9;} float sg=.022; float be=exp(-od*sg)*.75+exp(-od*sg*.22)*.25; float pw=1.-exp(-c*sg*2.*160.)*.6; float hf=sat((hh-900.)/1500.); vec3 S=uCloudLit*be*pw*hg+uCloudAmb*(.45+.75*hf)+uFlash*vec3(.8,.9,1.2)*3.; float e=exp(-c*sg*dt); L+=T*S*(1.-e); wd+=T*(1.-e)*t; ws+=T*(1.-e); T*=e; if(T<.02)break; } }
+       float D=ws>0.?wd/ws:t0; float fz=exp(-D*(.000022+.00003*uStorm)); vec3 bg=skyLut(d); L=mix(bg*(1.-T),L,fz); vec4 n=vec4(L,T); vec4 q=texture(uPrev,vUv); o=mix(q,n,q.a==0.&&q.r==0.?1.:.55); }`, { ...u('uN3', 'uCl', 'uClOff', 'uAz', 'uSkyLut', 'uSunDir', 'uCloudLit', 'uCloudAmb', 'uFrame', 'uFlash', 'uStorm'), uPrev: { value: null } });
+    this.pCopy = gfx.pass('uniform sampler2D t; void main(){o=texture(t,vUv);}', { t: { value: null } });
+    this.pCsh = gfx.pass(`${CLOUD} uniform float uStorm; void main(){vec2 p=(vUv-.5)*6144.; float d=0.; for(int i=0;i<6;i++)d+=cdens(vec3(p.x,1000.+float(i)*190.,p.y)-vec3(uClOff.x,0.,uClOff.z),false); o=vec4(mix(exp(-d*.95),.25,uStorm*.6));}`, u('uN3', 'uCl', 'uClOff', 'uStorm'));
+    this.sky = `${HEMI}${LUTMAP} uniform sampler2D uClouds; uniform vec3 uS1,uS2,uE1,uE2,uStormCol; uniform float uNight,uAurora,uStorm,uTime,uFlash; uniform vec2 uStarRot; uniform vec4 uVol;
+      vec3 stars(vec3 d){ vec3 q=vec3(d.x*uStarRot.x-d.y*uStarRot.y,d.x*uStarRot.y+d.y*uStarRot.x,d.z); vec3 c=vec3(0.); for(int k=0;k<2;k++){ vec2 p=octE(q)*(k==0?210.:470.); vec2 i=floor(p); vec3 h=h32(i+float(k)*91.); float m=pow(h.z,k==0?14.:9.); vec2 f=p-i-.2-.6*h.xy; float tw=.75+.25*sin(uTime*(2.+5.*h.x)+h.y*40.); c+=m*tw*exp(-dot(f,f)*(k==0?90.:70.))*mix(vec3(1.,.82,.66),vec3(.72,.84,1.),h.x)*(k==0?2.2:.7); } float mw=exp(-pow(dot(q,normalize(vec3(.35,.5,-.78)))*3.4,2.)); float n=fbm(octE(q)*18.); return c*(1.+mw*2.)+mw*n*n*vec3(.035,.038,.055)*3.; }
+      vec3 aurora(vec3 d){ if(d.y<.05)return vec3(0.); vec3 c=vec3(0.); float j=ign(gl_FragCoord.xy); for(int i=0;i<14;i++){ float h=(9.+(float(i)+j)*1.1)/ (d.y+.08); vec2 p=d.xz*h*.11; float w=fbm(vec2(p.x*.55+uTime*.012,p.y*.42)); float r=pow(1.-abs(sin(p.x*.8+w*6.3+uTime*.02)),14.); float ray=.55+.45*vnoise(vec2(p.x*9.+w*20.,uTime*.35)); float f=float(i)/14.; c+=r*ray*mix(vec3(.10,.95,.55),vec3(.45,.16,.75),f*f)*exp(-f*3.4)*smoothstep(.05,.3,d.y); } return c*.11; }
+      vec3 skyColor(vec3 d,bool disk){ vec3 u=normalize(vec3(d.x,max(d.y,.004),d.z)); vec3 c=skyLut(vec3(d.x,max(d.y,-.02),d.z)); vec4 cl=texture(uClouds,hemiE(u)); cl.rgb*=smoothstep(-.03,.03,d.y+.03); float ex=mix(1.,cl.a,smoothstep(.0,.04,u.y));
+        if(uNight>.01){ vec3 n=stars(u)*.05*sat(u.y*6.); n+=aurora(u)*uAurora*.55; c+=n*uNight; }
+        float m2=dot(d,uS2); if(uE2.x>1e-4){ float r=acos(clamp(m2,-1.,1.)); vec3 mc=uE2; c+=mc*(.5*exp(-r*28.)+.12*exp(-r*7.)); if(disk&&r<.0165){ vec3 x=normalize(cross(uS2,vec3(0.,1.,.01))),y=cross(x,uS2); vec2 p=vec2(dot(d,x),dot(d,y))/.0165; float z=sqrt(max(0.,1.-dot(p,p))); float cr=fbm(p*2.3+4.)*.6+fbm(p*6.+9.)*.4; float ph=smoothstep(-.12,.16,z*.72+p.x*.69); c+=mc*26.*mix(.45,1.,smoothstep(.36,.6,cr))*ph*smoothstep(1.,.93,length(p)); } }
+        if(disk){ float r=acos(clamp(dot(d,uS1),-1.,1.)); c+=uE1*(smoothstep(.0085,.0068,r)*900.+.9*exp(-r*46.)+.12*exp(-r*9.))*vec3(1.,.9,.72)*step(-.02,d.y); }
+        c=c*ex+cl.rgb*smoothstep(0.,.03,u.y); float vg=max(0.,dot(normalize(vec3(d.x,d.y,d.z)),uVol.xyz)); c+=vec3(1.,.26,.05)*uVol.w*(pow(vg,18.)*.4+pow(vg,160.)*1.2); vec3 sc=uStormCol*(.55+.65*fbm(d.xz/(abs(d.y)+.25)*2.2+vec2(uTime*.05,0.)))*(1.+.8*pow(max(dot(d,uS1),0.),3.)); c=mix(c,sc,uStorm*.97); return c+uFlash*vec3(.5,.55,.7)*(1.-ex)*1.5; }`;
+    const su = u('uAz', 'uSkyLut', 'uClouds', 'uS1', 'uS2', 'uE1', 'uE2', 'uStormCol', 'uNight', 'uAurora', 'uStorm', 'uTime', 'uFlash', 'uStarRot', 'uVol');
+    this.pEnv = gfx.pass(`uniform vec3 uSunCol,uSunDir; ${this.sky} void main(){vec3 d=octD(vUv); vec3 c=skyColor(vec3(d.x,abs(d.y),d.z),false); if(d.y<0.){ vec3 up=skyColor(vec3(0.,1.,0.),false)*2.2; vec3 g=vec3(.075,.078,.066)*(up+uSunCol*max(uSunDir.y,0.)*.31*(1.-uStorm)); c=mix(c,g,smoothstep(0.,.10,-d.y)); } o=vec4(min(c,vec3(60.)),1.);}`, { ...su, uSunCol: U.uSunCol, uSunDir: U.uSunDir });
+    this.pIrr = gfx.pass(`uniform sampler2D e; void main(){vec3 n=octD((vUv-.0625)/.875); vec3 t=normalize(cross(n,abs(n.y)<.9?vec3(0.,1.,0.):vec3(1.,0.,0.))),b=cross(n,t); vec3 s=vec3(0.); for(int i=0;i<64;i++){float r=(float(i)+.5)/64.,a=float(i)*2.39996; float q=sqrt(r); s+=textureLod(e,octE(normalize(t*cos(a)*q+b*sin(a)*q+n*sqrt(1.-r))),3.).rgb;} o=vec4(s/64.,1.);}`, { e: { value: this.env.texture } });
+    this.mat = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, depthTest: true, depthWrite: false, depthFunc: THREE.LessEqualDepth, uniforms: { ...su, uInv: U.uInvVP, uCam: U.uCam }, vertexShader: gfx.pass('void main(){}').vertexShader.replace('0.,1.);}', '1.,1.);}'), fragmentShader: gfx.pass(`uniform mat4 uInv; uniform vec3 uCam; ${this.sky} void main(){vec4 p=uInv*vec4(vUv*2.-1.,1.,1.); vec3 d=normalize(p.xyz/p.w-uCam); o=vec4(min(skyColor(d,true),vec3(4000.)),0.);}`).fragmentShader });
+    this.mesh = new THREE.Mesh(gfx.tri, this.mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = 1000; this.frame = 0; this.full = 3;
+  }
+  update(all = false) { // a slice of the cloud map every frame, the small maps in turn
+    const g = this.g, f = this.frame++, S = U.uS1.value; const l = Math.hypot(S.x, S.z) || 1; U.uAz.value.set(S.x / l, S.z / l); g.draw(this.pLut, this.lut);
+    const n = 4, q = this.cs / n, todo = all || this.full > 0 ? n * n : 1; if (this.full > 0) this.full--; const [a, b] = this.cl;
+    for (let i = 0; i < todo; i++) { const k = (this.slice++ * 5) % (n * n); this.pCloud.uniforms.uPrev.value = b.texture; g.draw(this.pCloud, a, [(k % n) * q, (k / n | 0) * q, q, q]); this.pCopy.uniforms.t.value = a.texture; g.draw(this.pCopy, b, [(k % n) * q, (k / n | 0) * q, q, q]); } U.uClouds.value = a.texture;
+    if (all || f % 4 === 0 || f < 4) g.draw(this.pEnv, this.env); if (all || f % 4 === 1 || f < 4) g.draw(this.pIrr, this.irr); if (all || f % 8 === 2 || f < 4) g.draw(this.pCsh, this.csh);
+  }
+}
+export function sunDir(hour, out, moon = false) { // sun path for 50 degrees north; x east, z south
+  const h = ((hour - 12) / 24) * TAU + (moon ? Math.PI * 0.93 : 0), dec = moon ? -0.12 : 0.2, lat = 0.87, x = -Math.cos(dec) * Math.sin(h), y = Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(h), z = Math.sin(lat) * Math.cos(dec) * Math.cos(h) - Math.cos(lat) * Math.sin(dec); return out.set(x, y, z).normalize();
+}
+export const sunFade = (y) => smooth(-0.035, 0.03, y), moonFade = (y) => clamp(smooth(-0.06, -0.13, y));

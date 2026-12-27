@@ -1,0 +1,52 @@
+// The journal: small tasks that teach the island, then the story of the lighthouse. Each task counts one kind of event.
+import { ITEMS } from './items.js';
+
+export const PLACES = { wreck: 'Batık', lighthouse: 'Fener Adacığı', village: 'Sessiz Liman', salt: 'Tuzla', observatory: 'Rasathane', geo: 'Buhar Santrali', mine: 'Bazalt Ocağı', airship: 'Düşen Zeplin', camp1: 'Dere Kampı', camp2: 'Yamaç Kampı', camp3: 'Yarık Kampı', chapel: 'Yıkık Şapel', radio: 'Telsiz İstasyonu', spring: 'Kükürt Kaynağı', cove: 'Kuzey Burnu', crater: 'Kor Krateri' };
+const got = (id) => ({ got: (e) => (e.id === id ? e.n : 0) }), made = (id) => ({ made: (x) => +(x === id) }), placed = (id) => ({ placed: (D) => +(D.id === id) });
+// k: id, t: title, d: how to do it, n: how many, on: {event: fn → progress}
+export const CHAPTERS = [
+  { t: 'Kıyıya vuran', d: 'Gemin battı, dalgalar seni kara kumsala attı. Önce geceyi çıkarman gerek.', q: [
+    { k: 'ara', t: 'Kumsaldaki sandıkları ara', d: 'Sandığa bak ve E tuşuna bas. Kıyı boyunca başka sandıklar da var.', n: 2, on: { searched: () => 1 } },
+    { k: 'odun', t: 'Odun topla', d: 'Ağaca, kütüğe ya da sahildeki tomruğa kürekle vur. Aynı çentiğe vurdukça daha çok odun çıkar.', n: 120, on: got('odun') },
+    { k: 'lif', t: 'Sazlık otlardan lif topla', d: 'Uzun otlara bak ve E tuşuna bas.', n: 30, on: got('lif') },
+    { k: 'tas', t: 'Taş kır', d: 'Yerdeki kayalara kürekle vur.', n: 80, on: got('tas') },
+    { k: 'balta', t: 'Taş balta yap', d: 'Tab tuşuyla çantanı aç, sağdaki defterden Taş balta tarifini seç.', n: 1, on: made('balta_tas') },
+    { k: 'kazma', t: 'Taş kazma yap', d: 'Kazma kayayı kürekten iki kat hızlı kırar.', n: 1, on: made('kazma_tas') },
+    { k: 'ates', t: 'Kamp ateşi yak', d: 'Ateşi üret, yere koy, içine odun at ve F ile yak.', n: 1, on: { lit: (D) => +(D.id === 'ates') } },
+    { k: 'pisir', t: 'Ateşte yemek pişir', d: 'Yumru, balık ya da çiğ eti ateşin tavasına koy. Otlar bazen yumru verir.', n: 1, on: { cooked: (x) => +!!ITEMS[x].eat } } ] },
+  { t: 'Dört duvar', d: 'Geceleri kurtlar ve Külcüler dolaşır. Kendine bir üs kur.', q: [
+    { k: 'plan', t: 'Yapı planı yap', d: 'Planı eline al. Sağ tık parça menüsünü açar, sol tık yerleştirir, R döndürür.', n: 1, on: made('plan') },
+    { k: 'temel', t: 'Temel at', d: 'Kare ve üçgen temeller birbirine kenarından yapışır.', n: 1, on: { built: (p) => +(p.type === 'temel' || p.type === 'ucgen') } },
+    { k: 'duvar', t: 'Duvarları dik', d: 'Bir kenara kapı boşluğu koymayı unutma.', n: 4, on: { built: (p) => +(p.type === 'duvar' || p.type === 'kapi' || p.type === 'pencere') } },
+    { k: 'tavan', t: 'Tavanı ört ve kapıyı tak', d: 'Tavan ya da çatı yağmur yerine kurdu dışarıda tutar.', n: 2, on: { built: (p) => +(p.type === 'tavan' || p.type === 'tavanu' || p.type === 'cati' || p.type === 'kapik') } },
+    { k: 'cekic', t: 'Çekiçle bir parçayı kütüğe geliştir', d: 'Çekiç yap, duvara bak ve sağ tıkla. Yeterli malzemen varsa taş ve demir de seçebilirsin.', n: 1, on: { upgraded: () => 1 } },
+    { k: 'uyku', t: 'Uyku tulumu ser', d: 'Ölürsen burada uyanırsın. Gece uyuyup sabahı getirebilirsin.', n: 1, on: { placed: (D) => +(D.id === 'uyku' || D.id === 'yatak') } },
+    { k: 'ocak', t: 'Kor Ocağı kur ve yak', d: 'Temelin üstüne kurulur. İçinde yakıt oldukça üssün çürümez.', n: 1, on: { lit: (D) => +(D.id === 'ocak') } } ] },
+  { t: 'Demir ve duman', d: 'Taş aletle bu ada geçilmez. Eski keşif heyetinin bıraktıklarını bul.', q: [
+    { k: 'tezgah', t: 'Tezgâh kur', d: 'Yanındayken yeni tarifler açılır.', n: 1, on: placed('tezgah1') },
+    { k: 'firin', t: 'Eritme ocağında demir erit', d: 'Pas renkli kayalardan cevher çıkar, ocağa yakıtla birlikte koy.', n: 40, on: { cooked: (x) => +(x === 'demir') } },
+    { k: 'alet', t: 'Demir balta ya da demir kazma yap', d: 'Demir alet iki kat hızlı çalışır.', n: 1, on: { made: (x) => +(x === 'balta' || x === 'kazma') } },
+    { k: 'yer', t: 'Üç harabe keşfet', d: 'Pusulada uzaktaki yapıları izle. Haritayı M ile aç.', n: 3, on: { found: () => 1 } },
+    { k: 'sayfa', t: 'Kâşif sayfası bul', d: 'Harabelerdeki masalarda ve sandıklarda. Sayfalar usta tariflerini açar.', n: 2, on: got('sayfa') },
+    { k: 'kor', t: 'Dağın Nefesi sırasında kor taşı topla', d: 'Dağ homurdandığında gökten kor taşları düşer. Kazmayla kır, sönmeden yetiş.', n: 3, on: got('kor') },
+    { k: 'demirci', t: 'Demirci tezgâhı kur', d: 'Tüfek, zırh ve çelik burada yapılır.', n: 1, on: placed('tezgah2') } ] },
+  { t: 'Sönen fener', d: 'Fener yanarsa açıktan geçen gemiler adayı görür.', q: [
+    { k: 'fener', t: 'Fenerin tepesine çık ve düzeneğe bak', d: 'Fener Adacığı güneybatı kıyısında. Merdiven içeriden yukarı çıkar.', n: 1, on: { lampseen: () => 1 }, at: 'lighthouse' },
+    { k: 'mercek', t: 'Rasathaneden fener merceğini al', d: 'Kuzeydoğudaki kubbeli yapı. Külcüler nöbet tutuyor.', n: 1, on: { part: (x) => +(x === 'mercek') }, at: 'observatory' },
+    { k: 'bobin', t: 'Buhar Santralinden bobini al', d: 'Santralin nöbetçileri zırhlı ve silahlı.', n: 1, on: { part: (x) => +(x === 'bobin') }, at: 'geo' },
+    { k: 'cekirdek', t: 'Kraterin tabanından kor çekirdeğini al', d: 'Kraterin içi zehirli gaz dolu, gaz maskesi olmadan inme.', n: 1, on: { part: (x) => +(x === 'cekirdek') }, at: 'crater' },
+    { k: 'tak', t: 'Üç parçayı fenere yerleştir', d: 'Parçalar çantandayken fener düzeneğine E ile bas.', n: 3, on: { lampset: () => 1 }, at: 'lighthouse' },
+    { k: 'yak', t: 'Akşam feneri yak ve jeneratörü koru', d: 'Işığı gören bütün Külcüler gelecek. Cephane ve sargı hazırla.', n: 1, on: { lamplit: () => 1 }, at: 'lighthouse' } ] },
+];
+export class Quests {
+  constructor(G) { this.G = G; this.p = {}; const E = new Set(); for (const c of CHAPTERS) for (const q of c.q) for (const e in q.on) E.add(e); for (const e of E) G.on(e, (...a) => this.feed(e, a)); this.ch = 0; }
+  done(q) { return (this.p[q.k] || 0) >= q.n; }
+  chapterDone(i) { return CHAPTERS[i].q.every((q) => this.done(q)); }
+  get chapter() { for (let i = 0; i < CHAPTERS.length; i++) if (!this.chapterDone(i)) return i; return CHAPTERS.length; }
+  feed(e, a) {
+    const G = this.G; for (let c = 0; c < CHAPTERS.length; c++) for (const q of CHAPTERS[c].q) { const f = q.on[e]; if (!f || this.done(q)) continue; const k = f(...a) || 0; if (!k) continue; const was = this.chapterDone(c); this.p[q.k] = Math.min(q.n, (this.p[q.k] || 0) + k); if (this.done(q)) { G.emit('task', q); if (c <= this.ch) { G.ui.toast(q.t, 'task'); G.audio.play('gorev', null, 0.5); } if (!was && this.chapterDone(c) && c === this.ch) { this.ch = this.chapter; const n = CHAPTERS[this.ch]; if (n) setTimeout(() => G.ui.title(n.t, n.d), 2600); } } G.ui.questDirty = true; }
+  }
+  current(n = 2) { const c = CHAPTERS[this.ch = this.chapter]; if (!c) return []; return c.q.filter((q) => !this.done(q)).slice(0, n); }
+  goals() { const o = [], P = this.G.isl.pos; if (this.chapter < 3 && !this.p.fener) return o; for (const q of CHAPTERS[3].q) if (q.at && !this.done(q)) { if (q.k === 'tak' && !(this.done(CHAPTERS[3].q[1]) || this.done(CHAPTERS[3].q[2]) || this.done(CHAPTERS[3].q[3]))) continue; if (q.k === 'yak' && !this.p.tak) continue; const p = q.at === 'crater' ? [-70, 0, -300] : P[q.at]; if (!o.some((g) => g.x === p[0])) o.push({ x: p[0], z: p[2], t: PLACES[q.at] }); if (q.k === 'fener') break; } return o; }
+  save() { return this.p; } load(p) { this.p = { ...(p || {}) }; this.ch = this.chapter; }
+}
