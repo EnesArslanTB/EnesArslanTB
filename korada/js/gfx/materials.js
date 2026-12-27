@@ -83,9 +83,17 @@ void main(){
  if(vHide>.5)discard;
 #endif
  if(vM.x<.995){ float d=ign(gl_FragCoord.xy+uFrame*3.1); if(vM.x>.5?d>(vM.x-.5)*2.:d<1.-vM.x*2.)discard; }
- vec2 t=vec2(vUv.x,1.-vUv.y); vec2 gx=dFdx(t),gy=dFdy(t); vec3 N=normalize(vN),V=normalize(uCam-vP); float vd=distance(uCam,vP); Surf s; s.trans=0.; s.emis=vec3(0.); s.metal=0.; s.sky=1.; float ao=1.-vC.r; vec4 A,B;
+ vec2 t=vec2(vUv.x,1.-vUv.y); vec2 gx=dFdx(t),gy=dFdy(t); vec3 N=normalize(vN),V=normalize(uCam-vP); float vd=distance(uCam,vP); Surf s; s.spec=1.; s.trans=0.; s.emis=vec3(0.); s.metal=0.; s.sky=1.; float ao=1.-vC.r; vec4 A,B;
 #ifdef TREE
- if(vL>199.5){ vec3 tc=vec3(t,vL-200.); A=textureGrad(uFA,tc,gx*FBIAS,gy*FBIAS); if(A.a<.34+.22*ign(gl_FragCoord.xy+uFrame*2.7))discard; B=textureGrad(uFB,tc,gx,gy); vec3 Ng=N; if(!gl_FrontFacing)N=-N; s.N=normalize(mix(normalize(perturb(N,vP,vUv,B.xy)),normalize(vN),.45)); vec3 c=A.rgb*vT.rgb*2.; if(vL<200.5){ c=c*1.25+vec3(.004,.006,.0); c=autumn(c,vT.a,vC.g); if(vT.a<.02)c*=mix(vec3(.50,.74,.62),vec3(.92,.94,.66),vC.g); } else c*=mix(vec3(1.),vec3(1.12,1.04,.72),sat(vC.g)); s.alb=c*mix(1.,.72,vC.r); s.rough=clamp(B.z,.45,.95); s.trans=.75*(1.-vC.r*.7); ao=mix(1.,.32,vC.r); }
+ if(vL>199.5){
+#ifndef BAKE
+ if(vd<1.7&&vd<.45+1.25*ign(gl_FragCoord.yx+uFrame*2.3))discard; // branches right in front of the eye give way
+#endif
+ vec3 tc=vec3(t,vL-200.); A=textureGrad(uFA,tc,gx*FBIAS,gy*FBIAS); if(A.a<.34+.22*ign(gl_FragCoord.xy+uFrame*2.7))discard; B=textureGrad(uFB,tc,gx,gy); vec3 Ng=N; if(!gl_FrontFacing)N=-N; s.N=normalize(mix(normalize(perturb(N,vP,vUv,B.xy)),normalize(vN),.45)); vec3 c=A.rgb*vT.rgb*2.; if(vL<200.5){ c=c*1.25+vec3(.004,.006,.0); 
+#ifndef BAKE
+ c=autumn(c,vT.a,vC.g); if(vT.a<.02)c*=mix(vec3(.50,.74,.62),vec3(.92,.94,.66),vC.g);
+#endif
+ } else c*=mix(vec3(1.),vec3(1.12,1.04,.72),sat(vC.g)); s.alb=c*mix(1.,.72,vC.r); s.rough=clamp(B.z,.45,.95); s.spec=.45; s.trans=.75*(1.-vC.r*.7); ao=mix(1.,.32,vC.r); }
  else
 #endif
  { vec3 tc=vec3(t,vL); A=textureGrad(uA,tc,gx,gy); B=textureGrad(uB,tc,gx,gy);
