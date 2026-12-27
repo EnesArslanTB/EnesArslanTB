@@ -24,11 +24,17 @@ uniform mat4 uVmProj;
 #ifndef SKIN
 uniform vec4 uObjA,uObjQ;
 #endif
+#ifdef HIDE
+flat out float vHide;
+#endif
 out vec3 vP,vN; out vec2 vUv; flat out float vL; out vec4 vC,vT; flat out vec4 vM; out vec3 vR; out float vSh;
 ${HEAD.includes('qrot') ? '' : ''}
 void main(){ vec3 p=position,n=normal.xyz; vUv=uv; vL=layer; vC=color; vT=vec4(.5,.5,.5,1.); vM=vec4(1.,0.,0.,0.); vR=p; vSh=0.;
 #ifdef SKIN
  vec3 q=vec3(0.),m=vec3(0.); int row=int(modelMatrix[3].x+.5); 
+#ifdef HIDE
+ vHide=(int(modelMatrix[3].y+.5)&int(color.g*255.+.5))!=0?1.:0.; vC.g=0.;
+#endif
 #ifdef FUR
  float sh=float(gl_InstanceID+1)/uShells; vSh=sh; float fl=color.a*.06; p+=normalize(n)*fl*sh+vec3(0.,-.35,0.)*fl*sh*sh;
 #endif
@@ -58,6 +64,9 @@ const FS = `
 #else
 #define FBIAS .42
 #endif
+#ifdef HIDE
+flat in float vHide;
+#endif
 in vec3 vP,vN; in vec2 vUv; flat in float vL; in vec4 vC,vT; flat in vec4 vM; in vec3 vR; in float vSh; layout(location=0) out vec4 o;
 #ifdef BAKE
 layout(location=1) out vec4 o2;
@@ -70,6 +79,9 @@ uniform vec3 uPal[32];
 uniform sampler2DArray uFA,uFB;
 #endif
 void main(){
+#ifdef HIDE
+ if(vHide>.5)discard;
+#endif
  if(vM.x<.995){ float d=ign(gl_FragCoord.xy+uFrame*3.1); if(vM.x>.5?d>(vM.x-.5)*2.:d<1.-vM.x*2.)discard; }
  vec2 t=vec2(vUv.x,1.-vUv.y); vec2 gx=dFdx(t),gy=dFdy(t); vec3 N=normalize(vN),V=normalize(uCam-vP); float vd=distance(uCam,vP); Surf s; s.trans=0.; s.emis=vec3(0.); s.metal=0.; s.sky=1.; float ao=1.-vC.r; vec4 A,B;
 #ifdef TREE
@@ -128,11 +140,18 @@ void main(){
  o=vec4(uGlow*(.35+.65*pow(1.-abs(dot(N,V)),2.))*(.7+.3*sin(uTime*5.)),.42);
 #endif
 }`;
-const DFS = `in vec2 vUv; flat in float vL; flat in vec4 vM; uniform sampler2DArray uA; 
+const DFS = `
+#ifdef HIDE
+flat in float vHide;
+#endif
+in vec2 vUv; flat in float vL; flat in vec4 vM; uniform sampler2DArray uA; 
 #ifdef TREE
 uniform sampler2DArray uFA;
 #endif
 void main(){
+#ifdef HIDE
+ if(vHide>.5)discard;
+#endif
 #ifdef TREE
  if(vL>199.5&&texture(uFA,vec3(vUv.x,1.-vUv.y,vL-200.)).a<.4)discard;
 #endif

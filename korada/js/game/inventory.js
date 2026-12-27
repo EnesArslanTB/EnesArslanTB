@@ -37,6 +37,7 @@ export class Inventory {
   }
   get armor() { let a = 0; for (const s of this.wear.s) if (s) a += ITEMS[s.id].armor || 0; return Math.min(0.75, a); }
   get warm() { let a = 0; for (const s of this.wear.s) if (s) a += ITEMS[s.id].warm || 0; return a; }
+  flag(k) { return this.wear.s.reduce((n, s) => n + (s && ITEMS[s.id][k] ? 1 : 0), 0); }
   worn(flag) { return this.wear.s.some((s) => s && ITEMS[s.id][flag]); }
   // crafting
   locked(r) { return !!r.page && !this.known.has(r.id); }
@@ -46,6 +47,6 @@ export class Inventory {
   cancel(i) { const q = this.queue[i]; if (!q) return; const r = recipeOf[q.id]; this.queue.splice(i, 1); for (const c in r.cost) this.give(c, r.cost[c] * q.left, { quiet: true }); this.changed(); }
   tick(dt) { const q = this.queue[0]; if (!q) return; const r = recipeOf[q.id]; q.t += dt; if (q.t >= r.t) { q.t = 0; q.left--; this.give(r.id, r.n); this.G.emit?.('made', r.id); this.G.audio?.play('bitti'); if (q.left <= 0) this.queue.shift(); this.changed(); } }
   save() { return { b: this.belt.s, g: this.bag.s, w: this.wear.s, sel: this.sel, q: this.queue, k: [...this.known], s: [...this.seen] }; }
-  load(d) { const ok = (l, n) => Array.from({ length: n }, (_, i) => (l?.[i] && ITEMS[l[i].id] ? l[i] : null)); this.belt.s = ok(d.b, 6); this.bag.s = ok(d.g, 24); this.wear.s = ok(d.w, 4); this.sel = d.sel | 0; this.queue = (d.q || []).filter((q) => recipeOf[q.id]); this.known = new Set(d.k); this.seen = new Set(d.s); this.changed(); }
+  load(d) { const now = { kaban: 'kepenek', cizme: 'dolak' }, ok = (l, n) => Array.from({ length: n }, (_, i) => { const s = l?.[i]; if (s && now[s.id]) s.id = now[s.id]; return s && ITEMS[s.id] ? s : null; }); this.belt.s = ok(d.b, 6); this.bag.s = ok(d.g, 24); this.wear.s = ok(d.w, 4); this.sel = d.sel | 0; this.queue = (d.q || []).filter((q) => recipeOf[q.id]); this.known = new Set(d.k); this.seen = new Set(d.s); this.changed(); }
 }
 export { RECIPES };

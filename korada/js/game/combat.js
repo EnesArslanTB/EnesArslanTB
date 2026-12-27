@@ -27,7 +27,7 @@ export class Combat {
       case 'throw': if (Fh && !busy) this.toss(st, it); break;
       case 'tool': if (id === 'cekic' && Ah) { const h = G.build.looked(); if (h) G.ui.hammerCard(h.c.piece); else { const d = G.phys.ray(P.eyePos, P.dir, 4, (c) => !c.pass)?.c?.dep; if (d && d.id !== 'kese') G.deploy.take(d); else G.ui.toast('Bir yapı parçasına ya da eşyaya bak', 'no'); } } else if (it.throwable && A) { P.ads = true; P.zoom = 1.15; this.aimT = Math.min(1, this.aimT + dt * 4); if (Fh && !busy && this.aimT > 0.7) this.hurl(st, it); } else { this.aimT = 0; if (F && !busy) this.swing(st, it); } break;
       default: if (Fh && !busy) this.consume(st, it); }
-    if (this.reloading && !vm.busy) this.reloading = false; const sp = P.speed; vm.update(dt, G.cam, { speed: sp, ads: adsV || (this.aimT > 0.1 && P.ads), run: P.run, ground: P.ground, crouch: P.crouch > 0.5, dyaw: P.dyaw || 0, dpitch: P.dpitch || 0, draw: this.draw, ammo: it?.held === 'bow' ? this.arrows(st, it) : st?.mag ?? 0, arrow: st?.at, land: P.landK || 0 });
+    vm.dress(inv); if (P.actor) G.chars.wear(P.actor, inv); if (this.reloading && !vm.busy) this.reloading = false; const sp = P.speed; vm.update(dt, G.cam, { speed: sp, ads: adsV || (this.aimT > 0.1 && P.ads), run: P.run, ground: P.ground, crouch: P.crouch > 0.5, dyaw: P.dyaw || 0, dpitch: P.dpitch || 0, draw: this.draw, ammo: it?.held === 'bow' ? this.arrows(st, it) : st?.mag ?? 0, arrow: st?.at, land: P.landK || 0 });
     this.lights(dt, st); this.fly(dt); this.fall(dt); this.fade(dt);
   }
   // ---- tools
