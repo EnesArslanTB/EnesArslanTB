@@ -67,9 +67,10 @@ G.sleepIn = (D) => { const p = G.player, w = G.wx; if (G.ai.danger(p.pos, 34)) {
 G.saveSettings = saveSettings; G.settings = settings; G.store = store;
 
 // ---- one frame
+let todo = []; G.later = (t, f) => { todo.push([G.time + t, f]); }; // things that happen a moment later, in game time
 let n = 0, last = 0, avg = 16, slow = 0, tune = 0; const Q0 = [0, 0, 0, 1];
 export function frame(dt, first = false) {
-  n++; const g = G.gfx, cam = G.cam, pl = G.player, gt = G.paused ? 0 : dt; U.uFrame.value = n % 64; first = first || n < 3; const jump = G.jump; G.time += gt; G.ui.input(dt);
+  n++; const g = G.gfx, cam = G.cam, pl = G.player, gt = G.paused ? 0 : dt; U.uFrame.value = n % 64; first = first || n < 3; const jump = G.jump; G.time += gt; G.ui.input(dt); if (gt > 0 && todo.length) { const now = todo.filter((x) => x[0] <= G.time); if (now.length) { todo = todo.filter((x) => x[0] > G.time); for (const x of now) x[1](); } }
   if (gt > 0) { if (pl.sleepT > 0) pl.sleepT -= dt; pl.update(gt); if (G.cine) G.cine(cam, dt); if (!G.freeze) { G.combat.update(gt); G.build.update(gt); G.deploy.update(gt); G.drops.update(gt); G.ai.update(gt); G.events.update(gt); G.sites.update(gt); G.inv.tick(gt); if (n % 240 === 0) G.respawnNodes(); G.save.tick(gt); } if (!G.stopClock) G.wx.update(gt, cam, first || G.jump); G.jump = false; } G.wx.expo(G.pipe); G.fx.update(gt, cam); U.uCam.value.copy(cam.position); G.audio.update(dt); G.each?.(dt);
   if (G.skip) { cam.updateMatrixWorld(); G.chars.update(gt, cam, G.fr, []); G.ui.update(dt); G.input.end(); return; }
   const fxu = G.pipe.fx, hp = pl.hp; if (fxu) { fxu.uHurt.value = clamp(pl.hurtT * 0.8 + (hp < 30 ? (1 - hp / 30) * (0.45 + 0.15 * Math.sin(performance.now() / 260)) : 0) + pl.gas * 0.3); fxu.uCold.value = clamp((38 - pl.heat) / 38) * 0.8; fxu.uUnder.value = cam.position.y < G.isl.water(cam.position.x, cam.position.z) - 0.03 ? 1 : 0; fxu.uFade.value = G.ui.fadeV; fxu.uBlur.value = G.ui.blurV; fxu.uAds.value = pl.ads && pl.zoom > 1.2 ? 1 : 0; }
