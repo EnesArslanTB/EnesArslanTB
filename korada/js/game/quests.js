@@ -28,6 +28,7 @@ export const CHAPTERS = [
     { k: 'firin', t: 'Eritme ocağında demir erit', d: 'Pas renkli kayalardan cevher çıkar, ocağa yakıtla birlikte koy.', n: 40, on: { cooked: (x) => +(x === 'demir') } },
     { k: 'alet', t: 'Demir balta ya da demir kazma yap', d: 'Demir alet iki kat hızlı çalışır.', n: 1, on: { made: (x) => +(x === 'balta' || x === 'kazma') } },
     { k: 'yer', t: 'Üç harabe keşfet', d: 'Pusulada uzaktaki yapıları izle. Haritayı M ile aç.', n: 3, on: { found: () => 1 } },
+    { k: 'kamyon', t: 'Bozuk bir kamyonu tamir et', d: 'Yol kenarında, yanında alet çantası duran kamyonlar vardır. Demir, dişli, boru ve yağla yeniden çalışırlar, depoya gaz yağı konur.', n: 1, on: { fixed: () => 1 } },
     { k: 'sayfa', t: 'Kâşif sayfası bul', d: 'Harabelerdeki masalarda ve sandıklarda. Sayfalar usta tariflerini açar.', n: 2, on: got('sayfa') },
     { k: 'kor', t: 'Dağın Nefesi sırasında kor taşı topla', d: 'Dağ homurdandığında gökten kor taşları düşer. Kazmayla kır, sönmeden yetiş.', n: 3, on: got('kor') },
     { k: 'demirci', t: 'Demirci tezgâhı kur', d: 'Tüfek, zırh ve çelik burada yapılır.', n: 1, on: placed('tezgah2') } ] },

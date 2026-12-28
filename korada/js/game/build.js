@@ -59,7 +59,7 @@ export class Build {
     if (type === 'kapik') return this.at({ kapik: 1 }, c.x, c.y, c.z) ? 'Kapı zaten var' : ''; if (this.at(WALLS, c.x, c.y, c.z)) return 'Yer dolu'; if (G.phys.overlap(mkBox([c.x, c.y + 1.5, c.z], yq(c.yaw), [1.35, 1.3, 0.1]), (o) => o.node || o.solidSite || o.dep)) return 'Bir şey engelliyor'; return '';
   }
   update(dt) {
-    const G = this.G, on = G.inv.hand?.id === 'plan' && !G.busyUI && !G.player.dead; if (on) { const c = this.cur = this.aim(); if (c) { const g = this.geos[this.type] || (this.geos[this.type] = pieceGeo(this.type, 0, 1)); const [x, z, yaw] = this.pivot({ ...c, type: this.type, ang: 0 }); G.ghost.show(g, x, c.y, z, yq(yaw), !c.why); G.ghostBy = this; } else if (G.ghostBy === this) G.ghost.hide(); } else if (G.ghostBy === this) { G.ghost.hide(); G.ghostBy = null; this.cur = null; }
+    const G = this.G, on = G.inv.hand?.id === 'plan' && !G.busyUI && !G.player.dead && !G.player.car; if (on) { const c = this.cur = this.aim(); if (c) { const g = this.geos[this.type] || (this.geos[this.type] = pieceGeo(this.type, 0, 1)); const [x, z, yaw] = this.pivot({ ...c, type: this.type, ang: 0 }); G.ghost.show(g, x, c.y, z, yq(yaw), !c.why); G.ghostBy = this; } else if (G.ghostBy === this) G.ghost.hide(); } else if (G.ghostBy === this) { G.ghost.hide(); G.ghostBy = null; this.cur = null; }
     for (const p of this.moving) { const to = p.open ? 1.75 : 0; p.ang = damp(p.ang, to, 9, dt); if (Math.abs(p.ang - to) < 0.01) { p.ang = to; this.moving.delete(p); this.solid(p); } const [x, z, yaw] = this.pivot(p); G.inst.place(p.inst[0], x, p.y, z, yq(yaw)); }
     this.decayT += dt; if (this.decayT > 12) { this.decay(this.decayT); this.decayT = 0; }
   }
