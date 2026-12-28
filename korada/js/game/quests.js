@@ -1,7 +1,7 @@
 // The journal: small tasks that teach the island, then the story of the lighthouse. Each task counts one kind of event.
 import { ITEMS } from './items.js';
 
-export const PLACES = { wreck: 'Batık', lighthouse: 'Fener Adacığı', village: 'Sessiz Liman', salt: 'Tuzla', observatory: 'Rasathane', geo: 'Buhar Santrali', mine: 'Bazalt Ocağı', airship: 'Düşen Zeplin', camp1: 'Dere Kampı', camp2: 'Yamaç Kampı', camp3: 'Yarık Kampı', chapel: 'Yıkık Şapel', radio: 'Telsiz İstasyonu', spring: 'Kükürt Kaynağı', cove: 'Kuzey Burnu', crater: 'Kor Krateri' };
+export const PLACES = { wreck: 'Batık', lighthouse: 'Fener Adacığı', village: 'Sessiz Liman', salt: 'Tuzla', observatory: 'Rasathane', geo: 'Buhar Santrali', mine: 'Bazalt Ocağı', airship: 'Düşen Zeplin', camp1: 'Dere Kampı', camp2: 'Yamaç Kampı', camp3: 'Yarık Kampı', chapel: 'Yıkık Şapel', radio: 'Telsiz İstasyonu', spring: 'Kükürt Kaynağı', cove: 'Kuzey Burnu', crater: 'Kor Krateri', kervan: 'Takas Kampı' };
 const got = (id) => ({ got: (e) => (e.id === id ? e.n : 0) }), made = (id) => ({ made: (x) => +(x === id) }), placed = (id) => ({ placed: (D) => +(D.id === id) });
 // k: id, t: title, d: how to do it, n: how many, on: {event: fn → progress}
 export const CHAPTERS = [
@@ -22,6 +22,7 @@ export const CHAPTERS = [
     { k: 'tavan', t: 'Tavanı ört ve kapıyı tak', d: 'Tavan ya da çatı yağmur yerine kurdu dışarıda tutar.', n: 2, on: { built: (p) => +(p.type === 'tavan' || p.type === 'tavanu' || p.type === 'cati' || p.type === 'kapik') } },
     { k: 'cekic', t: 'Çekiçle bir parçayı kütüğe geliştir', d: 'Çekiç yap, duvara bak ve sağ tıkla. Yeterli malzemen varsa taş ve demir de seçebilirsin.', n: 1, on: { upgraded: () => 1 } },
     { k: 'uyku', t: 'Uyku tulumu ser', d: 'Ölürsen burada uyanırsın. Gece uyuyup sabahı getirebilirsin.', n: 1, on: { placed: (D) => +(D.id === 'uyku' || D.id === 'yatak') } },
+    { k: 'takas', opt: true, t: 'Takas Kampına uğra ve bir takas yap', d: 'Kumsalın arkasındaki yola çık, denizi sağına alıp doğuya yürü. Bayraklı kapının ardında gezginler var. Orada silah çekilmez, malzeme verip eşya alırsın.', n: 1, on: { traded: () => 1 } },
     { k: 'ocak', t: 'Kor Ocağı kur ve yak', d: 'Temelin üstüne kurulur. İçinde yakıt oldukça üssün çürümez.', n: 1, on: { lit: (D) => +(D.id === 'ocak') } } ] },
   { t: 'Demir ve duman', d: 'Taş aletle bu ada geçilmez. Eski keşif heyetinin bıraktıklarını bul.', q: [
     { k: 'tezgah', t: 'Tezgâh kur', d: 'Yanındayken yeni tarifler açılır.', n: 1, on: placed('tezgah1') },

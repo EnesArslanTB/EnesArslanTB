@@ -2,7 +2,7 @@
 
 Tarayıcıda çalışan, birinci şahıs bir hayatta kalma oyunu. Volkanik bir adada kaynak toplanır, üs kurulur, gece baskınlarına karşı savunulur; amaç eski deniz fenerini yeniden yakmaktır.
 
-Haritada terk edilmiş araçların durduğu bir yol, tamir edilip sürülebilen dört kamyon ve basılıp ele geçirilebilen altı düşman üssü var. Kendi üssün saz, kütük, taş ve demirden kurulur; çekiçle bir üst malzemeye geçirilir.
+Haritada terk edilmiş araçların durduğu bir yol, tamir edilip sürülebilen dört kamyon ve basılıp ele geçirilebilen altı düşman üssü var. Kumsalın doğusundaki Takas Kampı'nda üç gezginle mal değiş tokuş edilir; orada silah çekilmez, düşmanlar da yaklaşmaz. Kendi üssün saz, kütük, taş ve demirden kurulur; çekiçle bir üst malzemeye geçirilir.
 
 ## Çalıştırma
 
