@@ -3,7 +3,7 @@ import { ITEMS } from './items.js';
 import { STEP } from '../world/physics.js';
 import { VOLCANO } from '../world/island.js';
 import { settings } from '../core/settings.js';
-import { clamp, damp, dampAngle, lerp, smooth, wrapAngle, qmul, qaxis, TAU } from '../core/util.js';
+import { add, clamp, cross, damp, dampAngle, lerp, norm, qaxis, qlook, qmul, qrot, smooth, wrapAngle, TAU } from '../core/util.js';
 
 const R = 0.3, TALL = 1.78, LOW = 1.12;
 export class Player {
@@ -71,7 +71,13 @@ export class Player {
     const a = this.body(), G = this.G, held = G.camp?.arms ? null : G.inv.hand, it = ITEMS[held?.id], v = this.vel; a.pos[0] = this.pos[0]; a.pos[1] = this.pos[1]; a.pos[2] = this.pos[2]; a.shown = this.third || this.dead; a.shadow = true; a.force = true; if (a.reach && !this.car) { a.reach = null; a.pitch = a.roll = 0; } if (this.dead) { this.deadT += dt; G.hold?.(a, null); return; } if (this.car) { this.car.own.sit(this, a); G.hold?.(a, null); return; }
     const f = -(v[0] * Math.sin(this.yaw) + v[2] * Math.cos(this.yaw)), r = v[0] * Math.cos(this.yaw) - v[2] * Math.sin(this.yaw), sp = this.speed; let ty = this.yaw + Math.PI; if (f > 0.5 || (Math.abs(r) > 0.5 && f > -0.3)) ty += -Math.atan2(r, Math.max(f, 0.01)) * 0.8; a.yaw = dampAngle(a.yaw, ty, sp > 0.5 || this.ads ? 12 : 4, dt); a.lookYaw = clamp(wrapAngle(this.yaw + Math.PI - a.yaw), -1.2, 1.2); a.lookPitch = this.pitch; let c = 'idle', s = 1; const cs = (n) => a.rig.clip(n)?.speed || 1;
     if (this.swim) { c = sp > 0.5 ? 'swim-fwd' : 'swim-idle'; } else if (!this.ground && this.air2 > 0.12) c = 'jump-air'; else if (this.crouch > 0.5) { c = sp > 0.3 ? 'crouch-walk' : 'crouch-idle'; s = sp > 0.3 ? clamp(sp / 1.2, 0.6, 1.6) : 1; } else if (sp > 4.6) { c = 'sprint'; s = sp / cs('sprint'); } else if (sp > 0.4) { if (f < -0.5) { c = 'walk-backwards'; s = clamp(sp / 1.1, 0.7, 1.9); } else { c = sp > 2 ? 'jog' : 'walk'; s = sp / cs(c); } } this.air2 = this.ground ? 0 : this.air2 + dt; if (this.lad) { c = 'climb-ladder'; s = this.over ? 0.6 : this.climbV * 1.2; a.yaw = Math.atan2(-this.lad.n[0], -this.lad.n[1]); a.lookYaw = 0; } if (this.sleepT > 0) c = 'sleeping'; a.play(c, { loop: true, speed: s, fade: 0.2 });
-    const st = !it || this.swim ? null : it.held === 'gun' ? (it.small ? 'pistol-idle-aim' : 'rifle-idle') : it.held === 'torch' ? (held.id === 'fener' ? 'idle-lantern' : 'idle-torch') : it.held === 'bow' ? 'rifle-idle' : null; if (st !== this.stance) { this.stance = st; if (st) a.act(st, { loop: true }); else a.stopAct(); } else if (st && !a.over) a.act(st, { loop: true }); a.aim = this.ads || it?.held === 'gun' ? this.pitch : 0; G.hold?.(a, this.swim ? null : held?.id);
+    const st = !it || this.swim ? null : it.held === 'gun' ? (it.small ? 'pistol-idle-aim' : 'rifle-idle') : it.held === 'torch' ? (held.id === 'fener' ? 'idle-lantern' : 'idle-torch') : it.held === 'bow' ? 'rifle-idle' : null; if (st !== this.stance) { this.stance = st; if (st) a.act(st, { loop: true }); else a.stopAct(); } else if (st && !a.over) a.act(st, { loop: true }); a.aim = this.ads || it?.held === 'gun' ? this.pitch : 0; this.carry(a, it, dt); G.hold?.(a, this.swim ? null : held?.id);
+  }
+  carry(a, it, dt) { // standing still, tools and spears are held in front of the body instead of behind the back
+    const on = it && it.held === 'tool' && this.ground && this.speed < 0.6 && !a.over && !this.swim && !this.lad && !(this.sleepT > 0); this.carryW = damp(this.carryW || 0, on ? 1 : 0, on ? 7 : 18, dt); if (this.carryW < 0.02 || !it) return;
+    const q = qaxis([], 0, 1, 0, a.yaw), low = this.crouch * 0.42, br = Math.sin(performance.now() / 700) * 0.006, at = (v) => add(a.pos, qrot([], q, [v[0], v[1] - low + br, v[2] + low * 0.2])), long = it.thrust, two = it.two && !long, w = this.carryW;
+    const bar = norm(long ? [0.03, 1, 0.06] : two ? [-0.50, 0.70, 0.26] : [-0.04, 0.62, 0.66]), fw = norm(long ? [0.1, 0, 1] : two ? [-0.15, 0.1, 1] : [0.05, -0.3, 1]), f = norm(cross(norm(cross(bar, fw)), bar)), gq = qlook([], qrot([], q, f), qrot([], q, bar)), p = long ? [-0.33, 1.10, 0.17] : two ? [-0.20, 1.04, 0.25] : [-0.25, 0.98, 0.21];
+    const l = two ? add(p, bar, -(typeof it.two === 'number' ? it.two : 0.3) * 0.72) : [0.24, 0.90, 0.10]; a.reach = { hand_r: { p: at(p), q: gq, w }, hand_l: two ? { p: at(l), q: gq, w } : { p: at(l), w: w * 0.8, fist: 0.35 } };
   }
   swing(name) { this.actor?.act(name, { onEnd: () => { this.stance = null; } }); }
   camera(dt) {
