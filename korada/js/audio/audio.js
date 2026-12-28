@@ -40,7 +40,7 @@ export class Audio {
   }
   rifle() { // the automatic rifle: the long rifle's crack cut short over the bark of the small gun
     const c = this.ctx, a = this.get('mavzer'), z = this.get('zimba'); if (!c || !a || !z || a.length < 3 || z.length < 3) return null; const sr = c.sampleRate, n = Math.floor(sr * 0.62), at = (s, x) => { const i = x | 0; return i + 1 < s.length ? s[i] + (s[i + 1] - s[i]) * (x - i) : 0; }, out = [];
-    for (let v = 0; v < 3; v++) { const b = c.createBuffer(1, n, sr), d = b.getChannelData(0), A = a[v].getChannelData(0), Z = z[v].getChannelData(0), ra = 1.14 + v * 0.03, rz = 0.82 + v * 0.02; for (let i = 0; i < n; i++) { const t = i / sr; d[i] = Math.tanh((at(A, i * ra) * (0.22 + 0.78 * Math.exp(-t / 0.08)) * 0.95 + at(Z, i * rz) * 0.75) * 1.2) * Math.min(1, (0.62 - t) * 12); } out.push(b); } this.bufs.set('tarama', out); return out;
+    for (let v = 0; v < 3; v++) { const b = c.createBuffer(1, n, sr), d = b.getChannelData(0), A = a[v].getChannelData(0), Z = z[v].getChannelData(0), ra = 1.14 + v * 0.03, rz = 0.82 + v * 0.02; for (let i = 0; i < n; i++) { const t = i / sr; d[i] = Math.tanh((at(A, i * ra) * (0.22 + 0.78 * Math.exp(-t / 0.08)) * 0.95 + at(Z, i * rz) * 0.75) * 1.2) * 0.8 * Math.min(1, (0.62 - t) * 12); } out.push(b); } this.bufs.set('tarama', out); return out;
   }
   pick(k) { const b = this.get(k); if (!b?.length) return null; let i = Math.floor(R() * b.length); if (b.length > 1 && i === this.last[k]) i = (i + 1) % b.length; this.last[k] = i; return b[i]; }
   place(p, reach) { // loudness, side and dullness for a sound at p
