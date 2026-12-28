@@ -82,7 +82,7 @@ layout(location=1) out vec4 o2;
 #endif
 uniform sampler2DArray uA,uB; uniform vec3 uGlow;
 #ifdef PROP
-uniform vec3 uPal[32];
+uniform vec3 uPal[36];
 #endif
 #ifdef TREE
 uniform sampler2DArray uFA,uFB;
@@ -141,6 +141,9 @@ void main(){
  s.alb*=mix(1.,.62,smoothstep(.0,.3,vC.a));
 #endif
 #else
+#ifdef REED
+ { float m=abs(vUv.x-.5)*2.; vec3 c=mix(vec3(.085,.30,.03),vec3(.34,.80,.10),vC.g); c=mix(c,vec3(.60,.95,.28),smoothstep(.30,.0,m)*.50+smoothstep(.80,1.,m)*.30); if(vUv.y>9.)c=vec3(.80,.90,.52); s.alb=c*(.84+.32*vnoise(vec2(vUv.x*19.,vUv.y*2.+vT.a*9.))); s.rough=.5; s.metal=0.; s.spec=.6; s.trans=.9*(1.-vC.r); s.N=N; ao=1.-vC.r*.8; }
+#endif
 #ifndef TREE
  s.alb*=vT.rgb*2.;
 #else
@@ -188,12 +191,12 @@ void main(){
  if(CUTL&&texture(uA,vec3(vUv.x,1.-vUv.y,vL)).a<.4)discard;
 #endif
 }`;
-export const PAL = { ore: 1, sulphur: 2, ember: 3, raw: 4, cooked: 5, berry: 6, leaf: 7, straw: 8, cloth: 9, leather: 10, fat: 11, bone: 12, coal: 13, powder: 14, steel: 15, brass: 16, red: 17, green: 18, paper: 19, ink: 20, copper: 21, orange: 22, glass: 23, white: 24, fish: 25, root: 26, herb: 27, dark: 28, cel: 29, wood: 30, soil: 31 }; // recolours for plain materials
-const PALC = [[1, 1, 1], [0.30, 0.13, 0.065], [0.72, 0.52, 0.06], [0.95, 0.2, 0.03], [0.42, 0.05, 0.045], [0.16, 0.062, 0.026], [0.05, 0.06, 0.24], [0.1, 0.2, 0.04], [0.42, 0.33, 0.15], [0.44, 0.39, 0.29], [0.19, 0.095, 0.045], [0.7, 0.64, 0.48], [0.6, 0.54, 0.4], [0.014, 0.014, 0.016], [0.05, 0.05, 0.055], [0.33, 0.35, 0.38], [0.55, 0.38, 0.12], [0.36, 0.03, 0.02], [0.05, 0.125, 0.065], [0.6, 0.54, 0.4], [0.12, 0.27, 0.28], [0.6, 0.26, 0.13], [0.82, 0.25, 0.05], [0.28, 0.5, 0.5], [0.74, 0.74, 0.7], [0.33, 0.4, 0.43], [0.44, 0.29, 0.13], [0.12, 0.27, 0.1], [0.04, 0.042, 0.045], [0.16, 0.2, 0.26], [0.24, 0.115, 0.045], [0.06, 0.042, 0.028]];
+export const PAL = { ore: 1, sulphur: 2, ember: 3, raw: 4, cooked: 5, berry: 6, leaf: 7, straw: 8, cloth: 9, leather: 10, fat: 11, bone: 12, coal: 13, powder: 14, steel: 15, brass: 16, red: 17, green: 18, paper: 19, ink: 20, copper: 21, orange: 22, glass: 23, white: 24, fish: 25, root: 26, herb: 27, dark: 28, cel: 29, wood: 30, soil: 31, blue: 32, pale: 33, chalk: 34, stone: 35 }; // recolours for plain materials
+const PALC = [[1, 1, 1], [0.30, 0.13, 0.065], [0.72, 0.52, 0.06], [0.95, 0.2, 0.03], [0.42, 0.05, 0.045], [0.16, 0.062, 0.026], [0.05, 0.06, 0.24], [0.1, 0.2, 0.04], [0.42, 0.33, 0.15], [0.44, 0.39, 0.29], [0.19, 0.095, 0.045], [0.7, 0.64, 0.48], [0.6, 0.54, 0.4], [0.014, 0.014, 0.016], [0.05, 0.05, 0.055], [0.33, 0.35, 0.38], [0.55, 0.38, 0.12], [0.36, 0.03, 0.02], [0.05, 0.125, 0.065], [0.6, 0.54, 0.4], [0.12, 0.27, 0.28], [0.6, 0.26, 0.13], [0.82, 0.25, 0.05], [0.28, 0.5, 0.5], [0.74, 0.74, 0.7], [0.33, 0.4, 0.43], [0.44, 0.29, 0.13], [0.12, 0.27, 0.1], [0.04, 0.042, 0.045], [0.16, 0.2, 0.26], [0.24, 0.115, 0.045], [0.06, 0.042, 0.028], [0.018, 0.095, 0.25], [0.12, 0.28, 0.48], [0.95, 0.97, 1], [0.33, 0.32, 0.3]];
 export const shared = { uPal: { value: PALC.map((c) => new THREE.Vector3(...c)) }, uVmProj: { value: new THREE.Matrix4() }, uBones: { value: null } };
 export const LOOK = { // every kind of surface in the game
   prop: { inst: true, defines: { PROP: 1 } }, two: { inst: true, defines: { PROP: 1, TWOSIDE: 1 }, side: 2 }, one: { defines: { PROP: 1, TWOSIDE: 1 }, side: 2 }, ghost: { defines: { PROP: 1, GHOST: 1, TWOSIDE: 1 }, side: 2, ghost: true, noDepth: true },
-  tree: { inst: true, defines: { WIND: 1, TREE: 1 }, side: 2 }, bake: { defines: { TREE: 1, BAKE: 1 }, side: 2, noDepth: true },
+  tree: { inst: true, defines: { WIND: 1, TREE: 1 }, side: 2 }, reed: { inst: true, defines: { WIND: 1, REED: 1, TWOSIDE: 1 }, side: 2 }, bake: { defines: { TREE: 1, BAKE: 1 }, side: 2, noDepth: true },
   hero: { skin: true, side: 2, defines: { CUT: 1, CUTL: '(vL>1.5)', TWOSIDE: 1, HIDE: 1 } }, folk: { skin: true, side: 2, defines: { CUT: 1, CUTL: '(vL>1.5)', TWOSIDE: 1 } }, man: { skin: true }, cloth: { skin: true, side: 2, defines: { TWOSIDE: 1 } },
   beast: { skin: true, side: 2, defines: { BEAST: 1, CUT: 1, CUTL: '(abs(vL-1.)<.5||abs(vL-5.)<.5)', TWOSIDE: 1 } }, fur: { skin: true, noDepth: true, defines: { BEAST: 1, FUR: 1 } },
   arm: { skin: true, side: 2, noDepth: true, defines: { VIEWMODEL: 1, TWOSIDE: 1 } }, held: { side: 2, noDepth: true, defines: { VIEWMODEL: 1, TWOSIDE: 1, PROP: 1 } },

@@ -1,4 +1,4 @@
-// The other languages of KORADA. The game is written in Turkish; this makes a second js folder out of it with every text a player can read replaced from a table.
+// The other languages of KAMODA. The game is written in Turkish; this makes a second js folder out of it with every text a player can read replaced from a table.
 //   node dil.mjs list [all]     texts without a translation, file by file (all: every text)
 //   node dil.mjs make           writes ../korada/js-en
 //   node dil.mjs words          short words the search leaves out, to look through by eye

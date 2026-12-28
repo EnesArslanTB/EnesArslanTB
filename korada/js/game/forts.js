@@ -5,11 +5,12 @@ import { mk } from './inventory.js';
 import { Kit } from '../gfx/kit.js';
 import { PAL } from '../gfx/materials.js';
 import { HIGH, DROP } from '../gfx/pieces.js';
+import { DOORS } from './build.js';
 import { Place } from '../world/sites.js';
 import { mkBox } from '../world/physics.js';
 import { TAU, clamp, hash2, qaxis, qmul } from '../core/util.js';
 
-const R = Math.random, yq = (a) => qaxis([], 0, 1, 0, a), WALL = { W: 'duvar', P: 'pencere', K: 'kapi', D: 'kapi', Y: 'yarim' };
+const R = Math.random, yq = (a) => qaxis([], 0, 1, 0, a), WALL = { W: 'duvar', P: 'pencere', K: 'kapi', D: 'kapi', C: 'kapig', Y: 'yarim' };
 const SEE = 335, FAR = 415, ZONE = 24; // metres: raised from here on, taken down again, no building by others inside
 
 // ---- plans: cells of three metres, i to the right, j towards the front; sides: 0 front, 1 right, 2 back, 3 left
@@ -21,7 +22,7 @@ class Draft {
   ceil(t, l, s) { for (const [i, j] of s.split(' ')) this.add('tavan', t, i, j, 0, l); return this; }
   stair(t, l, s) { this.add('merdiven', t, s[0], s[1], s[2], l); return this; } // third figure: the side it climbs to
   roof(t, l, s) { for (const [i, j, k] of s.split(' ')) this.add('cati', t, i, j, k, l); return this; }
-  walls(t, l, s, door = t) { for (const [i, j, k, c] of s.split(' ')) { this.add(WALL[c], t, i, j, k, l, { edge: true, bars: c === 'P' }); if (c === 'D') this.add('kapik', door, i, j, k, l, { edge: true }); } return this; }
+  walls(t, l, s, door = t) { for (const [i, j, k, c] of s.split(' ')) { this.add(WALL[c], t, i, j, k, l, { edge: true, bars: c === 'P' }); if (c === 'D') this.add('kapik', door, i, j, k, l, { edge: true }); if (c === 'C') this.add('kapic', 3, i, j, k, l, { edge: true }); } return this; }
   put(id, i, j, x, z, a = 0, o = {}) { const [u, v] = this.cell(i, j); this.dep.push({ id, x: u + x, y: (o.l || 0) * HIGH, z: v + z, a, ...o }); return this; } // furniture inside
   out(id, x, z, a = 0, o = {}) { this.dep.push({ id, x, z: z + this.d * 1.5, a, ground: true, ...o }); return this; } // in front of the house
   man(i, j, x, z, l, gun, o = {}) { const [u, v] = this.cell(i, j); this.men.push({ x: u + x, y: l * HIGH, z: v + z, gun, post: true, ...o }); return this; }
@@ -42,7 +43,7 @@ const PLANS = [
   },
   () => { // iron around basalt, a walled yard, a harpoon on the roof behind a gap in the parapet: it covers the gate side only
     const D = tower(new Draft(3, 3), 2, 3), L = '102Y 202Y 201Y 100Y 103Y'; D.ceil(3, 2, '10 20').walls(3, 2, L);
-    D.base(2, '03 13 23').walls(3, 0, '030W 130D 230W 231P 033P'); D.put('nobetci', 2, 0, 0.1, 0.25, 0, { l: 2, ammo: 20 }).put('sandikb', 0, 3, -0.75, 0.55, Math.PI / 2, { loot: 'us2' }).put('ekim', 2, 3, 0.7, 0.3, 0);
+    D.base(2, '03 13 23').walls(3, 0, '030W 130C 230W 231P 033P'); D.put('nobetci', 2, 0, 0.1, 0.25, 0, { l: 2, ammo: 20 }).put('sandikb', 0, 3, -0.75, 0.55, Math.PI / 2, { loot: 'us2' }).put('ekim', 2, 3, 0.7, 0.3, 0);
     D.out('ates', -3.1, 8.8).out('fici', 5.4, 2.6); spikes(D, [[-6, 4.6, 0.6], [6.2, 5.6, -0.6], [-2.4, 12, 0.1], [2.8, 12.2, -0.1], [-6.6, -4, 1.5], [6.6, -4, 1.6]]);
     D.man(1, 0, -0.5, 0.3, 2, 'mavzer').man(2, 3, -0.3, -0.5, 0, 'cifte').walk(-4.4, 7, 'zimba').walk(4.8, 9.5, 'balta').walk(0.6, 11, 'tarama', { boss: true, r: 14 }); return D;
   },
@@ -121,7 +122,7 @@ export class Forts {
   looted(D) { const F = D.foe, G = this.G; this.touch(F); if (D.seen) return; D.seen = true; G.emit('fortloot', D); if (D.id !== 'sandikb' || F.st.called) return; F.st.called = true; G.later(26 + R() * 20, () => { const p = G.player; if (p.dead || Math.hypot(p.pos[0] - F.x, p.pos[2] - F.z) > 90) return; const S = G.ai.raid(2 + F.lv, { at: [F.x, F.z], tier: F.lv }); if (!S) return; this.squads.push(S); G.audio.play('boru', [F.x + Math.sin(S.from) * 70, F.y + 6, F.z + Math.cos(S.from) * 70], 1); G.ui.title('Külcüler geri dönüyor', `${S.m.length} kişi üssünü geri almaya geliyor.`); }); }
   hearth(F) { const n = this.G.mobs.filter((m) => (m.o.fort === F || this.squads.includes(m.squad)) && !m.dead && Math.hypot(m.pos[0] - F.x, m.pos[2] - F.z) < 34).length; return { n, hint: n ? `Önce ${n} Külcüyü yen` : 'Ocağı söndür, üssü al' }; }
   claim(F) { // everything in it changes hands
-    const G = this.G, { n } = this.hearth(F); if (n) { G.ui.toast(`Yakında ${n} Külcü var, önce onları yen`, 'no'); this.alarm(F); return false; } this.lower(F); F.st = { mine: true, met: true }; for (const p of F.pc) if (p && !p.gone) p.foe = null; for (const D of F.dc) if (D && G.deploy.list.has(D)) { D.foe = null; if (D.id === 'ocak') { D.burn = 0; if (D.lit) G.deploy.toggle(D, true); } Object.assign(D.use, { alt: null, altHint: '', info: undefined }, G.deploy.actions(D)); } F.pc = []; F.dc = []; this.fly(F); for (const b of [G.inv.belt, G.inv.bag]) b.s.forEach((s, i) => { if (s?.id === 'anahtar' && s.us === F.id) b.s[i] = null; }); G.inv.changed(); G.audio.play('sonus', G.player.pos); G.audio.play('gorev'); G.ui.title('Üs artık senin', 'Kapılar, sandıklar, duvarlar: hepsi. Ocağa yakıt koy, çürümesin.'); G.emit('claimed', F); G.save?.now?.(); return true;
+    const G = this.G, { n } = this.hearth(F); if (n) { G.ui.toast(`Yakında ${n} Külcü var, önce onları yen`, 'no'); this.alarm(F); return false; } this.lower(F); F.st = { mine: true, met: true }; for (const p of F.pc) if (p && !p.gone) { p.foe = null; if (DOORS[p.type]) G.build.dress(p); } for (const D of F.dc) if (D && G.deploy.list.has(D)) { D.foe = null; if (D.id === 'ocak') { D.burn = 0; if (D.lit) G.deploy.toggle(D, true); } Object.assign(D.use, { alt: null, altHint: '', info: undefined }, G.deploy.actions(D)); } F.pc = []; F.dc = []; this.fly(F); for (const b of [G.inv.belt, G.inv.bag]) b.s.forEach((s, i) => { if (s?.id === 'anahtar' && s.us === F.id) b.s[i] = null; }); G.inv.changed(); G.audio.play('sonus', G.player.pos); G.audio.play('gorev'); G.ui.title('Üs artık senin', 'Kapılar, sandıklar, duvarlar: hepsi. Ocağa yakıt koy, çürümesin.'); G.emit('claimed', F); G.save?.now?.(); return true;
   }
   marks() { const o = []; for (const F of this.list) if (F.st.met && !F.st.mine) o.push({ k: 'kale', x: F.x, z: F.z, t: F.name }); return o; }
   // ---- saving

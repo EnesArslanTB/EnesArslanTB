@@ -1,0 +1,14 @@
+KAMODA
+
+Oyunu açmak için KAMODA.exe dosyasına çift tıkla.
+F11 tam ekranı açıp kapatır. Oyundan çıkmak için ana menüde "Çık" düğmesine bas.
+Oyun kendini kaydeder. Kaydın bu klasörde değil, Windows kullanıcı klasöründedir; oyunu silip yeniden kursan da kalır.
+
+Windows "bilgisayarınızı korudu" derse: "Ek bilgi" yazısına, sonra "Yine de çalıştır" düğmesine bas.
+Bu uyarı, programı yapanın Windows'a ücretli bir imza ile kayıtlı olmadığını söyler.
+
+------------------------------------------------------------
+
+To start the game, double-click KAMODA.exe. F11 switches full screen on and off.
+The game saves by itself, in your Windows user folder.
+If Windows says "protected your PC": press "More info", then "Run anyway".

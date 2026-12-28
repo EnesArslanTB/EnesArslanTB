@@ -1,4 +1,4 @@
-// The music of Korada. Original tunes written for this game, in the makams Hüseyni, Hicaz and Kürdi, played live on
+// The music of Kamoda. Original tunes written for this game, in the makams Hüseyni, Hicaz and Kürdi, played live on
 // a plucked saz, a reed flute, a frame drum and two low drones. Long rests are part of it.
 import { clamp } from '../core/util.js';
 

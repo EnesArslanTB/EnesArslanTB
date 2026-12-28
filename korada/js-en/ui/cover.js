@@ -14,7 +14,7 @@ const VIEWS = [
 const STAY = 17, DARK = 1.2; // seconds in one place, and for going dark before the next
 
 export class Cover {
-  constructor(ui) { this.ui = ui; this.G = ui.G; this.n = 0; this.t = 0; this.sure = false; this.gone = false; const r = this.root = el('<section class="cover" aria-label="Main menu"><h1>Korada</h1><p></p><div class="go"></div></section>'); r.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) this.click(b.dataset.a); }); }
+  constructor(ui) { this.ui = ui; this.G = ui.G; this.n = 0; this.t = 0; this.sure = false; this.gone = false; const r = this.root = el('<section class="cover" aria-label="Main menu"><h1>Kamoda</h1><p></p><div class="go"></div></section>'); r.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) this.click(b.dataset.a); }); }
   open() { this.sure = false; this.gone = false; this.draw(); }
   draw() {
     const G = this.G, k = G.landed ? { day: G.wx.day + 1, x: G.player.pos[0], z: G.player.pos[2] } : G.save.peek(), d = G.landed ? this.ui.was[0] + 1 : k ? k.day : 0; const l = k ? [['devam', `Continue<span>Day ${d}, ${G.isl.region(k.x, k.z)}</span>`, 'pri'], ['yeni', this.sure ? 'Sure? Your old game is deleted' : 'New game', this.sure ? 'warn' : '']] : [['yeni', 'Play', 'pri']]; l.push(['ayar', 'Settings', ''], ['tus', 'Controls and tips', ''], ['kim', 'Credits', ''], ['dil', 'Türkçe', '']); if (host) l.push(['cik', 'Quit', '']);

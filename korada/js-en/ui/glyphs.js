@@ -29,6 +29,9 @@ function prism(tri, y0, y1) { const o = [face(tri.map(([x, z]) => [x, y1, z]), 0
 const S = 1.5, T = [[0, -1.3], [1.5, 1.3], [-1.5, 1.3]], dash = (l) => ({ l: l.map(px) });
 const ghost = [dash([[-S, 0, S], [-S, 2.8, S]]), dash([[S, 0, S], [S, 2.8, S]]), dash([[S, 0, -S], [S, 2.8, -S]]), dash([[-S, 0, S], [S, 0, S], [S, 0, -S]])];
 const hole = (a) => a.map(px);
+const door = (w, h, deco) => { // a wall with its door standing open, one leaf or two, and the lock beside the free edge
+  const two = w > 1, o = [...solid(-S, 0, -0.1, S, 2.8, 0.1), { d: hole([[-w, 0, 0.1], [w, 0, 0.1], [w, h, 0.1], [-w, h, 0.1]]), k: 9 }]; for (const m of two ? [-1, 1] : [1]) { const W = two ? w : 2 * w, a = two ? 1 : 1.1, at = (u, y) => [m * (w - W * u * Math.cos(a)), y, 0.1 + W * u * Math.sin(a)]; o.push({ d: hole([at(0, 0), at(1, 0), at(1, h - 0.06), at(0, h - 0.06)]), k: 1 }, ...deco(at)); if (m > 0) o.push({ d: hole([at(0.8, 0.95), at(0.93, 0.95), at(0.93, 1.25), at(0.8, 1.25)]), k: 0 }); } return o;
+};
 const DRAW = {
   temel: [...solid(-S, -0.9, S - 0.25, -S + 0.25, 0, S), ...solid(S - 0.25, -0.9, -S, S, 0, -S + 0.25), ...solid(S - 0.25, -0.9, S - 0.25, S, 0, S), ...solid(-S, 0, -S, S, 0.35, S), dash([[-S, 0.35, -0.5], [S, 0.35, -0.5]]), dash([[-S, 0.35, 0.5], [S, 0.35, 0.5]])],
   ucgen: [...prism(T, 0, 0.35), dash([[-0.75, 0.35, 0], [0.75, 0.35, 0]])],
@@ -40,8 +43,10 @@ const DRAW = {
   tavanu: [dash([[-1.5, 0, 1.3], [-1.5, 2.8, 1.3]]), dash([[1.5, 0, 1.3], [1.5, 2.8, 1.3]]), dash([[-1.5, 0, 1.3], [1.5, 0, 1.3]]), ...prism(T, 2.8, 3.02)],
   merdiven: Array.from({ length: 7 }, (_, i) => solid(-S, (i * 2.8) / 7, S - 0.4 - i * 0.4, S, ((i + 1) * 2.8) / 7, S - i * 0.4)).reverse().flat(),
   cati: [face([[-S, 0, S], [S, 0, S], [S, 2.1, -S], [-S, 2.1, -S]], 0), face([[S, 0, S], [S, 0, -S], [S, 2.1, -S]], 2), dash([[-S, 0.7, 0.5], [S, 0.7, 0.5]]), dash([[-S, 1.4, -0.5], [S, 1.4, -0.5]])],
-  kapik: [...solid(-0.6, 0, -0.06, 0.6, 2.1, 0.06), dash([[-0.6, 0.5, 0.06], [0.6, 0.5, 0.06]]), dash([[-0.6, 1.6, 0.06], [0.6, 1.6, 0.06]]), { d: hole([[0.36, 0.98, 0.06], [0.48, 0.98, 0.06], [0.48, 1.1, 0.06], [0.36, 1.1, 0.06]]), k: 0 }, dash([[0.6, 0, 0], [0.5, 0, 0.5], [0.2, 0, 0.9], [-0.2, 0, 1.1]])],
+  kapik1: door(0.6, 2.2, (at) => [0.2, 0.4, 0.6, 0.8].map((u) => dash([at(u, 0), at(u, 2.1)])).concat({ l: [at(0.05, 0.35), at(0.95, 1.75)].map(px) })),
+  kapik3: door(0.6, 2.2, (at) => [{ d: hole([at(0.25, 1.5), at(0.75, 1.5), at(0.75, 1.85), at(0.25, 1.85)]), k: 9 }, ...[0.7, 1.35].map((y) => ({ l: [at(0.04, y), at(0.96, y)].map(px) })), ...[0.12, 0.6].map((y) => dash([at(0.1, y), at(0.9, y)]))]),
+  kapic3: door(1.15, 2.34, (at) => [...[0.75, 1.1].map((y) => ({ l: [at(0.03, y), at(0.97, y)].map(px) })), ...[1.35, 1.6, 1.85].map((y) => dash([at(0.12, y), at(0.88, y)]))]),
 };
 export function drawing(type) {
-  const L = DRAW[type]; if (!L) return ''; let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const f of L) for (const [x, y] of f.d || f.l) { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); } const w = c - a, h = d - b, s = 5.2, ox = (a + c) / 2 - s / 2, oy = (b + d) / 2 - s / 2; void w; void h; const m = (p) => p.map(([x, y]) => `${(x - ox).toFixed(2)},${(y - oy).toFixed(2)}`).join(' '); return `<svg class="draw" viewBox="0 0 ${s} ${s}" aria-hidden="true">` + L.map((f) => (f.d ? `<polygon points="${m(f.d)}" class="f${f.k}"/>` : `<polyline points="${m(f.l)}" class="d"/>`)).join('') + '</svg>';
+  const L = DRAW[type]; if (!L) return ''; let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const f of L) for (const [x, y] of f.d || f.l) { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); } const w = c - a, h = d - b, s = Math.max(5.2, w + 0.3, h + 0.3), ox = (a + c) / 2 - s / 2, oy = (b + d) / 2 - s / 2; const m = (p) => p.map(([x, y]) => `${(x - ox).toFixed(2)},${(y - oy).toFixed(2)}`).join(' '); return `<svg class="draw" viewBox="0 0 ${s} ${s}" aria-hidden="true">` + L.map((f) => (f.d ? `<polygon points="${m(f.d)}" class="f${f.k}"/>` : `<polyline points="${m(f.l)}" class="d"/>`)).join('') + '</svg>';
 }

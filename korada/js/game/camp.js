@@ -15,7 +15,7 @@ const TRADERS = {
     rare: [[K, 7, 'posu', 1, 1], [K, 14, 'kepenek', 1, 1], [K, 6, 'dolak', 1, 1], [K, 6, 'yatak', 1, 1], [K, 5, 'ekim', 1, 1]],
     wish: [['mersin', 24, 3], ['balik_cig', 6, 4], ['et_cig', 10, 5], ['lif', 160, 4], ['yag', 18, 4], ['kokpis', 8, 4], ['deri', 24, 6]],
     first: 'Hoş geldin. Burada silah çekilmez, aç gelen de boş çevrilmez.',
-    talk: ['Deri, et, balık, ne getirirsen değerini veririm.', 'Geceyi dışarıda geçirme. Çadırda boş bir döşek var, uzan.', 'Kurt ateşten çekinir. Hava kararınca meşaleni elinden bırakma.', 'Uzun otların arasında yumru çıkar. Közde pişir, tok tutar.', 'Kor taşı elimi ısıtıyor. Yaşlılık işte, ondan topluyorum.', 'Kepeneğin içine soğuk işlemez. Ağırdır ama değer.'],
+    talk: ['Deri, et, balık, ne getirirsen değerini veririm.', 'Geceyi dışarıda geçirme. Çadırda boş bir döşek var, uzan.', 'Kurt ateşten çekinir. Hava kararınca meşaleni elinden bırakma.', 'Lif otunun dibinde yumru çıkar. Közde pişir, tok tutar.', 'Kor taşı elimi ısıtıyor. Yaşlılık işte, ondan topluyorum.', 'Kepeneğin içine soğuk işlemez. Ağırdır ama değer.'],
     bye: ['Hayrını gör.', 'Güle güle kullan.', 'Bereketli olsun.', 'Eline sağlık.'],
   },
   b: {

@@ -15,7 +15,7 @@ const TRADERS = {
     rare: [[K, 7, 'posu', 1, 1], [K, 14, 'kepenek', 1, 1], [K, 6, 'dolak', 1, 1], [K, 6, 'yatak', 1, 1], [K, 5, 'ekim', 1, 1]],
     wish: [['mersin', 24, 3], ['balik_cig', 6, 4], ['et_cig', 10, 5], ['lif', 160, 4], ['yag', 18, 4], ['kokpis', 8, 4], ['deri', 24, 6]],
     first: 'Welcome. No weapons are drawn here, and nobody is sent away hungry.',
-    talk: ['Hides, meat, fish: bring what you have, I pay what it is worth.', 'Don\'t spend the night outside. There is a free mattress in the tent, lie down.', 'Wolves fear fire. Keep your torch in hand after dark.', 'Wild roots grow in the tall grass. Roast them on the embers, they fill you up.', 'Ember stones keep my hands warm. That is old age for you, and why I collect them.', 'No cold gets through a felt cloak. Heavy, but worth it.'],
+    talk: ['Hides, meat, fish: bring what you have, I pay what it is worth.', 'Don\'t spend the night outside. There is a free mattress in the tent, lie down.', 'Wolves fear fire. Keep your torch in hand after dark.', 'Wild roots grow at the foot of fiber plants. Roast them on the embers, they fill you up.', 'Ember stones keep my hands warm. That is old age for you, and why I collect them.', 'No cold gets through a felt cloak. Heavy, but worth it.'],
     bye: ['May it serve you well.', 'Use it in good health.', 'May it bring you plenty.', 'Bless your hands.'],
   },
   b: {
