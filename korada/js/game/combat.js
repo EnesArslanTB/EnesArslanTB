@@ -11,7 +11,7 @@ import { add, clamp, cross, damp, dot, lerp, norm, qaxis, qinv, qlook, qmul, qro
 
 // what comes out of the land: material, per blow, how much work, extra when it gives way
 const LAND = { pine: ['wood', 'odun', 11, 105], birch: ['wood', 'odun', 10, 90], dead: ['wood', 'odun', 9, 50], drift: ['wood', 'odun', 12, 45], stump: ['wood', 'odun', 9, 36], trunk: ['wood', 'odun', 12, 90], rock: ['stone', 'tas', 10, 70], column: ['stone', 'tas', 12, 110], nstone: ['stone', 'tas', 16, 100], niron: ['stone', 'demirc', 13, 100], nsulph: ['stone', 'kukurt', 11, 90] };
-export const NODE_NAMES = { pine: 'Çam', birch: 'Yapraklı ağaç', dead: 'Kuru ağaç', drift: 'Sahil tomruğu', stump: 'Kütük', trunk: 'Devrik ağaç', rock: 'Kaya', column: 'Bazalt sütun', nstone: 'Taş damarı', niron: 'Demir damarı', nsulph: 'Kükürt damarı' };
+const NODE_NAMES = { pine: 'Çam', birch: 'Yapraklı ağaç', dead: 'Kuru ağaç', drift: 'Sahil tomruğu', stump: 'Kütük', trunk: 'Devrik ağaç', rock: 'Kaya', column: 'Bazalt sütun', nstone: 'Taş damarı', niron: 'Demir damarı', nsulph: 'Kükürt damarı' };
 const MAT_OF = { wood: 'wood', stone: 'stone', metal: 'metal' }, R = Math.random;
 function notchGeo(stone) { const k = new Kit(); k.tex(stone ? 'dark_rock_02' : 'rough_wood').tint(0, stone ? 1 : 0.7); if (stone) { for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU; k.tube([[0, 0, 0], [Math.cos(a) * 0.05, Math.sin(a) * 0.05, 0.004], [Math.cos(a + 0.3) * 0.1, Math.sin(a + 0.3) * 0.1, -0.012]], [0.02, 0.012, 0.002], 4); } } else { // a wedge cut into the trunk: the upper face lies in its own shadow, the lower one catches the light
     const n = 10, bend = (x) => 0.012 - x * x * 2; for (const s of [1, -1]) { const v = [], g = []; for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI, c = Math.cos(a), w = 0.1 * c * (1 + 0.05 * Math.sin(i * 2.3)), h = s * (Math.sin(a) * (s > 0 ? 0.034 : 0.05) + 0.004 * Math.sin(i * 4.1)); k.tint(s > 0 ? 0.45 : 0.0, 0.05, 0, PAL.root / 255); v.push(k.v([w, h, bend(w) + 0.002], [0, -s * 0.5, 0.86], 0.5 + w, 0.5 + h * 2)); k.tint(s > 0 ? 0.85 : 0.6, 0, 0, PAL.root / 255); g.push(k.v([w * 0.86, 0, bend(w * 0.86) - 0.004], [0, -s * 0.6, 0.8], 0.5 + w * 0.86, 0.5)); } for (let i = 0; i < n; i++) { if (s > 0) { k.tri(g[i], v[i], v[i + 1]); k.tri(g[i], v[i + 1], g[i + 1]); } else { k.tri(g[i], v[i + 1], v[i]); k.tri(g[i], g[i + 1], v[i + 1]); } } } } return k.build(); }
@@ -32,6 +32,9 @@ export class Combat {
       default: if (Fh && !busy) this.consume(st, it); }
     vm.dress(inv); if (P.actor) G.chars.wear(P.actor, inv); if (this.reloading && !vm.busy) this.reloading = false; const sp = P.speed; vm.update(dt, G.cam, { speed: sp, ads: adsV || (this.aimT > 0.1 && P.ads), run: P.run, ground: P.ground, crouch: P.crouch > 0.5, dyaw: P.dyaw || 0, dpitch: P.dpitch || 0, draw: this.draw, ammo: it?.held === 'bow' ? this.arrows(st, it) : st?.mag ?? 0, arrow: st?.at, land: P.landK || 0, wheel: P.car && !P.third && P.camD < 0.1 ? P.car.own.hands(P.car) : null });
     this.lights(dt, st); this.fly(dt); this.fall(dt); this.fade(dt);
+  }
+  about(n) { // what a tree or a rock is good for, told until the player has seen it
+    const L = LAND[n.kind], s = this.G.player.stat, id = L && L[1]; if (!L || (id === 'odun' ? s.wood > 60 : id === 'tas' ? s.stone > 60 : this.G.inv.seen.has(id))) return null; return { name: NODE_NAMES[n.kind], hint: id === 'odun' ? 'Balta ya da kürekle vur, odun çıkar' : id === 'tas' ? 'Kazma ya da kürekle vur, taş çıkar' : `Kazmayla vur, ${ITEMS[id].name.toLocaleLowerCase('tr')} çıkar`, act: null, u: n };
   }
   // ---- tools
   swing(st, it) {
