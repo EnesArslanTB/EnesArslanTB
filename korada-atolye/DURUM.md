@@ -12,8 +12,10 @@ Kullanıcı 29 Aralık 13.00'e (Türkiye saati) kadar geliştirmeye devam edilme
 - `korada-uygulama/`: Windows uygulaması (`yap.mjs`, tek dosya KAMODA.exe) ve Android paketi (`yap-android.mjs`). Android imza anahtarı depoda yoktur.
 - `korada-atolye/denemeler/online/`: iki kişilik denemeler (`alle.sh` hepsini çalıştırır).
 
+- Kül Gemisi (zeplin) herkes için aynı: `js/net/ash.js` (kim yönetir, kimi avlar, isabetler, enkaz ve sandıkları), satır türü `g`. Yöneten oyuncu düşerse sıradaki devralır.
+
 ## Oyuncu başına ayrı kalanlar
-Kül Gemisi, fener kuşatması, görevler, keşfedilen yerler, deniz ağları.
+Fener kuşatması, görevler, keşfedilen yerler, deniz ağları.
 
 ## Kalanlar
 1. Ana karakter (`RTC7d.fbx`): kaynağı bilinmiyor. Dosyada "Camille RTC" adı var. Kullanıcıya soruldu, yanıt yok. Lisansı uygun değilse serbest lisanslı bir karakterle değişecek (önce sor).

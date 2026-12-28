@@ -86,7 +86,7 @@ export class Others {
   hear(m) {
     const G = this.G, O = this.l.get(m[1]); switch (m[0]) {
       case '+': this.add(m[1], m[2], m[3], m[4]); if (this.N.ready && this.many < 16) G.ui.toast(`${m[3]} adaya geldi`); break;
-      case '-': if (O) { const F = this.N.fleet, l = F.left(m[1]); O.go(); this.l.delete(m[1]); F.orphans(l); this.N.herd.orphans(m[1]); if (this.N.ready && this.many < 16) G.ui.toast(`${O.name} adadan ayrıldı`); } break;
+      case '-': if (O) { const F = this.N.fleet, l = F.left(m[1]); O.go(); this.l.delete(m[1]); F.orphans(l); this.N.herd.orphans(m[1]); this.N.ash.lost(m[1]); if (this.N.ready && this.many < 16) G.ui.toast(`${O.name} adadan ayrıldı`); } break;
       case 's': O?.hear(m.slice(2)); break; case '~': O?.go(); break; case 'r': this.hz = m[1]; this.sayT = Math.min(this.sayT, 1 / this.hz); break; case 'o': if (O) O.look = Array.isArray(m[2]) ? m[2] : []; break;
       case 'a': if (this.N.ready) this.acts[m[2]]?.(O, ...m.slice(3)); break; case 'q': if (this.N.ready) this.hears[m[2]]?.(O, ...m.slice(3)); break; case 'k': if (this.N.ready) this.N.herd.hear(O, m.slice(2)); break; default:
     }

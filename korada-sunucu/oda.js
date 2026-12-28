@@ -12,7 +12,7 @@ import { adOlur, adTemizle } from './ad.js'; import { Takimlar } from './takim.j
 export const PROTO = 2, OLDEST = 1, MAX = 40, BODY = 40000; // BODY: letters a character may take
 const CELL = 128, EDGE = 1300, SEE = 450, HERD = 330, HEARTH = 26, MIN = 60e3, HOUR = 60 * MIN;
 // clear: comes back or goes only when nobody is this near, free: and nothing is built this near, stay: never runs out
-const KINDS = { b: { stay: 1 }, d: { stay: 1 }, v: { stay: 1 }, q: { stay: 1 }, i: {}, s: {}, y: {}, n: { clear: 75, free: 6 }, f: { clear: 70 }, c: { clear: 60 }, w: { clear: 60 }, p: { clear: 45 } };
+const KINDS = { b: { stay: 1 }, d: { stay: 1 }, v: { stay: 1 }, q: { stay: 1 }, i: {}, s: {}, y: {}, g: {}, n: { clear: 75, free: 6 }, f: { clear: 70 }, c: { clear: 60 }, w: { clear: 60 }, p: { clear: 45 } };
 const LIFE = [8 * HOUR, 24 * HOUR, 48 * HOUR, 72 * HOUR]; // how long a wall lasts without a burning hearth, by what it is made of
 const PIECES = 3000, THINGS = 400, ROWS = 60000, LOOSE = 4000, LONG = 16000, BATCH = 60, RATE = 80, BURST = 400, OPEN = 4, LOCKED = 7, LIST = 8;
 const num = (v, a, b, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : d), str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
