@@ -65,6 +65,7 @@ export class Online {
   on_l(id, ok, r) { this.answer('l' + id, ok, r); }
   on_c(id, ok, why) { this.answer('c' + id, ok, why); }
   on_g(...m) { this.team.hear(...m); }
+  on_i(pid, k, s) { if (this.ready) this.G.ui.chat.hear(pid, k, s); } // somebody has written
   ask(k, id, f, ...x) { this.waits.set(k + id, f); this.say(k, id, ...x); }
   answer(k, ...a) { const f = this.waits.get(k); if (!f) return; this.waits.delete(k); f(...a); }
   say(...m) { this.link.say(...m); }

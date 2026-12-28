@@ -13,6 +13,8 @@ Kullanıcı 29 Aralık 13.00'e (Türkiye saati) kadar geliştirmeye devam edilme
 - `korada-atolye/denemeler/online/`: iki kişilik denemeler (`alle.sh` hepsini çalıştırır).
 
 - Kül Gemisi (zeplin) herkes için aynı: `js/net/ash.js` (kim yönetir, kimi avlar, isabetler, enkaz ve sandıkları), satır türü `g`. Yöneten oyuncu düşerse sıradaki devralır.
+- Yazışma: Enter, `js/ui/chat.js`; sunucuda `soz.js` (kötü söz ve bağlantı süzgeci, hız sınırı; hiçbir şey saklanmaz), harf `i`. Susturma B penceresinde, kapatma Ayarlar'da.
+- Gün batımından sonra yer simsiyah kalıyordu: `world/weather.js` `uGlow` kalan ışığı verir. Ayarlar'da Parlaklık (`uGam`).
 
 ## Oyuncu başına ayrı kalanlar
 Fener kuşatması, görevler, keşfedilen yerler, deniz ağları.

@@ -7,7 +7,7 @@
 // Row: { id, k: kind, x, z, h: hit points, u: until (ms, 0 = for good), o: owner, t: time of the last change, d: whatever the game keeps in it, s: the code of a lock, which never leaves this place }
 // A piece of a building (kind b) has d = [type, tier, y, yaw, open, bars, max, locked, [who may open it], ...]; only the last two are kept here and not by the games.
 // A player: the account (hesap.js) says who it is, the character (bag, health, place, tasks) is a text the game sends now and then. It is written together with the island, so that nothing exists twice after a breakdown.
-import { adOlur, adTemizle } from './ad.js'; import { Takimlar } from './takim.js';
+import { adOlur, adTemizle } from './ad.js'; import { soz, yazabilir } from './soz.js'; import { Takimlar } from './takim.js';
 
 export const PROTO = 2, OLDEST = 1, MAX = 40, BODY = 40000; // BODY: letters a character may take
 const CELL = 128, EDGE = 1300, SEE = 450, HERD = 330, HEARTH = 26, MIN = 60e3, HOUR = 60 * MIN;
@@ -62,6 +62,10 @@ export class Oda {
   on_o(c, m) { c.look = m[1] ?? null; this.all(['o', c.pid, c.look], c); }
   on_a(c, m) { const r = num(m[1], 0, 3000, 0); if (r) this.near(c, r, ['a', c.pid, ...m.slice(2)]); else this.all(['a', c.pid, ...m.slice(2)], c); }
   on_g(c, m, now) { this.takim.hear(c, m, now); }
+  on_i(c, m, now) { // something written, to everybody or to the team (soz.js)
+    const k = m[1] === 1 ? 1 : 0, s = typeof m[2] === 'string' ? soz(m[2].slice(0, 600)) : '', no = (why) => c.send(JSON.stringify(['i', 0, why])); if (!s) return; if (k && !this.takim.of.has(c.uid)) return no('takim'); if (!yazabilir(c, now)) return no('hizli');
+    const t = JSON.stringify(['i', c.pid, k, s]); for (const p of this.P.values()) if (!k || this.takim.bir(c.uid, p.uid)) p.send(t);
+  }
   on_q(c, m) { const p = this.P.get(m[1]); if (p && p !== c && !(m[2] === 'v' && this.takim.bir(c.uid, p.uid))) /* a blow against somebody of the same team goes nowhere */ p.send(JSON.stringify(['q', c.pid, ...m.slice(2)])); }
   truth(c, id) { const e = this.E.get(id); c.send(JSON.stringify(e ? ['e', 0, this.row(e)] : ['d', 0, id, 0])); } // refused: this is how it really is
   on_e(c, m, now) {
