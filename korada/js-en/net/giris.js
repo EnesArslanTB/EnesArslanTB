@@ -4,7 +4,7 @@ import { store } from '../core/settings.js';
 import { host } from '../core/host.js';
 
 const KEY = 'korada.hesap', P = new URLSearchParams(location.search), Q = P.get('sunucu') || '', near = /^ws:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(Q); // a server on this very computer may be named in the address, for tests
-export const adres = near ? Q : SUNUCU, varMi = near || (!!SUNUCU && !!host), yakinda = !varMi && !!host; // varMi: is there a shared island for this game? yakinda: not yet, but there will be
+export const adres = near ? Q : SUNUCU, varMi = near || (!!SUNUCU && !!host); // varMi: is there a shared island for this game? A page in a browser has none, the application has
 export const kok = (s) => s.toLocaleLowerCase('tr').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/[^\p{L}\p{N}]/gu, ''); // what a name is known by, the same line as in the server
 export const hesap = () => { const h = store.get(KEY); return h && h.ad && h.key ? h : null; };
 export const unut = () => store.del(KEY);
