@@ -1,0 +1,110 @@
+[
+[
+"core/host.js",
+"export const lang = 'tr'",
+"export const lang = 'en'",
+1
+],
+[
+"game/events.js",
+"ITEMS[k].name + ' fit in'",
+"'Fit the ' + ITEMS[k].name.toLowerCase()",
+1
+],
+[
+"game/combat.js",
+"`No ${ITEMS[it.ammo[0]].name}`",
+"`No ${ITEMS[it.ammo[0]].name.toLowerCase()}`",
+1
+],
+[
+"game/deploy.js",
+"`% ${Math.floor(D.grow * 100)}`",
+"`${Math.floor(D.grow * 100)}%`",
+1
+],
+[
+"ui/menus.js",
+"`% ${Math.round(v * 100)}`",
+"`${Math.round(v * 100)}%`",
+1
+],
+[
+"ui/panels.js",
+"%${Math.floor((D.cook[i] / c[1]) * 100)}`",
+"${Math.floor((D.cook[i] / c[1]) * 100)}%`",
+1
+],
+[
+"ui/panels.js",
+"'%' + Math.round(I.armor * 100)",
+"Math.round(I.armor * 100) + '%'",
+1
+],
+[
+"ui/tip.js",
+"'%' + Math.round(d.armor * 100)",
+"Math.round(d.armor * 100) + '%'",
+1
+],
+[
+"ui/tip.js",
+"'%' + Math.ceil((s.hp / d.dur) * 100)",
+"Math.ceil((s.hp / d.dur) * 100) + '%'",
+1
+],
+[
+"ui/hud.js",
+"</b><span>su</span>",
+"</b><span>drinks</span>",
+1
+],
+[
+"game/horses.js",
+"`Give ${ITEMS[f].name}`",
+"`Give ${ITEMS[f].name.toLowerCase()}`",
+2
+],
+[
+"ui/tip.js",
+"toLocaleLowerCase('tr')",
+"toLocaleLowerCase('en')",
+1
+],
+[
+"ui/panels.js",
+"toLocaleLowerCase('tr')",
+"toLocaleLowerCase('en')",
+1
+],
+[
+"game/combat.js",
+"toLocaleLowerCase('tr')",
+"toLocaleLowerCase('en')",
+1
+],
+[
+"game/trucks.js",
+"toLocaleLowerCase('tr')",
+"toLocaleLowerCase('en')",
+1
+],
+[
+"game/horses.js",
+"toLocaleUpperCase('tr')",
+"toLocaleUpperCase('en')",
+1
+],
+[
+"game/use.js",
+"toLocaleLowerCase('tr')",
+"toLocaleLowerCase('en')",
+1
+],
+[
+"game/flyer.js",
+"toLocaleLowerCase('tr')",
+"toLocaleLowerCase('en')",
+1
+]
+]
