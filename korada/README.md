@@ -2,7 +2,7 @@
 
 Tarayıcıda çalışan, birinci şahıs bir hayatta kalma oyunu. Volkanik bir adada kaynak toplanır, üs kurulur, gece baskınlarına karşı savunulur; amaç eski deniz fenerini yeniden yakmaktır.
 
-Haritada terk edilmiş araçların durduğu bir yol, tamir edilip sürülebilen dört kamyon ve basılıp ele geçirilebilen altı düşman üssü var. Kumsalın doğusundaki Takas Kampı'nda üç gezginle mal değiş tokuş edilir; orada silah çekilmez, düşmanlar da yaklaşmaz. Kıyılarda sekiz kürekli kayık bekler: onlarla balık ağlarına, denizde sürüklenen sandıklara ve kumsalın karşısındaki Martı Kayası'na gidilir. Düzlüklerde yılkı atları otlar; beslenip alıştırılan at eyerlenir, dörtnala koşar, yüzer, heybesinde eşya taşır ve ıslıkla çağrılır. Kendi üssün saz, kütük, taş ve demirden kurulur; çekiçle bir üst malzemeye geçirilir.
+Haritada terk edilmiş araçların durduğu bir yol, tamir edilip sürülebilen dört kamyon ve basılıp ele geçirilebilen altı düşman üssü var. Kumsalın doğusundaki Takas Kampı'nda üç gezginle mal değiş tokuş edilir; orada silah çekilmez, düşmanlar da yaklaşmaz. Kıyılarda sekiz kürekli kayık bekler: onlarla balık ağlarına, denizde sürüklenen sandıklara ve kumsalın karşısındaki Martı Kayası'na gidilir. Tuzlada ve Funda Düzlüğünde birer bozuk otojir durur: onarılınca düz yerde hızlanıp kalkar, adanın üstünde uçar, el bombası bırakır; motoru sussa bile rotoruyla yavaşça iner. Düzlüklerde yılkı atları otlar; beslenip alıştırılan at eyerlenir, dörtnala koşar, yüzer, heybesinde eşya taşır ve ıslıkla çağrılır. Kendi üssün saz, kütük, taş ve demirden kurulur; çekiçle bir üst malzemeye geçirilir.
 
 ## Çalıştırma
 

@@ -33,6 +33,7 @@ export const CHAPTERS = [
     { k: 'yer', t: 'Üç harabe keşfet', d: 'Pusulada uzaktaki yapıları izle. Haritayı M ile aç.', n: 3, on: { found: () => 1 } },
     { k: 'us', opt: true, t: 'Bir Külcü üssünü ele geçir', d: 'Bayraklı yapılar. Dışarıda dolaşan reisin üstünde kapıların anahtarı var. Nöbetçileri yen, ocaklarını söndür, üs senin olsun.', n: 1, on: { claimed: () => 1 } },
     { k: 'kamyon', opt: true, t: 'Bozuk bir kamyonu tamir et', d: 'Yol kenarında, yanında alet çantası duran kamyonlar vardır. Demir, dişli, boru ve yağla yeniden çalışırlar, depoya gaz yağı konur.', n: 1, on: { fixed: () => 1 } },
+    { k: 'kanat', opt: true, t: 'Keşif heyetinin otojirini havalandır', d: 'Biri Tuzlada, biri Funda Düzlüğünde, çizgili rüzgâr tulumunun yanında durur. Çelik, dişli, halat, bez ve yağla onarılır. Düz yerde hızlan, sonra Boşluk ile kalk.', n: 1, on: { flew: () => 1 } },
     { k: 'sokum', opt: true, t: 'Söküm makinesinde eşya parçala', d: 'Köyde, madende, telsiz istasyonunda ve buhar santralinde birer tane durur. Fazla alet ve silahlardan demir ve parça çıkarır, gürültüsü etraftakileri çeker.', n: 1, on: { scrapped: () => 1 } },
     { k: 'sayfa', t: 'Kâşif sayfası bul', d: 'Harabelerdeki masalarda ve sandıklarda. Sayfalar usta tariflerini açar.', n: 2, on: got('sayfa') },
     { k: 'kor', t: 'Dağın Nefesi sırasında kor taşı topla', d: 'Dağ homurdandığında gökten kor taşları düşer. Kazmayla kır, sönmeden yetiş.', n: 3, on: got('kor') },
