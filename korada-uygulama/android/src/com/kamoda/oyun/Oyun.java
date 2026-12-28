@@ -90,7 +90,8 @@ public class Oyun extends Activity {
     public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return !HOST.equals(r.getUrl().getHost()); }
     /* since Android 8: the page has died, most often for want of memory. The game has been saved, it opens again */
     public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
-      if (v == page) { v.destroy(); open(); }
+      if (v == page) open();
+      v.destroy();
       return true;
     }
   }
