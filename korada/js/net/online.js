@@ -4,16 +4,17 @@
 // or the inside of a box, is asked for first: fetch(), open(), search(). What others change comes in as rows and is put on without a word to anybody (quiet).
 //
 // A row: [id, kind, x, z, hit points, until (ms), whose it is, time of the last change, the rest]. The first letter of an id tells what it is: b piece of a building, d thing set up,
-// x machine in the ruins (kind d), s bag, i thing on the ground, n felled tree or broken rock, f burst barrel, c opened crate. The last three stand in the same place in every game and only change.
+// x machine in the ruins (kind d), s bag, i thing on the ground, n felled tree or broken rock, f burst barrel, c opened crate, p guard who has fallen. The last four stand in the same place in every game and only change.
 import { Link } from './link.js';
 import { adres, hesap } from './giris.js';
 import { Others } from './others.js';
+import { Herd } from './herd.js';
 import { store } from '../core/settings.js';
 import { ITEMS } from '../game/items.js';
 import { el } from '../ui/hud.js';
 import { hash2, wrapAngle } from '../core/util.js';
 
-const ISLANDS = 5, GROUND = 26, CELL = 64, SEC = 1000, IN = { b: 320, d: 320, s: 130, i: 90 }, OUT = { b: 420, d: 420, s: 170, i: 120 }, FIRST = { b: 0, d: 1, s: 2, i: 3 }, FIXED = { n: 1, f: 1, c: 1 }; // in metres: from where on a thing is made, and from where on it is put away again
+const ISLANDS = 5, GROUND = 26, CELL = 64, SEC = 1000, IN = { b: 320, d: 320, s: 130, i: 90 }, OUT = { b: 420, d: 420, s: 170, i: 120 }, FIRST = { b: 0, d: 1, s: 2, i: 3 }, FIXED = { n: 1, f: 1, c: 1, p: 1 }; // in metres: from where on a thing is made, and from where on it is put away again
 const LIE = 900, REST = { mush: 620, berry: 620, fibre: 620, pine: 1500, birch: 1500 }, DAY = 2280, LIGHT = 1620; // seconds: how long things lie about and plants need to come back; the length of a day and of its light
 const r1 = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100, r3 = (v) => Math.round(v * 1000) / 1000, r4 = (v) => Math.round(v * 1e4) / 1e4, key = (x, z) => (Math.floor(x / CELL) + 64) * 256 + Math.floor(z / CELL) + 64;
 const copy = (l) => (l || []).map((s) => (s && ITEMS[s.id] ? { ...s } : null)), short = (l) => { const o = copy(l); while (o.length && !o[o.length - 1]) o.pop(); return o; };
@@ -22,7 +23,7 @@ const WHY = { bekle: 'Çok fazla yanlış deneme, biraz bekle', yanlis: 'Şifre 
 
 export class Online {
   constructor(G) {
-    this.G = G; this.live = this.ready = this.broken = this.left = false; this.quiet = 0; this.made = new Map(); this.codes = {}; this.no = 1; this.pid = 0; this.uid = ''; this.name = ''; this.body = null; this.born = 0; this.bodyT = 1e9; this.bad = new Set(); this.clear(); this.others = new Others(this);
+    this.G = G; this.live = this.ready = this.broken = this.left = false; this.quiet = 0; this.made = new Map(); this.codes = {}; this.no = 1; this.pid = 0; this.uid = ''; this.name = ''; this.body = null; this.born = 0; this.bodyT = 1e9; this.bad = new Set(); this.clear(); this.others = new Others(this); this.herd = new Herd(this.others); this.others.ticks.push((dt) => this.herd.update(dt));
     G.on('inv', () => this.soon(3)); G.on('picked', () => this.soon(0.2)); addEventListener('pagehide', () => { if (this.ready && !this.left) { this.keep(); this.link.flush(); } });
   }
   clear() { this.rows = new Map(); this.cells = new Map(); this.hearths = new Set(); this.mine = new Set(); this.dirty = new Set(); this.hits = new Map(); this.shown = new Set(); this.waits = new Map(); this.sent = new Map(); this.strong = new Set(); this.want = []; this.at = 0; this.held = this.asked = null; this.full = false; this.scanT = 0; this.settleT = 0; }
@@ -103,10 +104,10 @@ export class Online {
   refund(o) { // the island did not want it: what it cost comes back
     const G = this.G; if (!G.free) { if (o.st) G.inv.give(o.st); else if (o.type) { const c = G.build.cost(o.type, o.tier); for (const i in c) G.inv.give(i, c[i]); } else if (ITEMS[o.id]) { for (const s of o.box?.s || []) if (s) G.inv.give(s); G.inv.give(o.id, 1); } } G.ui.toast(this.denied(o.x, o.z) || 'Ada dolu, buraya kuramazsın', 'no'); G.audio.play('olmaz');
   }
-  change(r, still) { // trees, barrels and crates: they stand in every game, only what happened to them is told
-    const G = this.G, n = +r[0].slice(1); if (r[1] === 'n') { const q = G.nat.byId.get(n); if (q && !G.combat.falls.some((f) => f.n === q)) { if (!still && !q.gone && this.far(r) < 60) G.combat.broke(q); G.nat.hide(q); } } else if (r[1] === 'f') { const B = G.sites.barrels[n]; if (B && !B.off) G.sites.pop(B, !still && this.far(r) < 60); } else { const C = G.sites.crates[n]; if (C && this.held !== r[0]) { this.crate(C); C.box.s = this.fill(C.box, r[8].s); } }
+  change(r, still) { // trees, barrels, crates and guards: they stand in every game, only what happened to them is told
+    const G = this.G, n = +r[0].slice(1); if (r[1] === 'n') { const q = G.nat.byId.get(n); if (q && !G.combat.falls.some((f) => f.n === q)) { if (!still && !q.gone && this.far(r) < 60) G.combat.broke(q); G.nat.hide(q); } } else if (r[1] === 'f') { const B = G.sites.barrels[n]; if (B && !B.off) G.sites.pop(B, !still && this.far(r) < 60); } else if (r[1] === 'p') { const q = G.ai.posts[n]; if (q) q.till = G.time + (r[5] - this.link.now()) / SEC; } else { const C = G.sites.crates[n]; if (C && this.held !== r[0]) { this.crate(C); C.box.s = this.fill(C.box, r[8].s); } }
   }
-  back(id) { const G = this.G, n = +id.slice(1); if (id[0] === 'n') { const q = G.nat.byId.get(n); if (q) { q.hp = 0; G.nat.show(q); } } else if (id[0] === 'f') { const B = G.sites.barrels[n]; if (B?.off) B.put(); } else { const C = G.sites.crates[n]; if (C && this.held !== id) C.box = null; } }
+  back(id) { const G = this.G, n = +id.slice(1); if (id[0] === 'n') { const q = G.nat.byId.get(n); if (q) { q.hp = 0; G.nat.show(q); } } else if (id[0] === 'f') { const B = G.sites.barrels[n]; if (B?.off) B.put(); } else if (id[0] === 'p') { const q = G.ai.posts[n]; if (q) q.till = 0; } else { const C = G.sites.crates[n]; if (C && this.held !== id) C.box = null; } }
   // ---- only what is near is built; the rest stays a row
   stream(dt, all) {
     if (all || (this.scanT -= dt) < 0) { this.scanT = 0.25; this.scan(); } const t = performance.now(), L = this.want; while (this.at < L.length) { const r = this.rows.get(L[this.at++]); if (r && !this.made.has(r[0])) this.make(r); if (!all && performance.now() - t > 3) break; } this.full = this.at >= L.length;
@@ -183,6 +184,6 @@ export class Online {
   }
   resume(old) { // back again: what others have done meanwhile is put on, what of ours did not get through is said again
     const G = this.G, now = this.link.now(), again = new Set([...old.sent.keys(), ...[...old.dirty].map((o) => o.nid)]); this.broken = false; this.ready = true; G.paused = false; for (const [id, r] of old.rows) { const n = this.rows.get(id), late = now - r[7] < 120e3 && r[6] === this.uid; if (FIXED[r[1]]) { if (!n) { if (again.has(id) || late) this.say('e', id, r[1], r[2], r[3], 1, r[5], r[8], 0); else this.back(id); } continue; } const o = this.made.get(id); if (!n && (again.has(id) || late)) { if (o) { o.whole = true; this.dirty.add(o); } else this.say('e', id, r[1], r[2], r[3], r[4], r[5], r[8], 0); } else if (n && again.has(id) && o) { if (old.strong.has(id)) o.whole = true; this.dirty.add(o); } }
-    for (const r of this.rows.values()) if (FIXED[r[1]] && !old.rows.has(r[0])) this.change(r, true); for (const [id, o] of [...this.made]) { o.busy = false; const n = this.rows.get(id), w = old.rows.get(id); if (this.dirty.has(o)) continue; if (!n) { if (o.fixed) continue; this.made.delete(id); o.nid = null; this.unmake(o); } else if (!w || n[7] !== w[7] || n[4] !== w[4]) this.apply(o, n); } this.stream(0, true); this.body = null; this.keep(); this.others.land(); G.ui.toast('Yeniden bağlandın', 'task');
+    for (const r of this.rows.values()) if (FIXED[r[1]] && !old.rows.has(r[0])) this.change(r, true); for (const [id, o] of [...this.made]) { o.busy = false; const n = this.rows.get(id), w = old.rows.get(id); if (this.dirty.has(o)) continue; if (!n) { if (o.fixed) continue; this.made.delete(id); o.nid = null; this.unmake(o); } else if (!w || n[7] !== w[7] || n[4] !== w[4]) this.apply(o, n); } this.stream(0, true); this.body = null; this.keep(); this.others.land(); this.herd.again(); G.ui.toast('Yeniden bağlandın', 'task');
   }
 }

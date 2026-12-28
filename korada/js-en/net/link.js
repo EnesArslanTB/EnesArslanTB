@@ -1,4 +1,6 @@
 // The line to an island. What there is to say is collected and goes out in one piece ten times a second, because the server counts pieces.
+export const ROUND = 1e7, when = (now, c) => now + ((((c - (now % ROUND)) % ROUND) + ROUND * 1.5) % ROUND) - ROUND / 2; // in short words the clock starts again after ROUND ms; when: which moment near now is meant
+
 export class Link {
   constructor(url, first, take, gone) { // first: the opening words; take(m): called with everything that comes in; gone(why): the line is down
     this.url = url; this.first = first; this.take = take; this.gone = gone; this.q = []; this.off = 0; this.rtt = 1e9; this.ws = null; this.up = false; this.dead = false; this.heard = 0; this.pingT = 0; this.sent = 0; this.got = 0;

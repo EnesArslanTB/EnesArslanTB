@@ -6,11 +6,12 @@ import { manParts, rayParts } from '../game/ai.js';
 import { OUTFIT } from '../gfx/chars.js';
 import { T } from '../gfx/fx.js';
 import { el } from '../ui/hud.js';
+import { ROUND, when } from './link.js';
 import { add, clamp, damp, lerp, qrot, smooth, wrapAngle } from '../core/util.js';
 
 const ACTS = ['interact', 'spear-thrust', 'one-hand-slash-combo', 'mining', 'hammering', 'chop-tree', 'pistol-shoot', 'rifle-fire', 'pistol-reload', 'rifle-reload', 'grenade-throw'], BLOWS = [['wood', 'balta'], ['stone', 'kazma'], ['wood', 'odun'], ['stone', 'tas'], ['metal', 'demir'], ['dirt', 'toprak'], ['flesh', 'et']];
 const GROUND = 1, LOW = 2, SWIM = 4, RUN = 8, DEAD = 16, ADS = 32, TORCH = 64, SLEEP = 128, CLIMB = 256, LOADS = 512, DRAWN = 1024, LAMP = 2048, STILL = 4096; // what is told about a player besides the place, one bit each; STILL: nothing had changed for a while before this
-const ROUND = 1e7, NAMES = 80, R = Math.random, SEEN = (c) => !c.pass && !c.water && !(c.node && c.t === 1 && c.r < 0.22); // ROUND: the clock in these words starts again after so many ms
+const NAMES = 80, R = Math.random, SEEN = (c) => !c.pass && !c.water && !(c.node && c.t === 1 && c.r < 0.22);
 const r1 = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100, r3 = (v) => Math.round(v * 1000) / 1000, esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const near = (a, b, r) => (a[0] - b[0]) ** 2 + (a[2] - b[2]) ** 2 < r * r;
 
@@ -24,7 +25,7 @@ export class Other extends Player { // walks and acts like one's own player, but
   get loads() { return !!(this.bits & LOADS); }
   // ---- what is heard
   hear(m) { // x, y, z, clock, yaw, pitch, bits, speed x and z, what is held, blows so far, and what they ride
-    const now = this.L.N.link.now(), t = now + ((((m[3] - (now % ROUND)) % ROUND) + ROUND * 1.5) % ROUND) - ROUND / 2, B = this.buf, l = B[B.length - 1], s = { p: [m[0], m[1], m[2]], t, yaw: m[4] || 0, pitch: m[5] || 0, bits: m[6] | 0, vx: m[7] || 0, vz: m[8] || 0, held: m[9] && ITEMS[m[9]] ? m[9] : null, did: m[10] | 0, ride: m[11] || null, more: m.slice(12) }, late = clamp(now - t, 0, 3000);
+    const now = this.L.N.link.now(), t = when(now, m[3]), B = this.buf, l = B[B.length - 1], s = { p: [m[0], m[1], m[2]], t, yaw: m[4] || 0, pitch: m[5] || 0, bits: m[6] | 0, vx: m[7] || 0, vz: m[8] || 0, held: m[9] && ITEMS[m[9]] ? m[9] : null, did: m[10] | 0, ride: m[11] || null, more: m.slice(12) }, late = clamp(now - t, 0, 3000);
     if (this.here) this.late = lerp(this.late, late, late > this.late ? 0.5 : 0.04); /* the first word may be an old one */ if (l) { if (t <= l.t) return; if (s.bits & STILL) B.push({ ...l, vx: 0, vz: 0, t: Math.max(l.t + 1, t - this.gap) }); else if (t - l.t < 2600) this.gap = lerp(this.gap, t - l.t, 0.25); } B.push(s); if (B.length > 30) B.shift(); if (!this.here) this.come();
   }
   come() { this.here = true; this.fresh = true; this.G.mobs.push(this); }
@@ -62,7 +63,7 @@ export class Other extends Player { // walks and acts like one's own player, but
 
 export class Others {
   constructor(N) {
-    this.N = N; const G = (this.G = N.G); this.l = new Map(); this.hz = 2; this.sayT = 0; this.restT = 9; this.said = ''; this.still = false; this.did = 0; this.what = 0; this.lookT = 0; this.worn = ''; this.safe = 0; this.wasDead = false; this.foe = null; this.root = null; this.ticks = []; // safe: until when nobody can hurt us; foe: who hit us last
+    this.N = N; const G = (this.G = N.G); this.l = new Map(); this.hz = 2; this.sayT = 0; this.restT = 9; this.said = ''; this.still = false; this.did = 0; this.what = 0; this.lookT = 0; this.worn = ''; this.safe = 0; this.wasDead = false; this.foe = null; this.root = null; this.due = false; this.ticks = []; // safe: until when nobody can hurt us; foe: who hit us last
     this.acts = { // what others do that is over in a moment: who, and what they said about it
       s: (O, ...m) => this.shoots(O, ...m),
       t: (O, id, x, y, z, vx, vy, vz) => { if (ITEMS[id]?.fuse) G.combat.throwAt(id, [x, y, z], [vx, vy, vz], 'oteki', true); },
@@ -84,9 +85,9 @@ export class Others {
   hear(m) {
     const G = this.G, O = this.l.get(m[1]); switch (m[0]) {
       case '+': this.add(m[1], m[2], m[3], m[4]); if (this.N.ready && this.many < 16) G.ui.toast(`${m[3]} came to the island`); break;
-      case '-': if (O) { O.go(); this.l.delete(m[1]); if (this.N.ready && this.many < 16) G.ui.toast(`${O.name} left the island`); } break;
+      case '-': if (O) { O.go(); this.l.delete(m[1]); this.N.herd.orphans(m[1]); if (this.N.ready && this.many < 16) G.ui.toast(`${O.name} left the island`); } break;
       case 's': O?.hear(m.slice(2)); break; case '~': O?.go(); break; case 'r': this.hz = m[1]; this.sayT = Math.min(this.sayT, 1 / this.hz); break; case 'o': if (O) O.look = Array.isArray(m[2]) ? m[2] : []; break;
-      case 'a': if (this.N.ready) this.acts[m[2]]?.(O, ...m.slice(3)); break; case 'q': if (this.N.ready) this.hears[m[2]]?.(O, ...m.slice(3)); break; case 'k': if (this.N.ready) this.herd?.(O, m.slice(2)); break; default:
+      case 'a': if (this.N.ready) this.acts[m[2]]?.(O, ...m.slice(3)); break; case 'q': if (this.N.ready) this.hears[m[2]]?.(O, ...m.slice(3)); break; case 'k': if (this.N.ready) this.N.herd.hear(O, m.slice(2)); break; default:
     }
   }
   first(x, z) { const p = this.G.player.pos, d = Math.hypot(p[0] - x, p[2] - z); for (const O of this.l.values()) { const s = O.here && O.buf[O.buf.length - 1]; if (s && !(s.bits & DEAD) && Math.hypot(s.p[0] - x, s.p[2] - z) < d) return false; } return true; } // is our own player the one nearest to this place? Whoever is sees to what happens there
@@ -105,11 +106,11 @@ export class Others {
     if (this.hz < 5 || !this.about(h.p, 60)) return; const c = h.c, k = h.ground ? 5 : c?.node ? (c.mat === 'wood' ? 0 : 1) : c?.mat === 'wood' ? 2 : c?.mat === 'metal' ? 4 : 3; this.act(60, 'w', k, r2(h.p[0]), r2(h.p[1]), r2(h.p[2]));
   }
   shoots(O, id, x, y, z, dx, dy, dz, v, grav, snd, f, nid) {
-    const G = this.G, it = ITEMS[id]; if (!it || !(v > 0) || Math.abs(dx * dx + dy * dy + dz * dz - 1) > 0.1) return; const p = [x, y, z], gun = v > 200; let tr = p; if (!(f & 2) && O?.actor) { const g = O.actor.gripAt('r'), s = Math.sin(O.yaw), c = Math.cos(O.yaw); if (Math.hypot(g[0] - x, g[2] - z) < 3) tr = [g[0] - s * 0.45, g[1] + 0.07, g[2] - c * 0.45]; O.recoil(0); } G.combat.shoot({ id, p, d: [dx, dy, dz], speed: v, grav, dmg: 0, stick: !gun, fire: !!(f & 1), far: true, tr });
-    if (gun) { G.fx.flash(tr, 1, [60, 34, 14], 0.05, 12); G.fx.add(tr, [0, 0, 0], { t: T.flash, s: 0.12, l: 0.045, c: [1, 0.8, 0.5], inn: 0 }); } if (snd) G.audio.play(snd, p, gun ? 1 : 0.8); if (gun && !(f & 2)) G.ai.hear(p, 110, O); if (nid) this.mobShot?.(O, nid);
+    const G = this.G, it = ITEMS[id]; if (!it || !(v > 0) || Math.abs(dx * dx + dy * dy + dz * dz - 1) > 0.1) return; const p = [x, y, z], gun = v > 200; let tr = p; if (!(f & 2) && O?.actor) { const g = O.actor.gripAt('r'), s = Math.sin(O.yaw), c = Math.cos(O.yaw); if (Math.hypot(g[0] - x, g[2] - z) < 3) tr = [g[0] - s * 0.45, g[1] + 0.07, g[2] - c * 0.45]; O.recoil(0); } if (nid) { const g = this.N.herd.shot(nid); if (g && Math.hypot(g[0] - x, g[2] - z) < 4) tr = g; } G.combat.shoot({ id, p, d: [dx, dy, dz], speed: v, grav, dmg: 0, stick: !gun, fire: !!(f & 1), far: true, tr });
+    if (gun) { G.fx.flash(tr, 1, [60, 34, 14], 0.05, 12); G.fx.add(tr, [0, 0, 0], { t: T.flash, s: 0.12, l: 0.045, c: [1, 0.8, 0.5], inn: 0 }); } if (snd) G.audio.play(snd, p, gun ? 1 : 0.8); if (gun && !(f & 2)) G.ai.hear(p, 110, O);
   }
   tell(dt) { // our own player, as often as the server says that somebody is near enough to care
-    this.restT += dt; if ((this.sayT -= dt) > 0) return; this.sayT = Math.max(0, this.sayT + 1 / this.hz); const G = this.G, P = G.player, h = P.inHand(), V = P.car ? this.riding?.(P) : null;
+    this.restT += dt; this.due = (this.sayT -= dt) <= 0; if (!this.due) return; this.sayT = Math.max(0, this.sayT + 1 / this.hz); const G = this.G, P = G.player, h = P.inHand(), V = P.car ? this.riding?.(P) : null;
     const b = (P.ground ? GROUND : 0) | (P.crouch > 0.5 ? LOW : 0) | (P.swim ? SWIM : 0) | (P.run ? RUN : 0) | (P.dead ? DEAD : 0) | (P.ads ? ADS : 0) | (G.torchOn ? TORCH : 0) | (P.sleepT > 0 ? SLEEP : 0) | (P.lad ? CLIMB : 0) | (P.loads ? LOADS : 0) | (P.drawn > 0.02 ? DRAWN : 0) | (G.combat.spot > 0.4 ? LAMP : 0);
     const w = [r2(P.yaw), r2(P.pitch), b, P.car ? 0 : r1(P.vel[0]), P.car ? 0 : r1(P.vel[2]), h && !P.car ? h.id : 0, this.did * 16 + this.what], at = P.pos.map(r2), k = at.join() + w.join() + (V ? V.join() : ''), same = k === this.said; if (same && this.restT < 2.5) { this.still = true; return; } this.said = k; this.restT = 0; if (this.still) w[2] |= STILL; this.still = same; this.N.say('s', ...at, Math.round(this.N.link.now()) % ROUND, ...w, ...(V || []));
   }
