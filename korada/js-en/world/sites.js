@@ -12,6 +12,7 @@ import { strew } from './cars.js';
 import { kervan } from './camp.js';
 import { marti } from './marti.js';
 import { hamlet } from './village.js';
+import { culvert } from './menfez.js';
 import { CAMP, ISLET } from './island.js';
 import * as K from './sitekit.js';
 
@@ -37,7 +38,7 @@ export class Place { // one landmark; every position is given relative to its ce
 }
 export class Sites {
   constructor(G) {
-    this.G = G; this.cache = {}; this.npcs = []; this.crates = []; this.barrels = []; this.fires = []; this.vents = []; this.tris = 0; this.zones = []; this.ladders = []; this.have = new Set(); this.quest = {}; this.t = 0; this.feet = new Map(); const pos = G.isl.pos, move = (k, x, z) => { pos[k] = [x, G.isl.height(x, z), z]; }; move('observatory', 379, -448); move('village', 543, 375); move('airship', -240, 152); move('kervan', CAMP.x, CAMP.z); move('marti', ISLET.x, ISLET.z); for (const [k, r] of [['airship', 37], ['wreck', 30], ['spawn', 9], ['observatory', 26], ['village', 40], ['kervan', 21]]) for (const n of G.nat.nodes) if (!n.gone && (n.x - pos[k][0]) ** 2 + (n.z - pos[k][2]) ** 2 < r * r) { n.gone = true; G.nat.hide(n); } const Z = { wreck: 34, lighthouse: 24, village: 62, salt: 56, observatory: 36, geo: 50, mine: 44, airship: 44, camp1: 24, camp2: 22, camp3: 22, chapel: 20, radio: 20, spring: 24, cove: 16, kervan: 27 }; for (const k in Z) this.zones.push([pos[k][0], pos[k][2], Z[k], k]); this.zones.push([-70, -300, 70, 'crater']); for (const k in PLAN) PLAN[k](new Place(this, k)); this.scatter(); this.zones.push([pos.marti[0], pos.marti[2], 31, 'marti', 9]); marti(new Place(this, 'marti')); hamlet(new Place(this, 'village')); /* last, so that the crates of older saves keep their numbers */
+    this.G = G; this.cache = {}; this.npcs = []; this.crates = []; this.barrels = []; this.fires = []; this.vents = []; this.tris = 0; this.zones = []; this.ladders = []; this.have = new Set(); this.quest = {}; this.t = 0; this.feet = new Map(); const pos = G.isl.pos, move = (k, x, z) => { pos[k] = [x, G.isl.height(x, z), z]; }; move('observatory', 379, -448); move('village', 543, 375); move('airship', -240, 152); move('kervan', CAMP.x, CAMP.z); move('marti', ISLET.x, ISLET.z); for (const [k, r] of [['airship', 37], ['wreck', 30], ['spawn', 9], ['observatory', 26], ['village', 40], ['kervan', 21]]) for (const n of G.nat.nodes) if (!n.gone && (n.x - pos[k][0]) ** 2 + (n.z - pos[k][2]) ** 2 < r * r) { n.gone = true; G.nat.hide(n); } const Z = { wreck: 34, lighthouse: 24, village: 62, salt: 56, observatory: 36, geo: 50, mine: 44, airship: 44, camp1: 24, camp2: 22, camp3: 22, chapel: 20, radio: 20, spring: 24, cove: 16, kervan: 27 }; for (const k in Z) this.zones.push([pos[k][0], pos[k][2], Z[k], k]); this.zones.push([-70, -300, 70, 'crater']); for (const k in PLAN) PLAN[k](new Place(this, k)); this.scatter(); this.zones.push([pos.marti[0], pos.marti[2], 31, 'marti', 9]); marti(new Place(this, 'marti')); hamlet(new Place(this, 'village')); for (const c of G.isl.culverts) culvert(new Place(this, 'menfez', c.x, c.z), c); /* last, so that the crates of older saves keep their numbers */
   }
   need(n) { if (this.have.has(n) || this.G.inst.byName[n]) return; this.have.add(n); defineProps(this.G.inst, this.G.packs.props, this.G.tex, [n], { mat: this.G.nat.mat }); }
   // ---- what the rest of the game asks
