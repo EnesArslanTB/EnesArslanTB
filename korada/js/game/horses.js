@@ -19,7 +19,7 @@ class Horse extends Mob { // the animal while the player is near; what lasts is 
   get p() { return this.pos; }
   to(p) { const o = qrot([], this.q, p); return [this.pos[0] + o[0], this.pos[1] + o[1], this.pos[2] + o[2]]; }
   dress() { const a = this.a, G = this.G; for (const m of [a.main, ...a.sm]) if (m) m.matrixWorld.elements[14] = this.rec.coat; G.chars.dress(a, this.rec.saddle ? ['eyer'] : []); }
-  rein() { if (!this.held) return; const a = this.a, b = a.rig.id.dizgin * 3; a.P[b + 1] += 0.10; a.P[b + 2] += 0.09; } // the hands lift the end of the reins
+  rein() { if (!this.held) return; const a = this.a, b = a.rig.id.dizgin * 3; const f = this.own.G.player.third ? 0 : 1; a.P[b + 1] += 0.10 + f * 0.20; a.P[b + 2] += 0.09 + f * 0.27; } // the hands lift the end of the reins
   // ---- a horse's mind
   set(s, t = 0) { if (s === 'flee' && (this.rec.tame || this.ridden || this.calm > 0)) return; if (s === 'fight') s = 'flee'; if (s === 'flee' && this.state !== 'flee') { this.eat = 0; if (R() < 0.4) this.G.audio.play('kisne', this.pos, 0.8, 0.95 + R() * 0.12); } super.set(s, t); }
   hurt(n, o = {}) { this.calm = 0; if (!this.dead && o.src === 'player' && !this.rec.tame) this.rec.trust = 0; super.hurt(n, o); this.rec.hp = Math.max(0, this.hp); if (!this.dead && !this.ridden && n > 6) { this.a.act('hit', { full: true, speed: 1.2, fade: 0.08 }); if (this.rec.tame) { this.goal = null; this.bolt = 2.5; } } }
@@ -137,9 +137,9 @@ export class Horses {
     a.reach = { hand_r: { p: h[0].p, q: h[0].q }, hand_l: { p: h[1].p, q: h[1].q }, foot_r: { p: f(-1), flat: -a.pitch - 0.1, pole: [-0.55, 0.25, 1] }, foot_l: { p: f(1), flat: -a.pitch - 0.1, pole: [0.55, 0.25, 1] } };
   }
   grips(m) { // where the fists are, in the world: [right, left]
-    const k = Math.sin(m.beat * TAU) * 0.02 * clamp(m.f / 6), free = m.held ? 0 : 1; return [-1, 1].map((s) => { const at = [s * 0.075, 1.70 - free * 0.03 + k, 0.28 + free * 0.12]; return { p: this.on(m, ...at), q: qlook([], qrot([], m.q, norm([-s * 0.35, -0.35, 1])), qrot([], m.q, norm([-s * 0.30, 1, 0.42]))) }; });
+    const k = Math.sin(m.beat * TAU) * 0.02 * clamp(m.f / 6), free = m.held ? 0 : 1, f = this.G.player.third ? 0 : 1; return [-1, 1].map((s) => { const at = [s * (0.075 + f * 0.012), 1.70 - free * 0.03 + k + f * 0.20, 0.28 + free * 0.12 + f * 0.26]; return { p: this.on(m, ...at), q: qlook([], qrot([], m.q, norm([-s * 0.35, -0.35, 1])), qrot([], m.q, norm([-s * 0.30, 1, 0.42]))) }; });
   }
-  hands(m) { return this.grips(m).map((g, i) => { const s = i ? 1 : -1; return { ...g, s: m.to([s * 0.2, 2.02, 0.0]), e: qrot([], m.q, [s * 0.7, -0.9, -0.3]) }; }); }
+  hands(m) { return this.grips(m).map((g, i) => { const s = i ? 1 : -1; return { ...g, s: m.to([s * 0.2, 2.02, 0.0]), e: qrot([], m.q, [s * 0.7, -0.9, -0.3]), r: 0.009 }; }); }
   view(P, dt) {
     const G = this.G, m = P.car, cam = G.cam, t = performance.now() / 1000, sh = P.shake; this.dt = dt; P.shake = damp(P.shake, 0, 6, dt); P.hurtT = Math.max(0, P.hurtT - dt * 1.6); P.kick[0] = damp(P.kick[0], 0, 8, dt); P.kick[1] = damp(P.kick[1], 0, 8, dt); P.landK = 0; if (P.dyaw || P.dpitch) P.idle = 0; else P.idle = (P.idle || 0) + dt; P.camD = damp(P.camD, P.third ? 1 : 0, 8, dt); const px = P.pitch + P.kick[0] + (Math.sin(t * 47) * 0.02 + Math.sin(t * 31) * 0.015) * sh, py = P.yaw + P.kick[1] + Math.sin(t * 41) * 0.02 * sh, base = m.pos[1] + 1.54, off = (m.seatY ?? base) - base; m.bob = damp(m.bob || 0, off, 30, dt);
     if (P.camD > 0.04) { if (P.idle > 2 && m.f > 1.5) P.pitch = damp(P.pitch, -0.17, 1.2, dt); const cp = Math.cos(px), d = [Math.sin(py) * cp, -Math.sin(px), Math.cos(py) * cp], o = [m.pos[0] + Math.cos(py) * 0.35, m.pos[1] + 2.15, m.pos[2] - Math.sin(py) * 0.35], D0 = 4.9 * P.camD, h = G.phys.ray(o, d, D0 + 0.3, (c) => !c.pass), D = h ? Math.max(0.6, h.t - 0.3) : D0, e = [o[0] + d[0] * D, o[1] + d[1] * D, o[2] + d[2] * D]; e[1] = Math.max(e[1], G.isl.height(e[0], e[2]) + 0.35, G.isl.water(e[0], e[2]) + 0.3); cam.position.set(...e); cam.rotation.set(px, py, 0, 'YXZ'); }

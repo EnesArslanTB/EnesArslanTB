@@ -88,7 +88,7 @@ export class Boats {
     const s = i ? 1 : -1, w = V.arm[i], live = smooth(0.02, 0.25, Math.abs(w)), S = this.stroke(V.ph, w), th = lerp(0.1, S.th, live), dip = S.dip * live, el = lerp(0.15, 0.335, dip) + (V.side * s - 0) * 0.0, c = Math.cos(el), d = [s * Math.cos(th) * c, -Math.sin(el), Math.sin(th) * c], up = norm(add(UP, d, -d[1])), hz = cross(d, up), f = lerp(1.25, S.fe, live), W = norm([0, 1, 2].map((q) => up[q] * Math.cos(f) + hz[q] * Math.sin(f) * s)); const lock = [s * LOCK[0], LOCK[1], LOCK[2]]; return { h: add(lock, d, -IN), d, w: W, lock, tip: add(lock, d, OAR - IN - 0.3), dip };
   }
   hands(V) { // [right, left] on the grips, in the world
-    const lean = this.lean(V); return [0, 1].map((i) => { const s = i ? 1 : -1, o = this.oar(V, i), g = add(o.h, o.d, 0.075); return { p: V.to(g), q: qlook([], qrot([], V.q, norm([s * 0.1, -0.22, 1])), qrot([], V.q, o.d.map((v) => -v))), s: V.to([s * 0.19, 0.93, EYE[2] + lean - 0.02]), e: qrot([], V.q, [s * 0.75, -0.8, -0.35]) }; });
+    const lean = this.lean(V); return [0, 1].map((i) => { const s = i ? 1 : -1, o = this.oar(V, i), g = add(o.h, o.d, 0.075); return { p: V.to(g), q: qlook([], qrot([], V.q, norm([s * 0.1, -0.22, 1])), qrot([], V.q, o.d.map((v) => -v))), s: V.to([s * 0.19, 0.93, EYE[2] + lean - 0.02]), e: qrot([], V.q, [s * 0.75, -0.8, -0.35]), r: 0.019, free: 0.5 }; });
   }
   splash(p, y, n) { this.G.fx.burst(n, [p[0], y + 0.03, p[2]], 1.5, { t: T.drop, s: 0.013, l: 0.6, c: [0.75, 0.84, 0.86], grav: 9.8, a: 0.7 }, UP, 0.5); }
   lean(V) { const k = Math.max(Math.abs(V.arm[0]), Math.abs(V.arm[1])); return -this.stroke(V.ph, V.arm[0] + V.arm[1] < 0 ? -1 : 1).th * 0.2 * smooth(0.02, 0.4, k); }
