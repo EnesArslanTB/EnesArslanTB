@@ -1058,8 +1058,6 @@
 "Üretimde göster": "Show in crafting",
 "Sıra dolu": "The queue is full",
 "Matara boş": "The flask is empty",
-"Her yapı bunun üstünde durur.": "Every building stands on it.",
-"Kenarları eşit üçgen, kule ve köşe için.": "A triangle with equal sides, for towers and corners.",
 "Bir kenarı kapatır.": "Closes one side.",
 "Kapısız geçit. Sonradan kapı da takılır.": "A way through without a door. A door can be added later.",
 "Dışarıyı görür, ok atarsın.": "Lets you see out and shoot arrows.",
@@ -1301,6 +1299,8 @@
 "Ekran kartı oyunu açamadı. Ekran kartı sürücüsünü güncelle.": "The graphics card could not open the game. Update your graphics driver.",
 ". Oyunu kapatıp yeniden aç.": ". Close the game and open it again.",
 "Burayı taşıyacak duvar yok": "No wall there to carry it",
-"Toprağa ya da üst katta duvarların arasına konur.": "Goes on the ground, or up between walls as the next floor.",
-"Kenarları eşit üçgen. Toprağa ya da üst katta duvarların arasına konur.": "A triangle with equal sides. Goes on the ground, or up between walls as the next floor."
+"Toprağa, duvarların ortasına ya da üstüne konur.": "Goes on the ground, halfway up between walls, or on top of them.",
+"Kenarları eşit üçgen. Toprağa, duvarların ortasına ya da üstüne konur.": "A triangle with equal sides. Goes on the ground, halfway up between walls, or on top of them.",
+"İki duvarın arası gerek": "It needs two walls around it",
+"Başın değiyor, eğil ya da geri çekil": "Your head is in the way, crouch or step back"
 }
