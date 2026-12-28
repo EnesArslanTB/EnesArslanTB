@@ -11,7 +11,7 @@ import { add, clamp, damp, lerp, qrot, smooth, wrapAngle } from '../core/util.js
 
 const ACTS = ['interact', 'spear-thrust', 'one-hand-slash-combo', 'mining', 'hammering', 'chop-tree', 'pistol-shoot', 'rifle-fire', 'pistol-reload', 'rifle-reload', 'grenade-throw'], BLOWS = [['wood', 'balta'], ['stone', 'kazma'], ['wood', 'odun'], ['stone', 'tas'], ['metal', 'demir'], ['dirt', 'toprak'], ['flesh', 'et']];
 const GROUND = 1, LOW = 2, SWIM = 4, RUN = 8, DEAD = 16, ADS = 32, TORCH = 64, SLEEP = 128, CLIMB = 256, LOADS = 512, DRAWN = 1024, LAMP = 2048, STILL = 4096; // what is told about a player besides the place, one bit each; STILL: nothing had changed for a while before this
-const NAMES = 80, R = Math.random, SEEN = (c) => !c.pass && !c.water && !(c.node && c.t === 1 && c.r < 0.22);
+const NAMES = 80, MATE = 440, R = Math.random, SEEN = (c) => !c.pass && !c.water && !(c.node && c.t === 1 && c.r < 0.22);
 const r1 = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100, r3 = (v) => Math.round(v * 1000) / 1000, esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const near = (a, b, r) => (a[0] - b[0]) ** 2 + (a[2] - b[2]) ** 2 < r * r;
 
@@ -20,6 +20,7 @@ export class Other extends Player { // walks and acts like one's own player, but
     super(L.G); this.L = L; this.pid = pid; this.uid = uid; this.name = name; this.look = look || []; this.far = true; this.third = true; this.kind = 'oyuncu'; this.k = { man: true, name, r: 0.3 }; this.o = {}; this.foe = false; this.state = 'oyuncu'; this.mid = 1.15; this.acc = 0; this.max = 100; this.scale = 1; this.here = false; this.buf = []; this.late = 120; this.gap = 160; this.lag = 400; this.held = null; this.did = -1; this.bits = GROUND; this.pull = 0; this.fresh = true; this.light = null; this.lamp = null; this.tag = null; this.seeT = 0; this.clear = false; this.vis = 0; this.stepK = 0; this.ride = this.T = null;
   }
   get a() { return this.actor; }
+  get mate() { return this.L.N.team.has(this.uid); } // of our own team: nothing of ours can hurt them
   inHand() { return this.held ? { id: this.held } : null; }
   get drawn() { return this.pull; }
   get loads() { return !!(this.bits & LOADS); }
@@ -56,8 +57,8 @@ export class Other extends Player { // walks and acts like one's own player, but
   }
   // ---- being hit
   parts() { return manParts(this.actor, this.pos, 1, this.dead); }
-  ray(o, d, max, pad = 0) { return this.actor ? rayParts(this.parts(), o, d, max, pad) : null; }
-  hurt(n, o = {}) { if (this.dead || n <= 0 || this.G.camp.inside(this.pos)) return; const f = o.from || this.G.player.pos; this.L.safe = 0; this.L.N.say('q', this.pid, 'v', r1(n), o.kind || 'darbe', o.bleed ?? (o.kind === 'mermi' ? 0.35 : 0.3), r1(f[0]), r1(f[1]), r1(f[2])); if (this.actor) this.actor.hit(Math.atan2(this.pos[0] - f[0], this.pos[2] - f[2]) - this.actor.yaw, clamp(n / 40, 0.3, 1.2)); }
+  ray(o, d, max, pad = 0) { return this.actor && !this.mate ? rayParts(this.parts(), o, d, max, pad) : null; }
+  hurt(n, o = {}) { if (this.dead || n <= 0 || this.mate || this.G.camp.inside(this.pos)) return; const f = o.from || this.G.player.pos; this.L.safe = 0; this.L.N.say('q', this.pid, 'v', r1(n), o.kind || 'darbe', o.bleed ?? (o.kind === 'mermi' ? 0.35 : 0.3), r1(f[0]), r1(f[1]), r1(f[2])); if (this.actor) this.actor.hit(Math.atan2(this.pos[0] - f[0], this.pos[2] - f[2]) - this.actor.yaw, clamp(n / 40, 0.3, 1.2)); }
   update() { /* live() does it */ } drop() { /* goes when the server says so */ } set() { /* minds of their own */ } burn() { /* the arrow has done enough */ } harvest() { return []; }
 }
 
@@ -68,11 +69,11 @@ export class Others {
       s: (O, ...m) => this.shoots(O, ...m),
       t: (O, id, x, y, z, vx, vy, vz) => { if (ITEMS[id]?.fuse) G.combat.throwAt(id, [x, y, z], [vx, vy, vz], 'oteki', true); },
       x: (O, x, y, z, r, dmg, own) => G.combat.explode([x, y, z], clamp(r, 0, 20), clamp(dmg, 0, 400), 0, 'oteki', own && O ? O : true),
-      f: (O, id, dx, dz) => { const n = G.nat.byId.get(id); if (n && !n.gone && n.inst !== undefined) G.combat.tip(n, dx, dz, true); },
+      f: (O, id, dx, dz) => { const n = G.nat.byId.get(id); if (n && !n.gone && n.inst !== undefined) G.combat.tip(n, dx, dz, O?.mate ? 'dost' : true); },
       w: (O, k, x, y, z) => { const b = BLOWS[k]; if (!b) return; G.fx.impact(b[0], [x, y, z], [0, 0.6, 0], 0.7); G.audio.play(b[1], [x, y, z], 0.8); },
     };
     this.hears = { // what somebody says to us alone
-      v: (O, n, kind, bleed, x, y, z) => { const P = G.player; if (!O || P.dead || this.calm) return; this.foe = { by: O.name, pid: O.pid, t: G.time }; P.hurt(clamp(n, 0, 250), { kind, bleed, from: [x, y, z], by: O.name, pid: O.pid }); },
+      v: (O, n, kind, bleed, x, y, z) => { const P = G.player; if (!O || P.dead || O.mate || this.calm) return; this.foe = { by: O.name, pid: O.pid, t: G.time }; P.hurt(clamp(n, 0, 250), { kind, bleed, from: [x, y, z], by: O.name, pid: O.pid }); },
       k: (O) => { if (!O) return; G.emit('hitmark', true); G.ui.toast(`${O.name} has died`, 'task'); },
     };
     G.on('dead', (o) => { const f = this.foe; if (!N.ready || !o) return; if (!o.pid && f && G.time - f.t < 20) { o.by = f.by; o.pid = f.pid; } if (o.pid) N.say('q', o.pid, 'k'); });
@@ -120,8 +121,8 @@ export class Others {
   }
   names(dt) { // over their heads, for as long as one can see them
     const G = this.G, cam = G.cam, w = innerWidth, h = innerHeight; if (!this.l.size) return; cam.updateMatrixWorld(); const V = cam.matrixWorldInverse.elements, M = cam.projectionMatrix.elements, e = cam.position; for (const O of this.l.values()) {
-      if (!O.here || !O.actor) { if (O.tag) { O.tag.remove(); O.tag = null; } continue; } const p = O.pos, far = O.crouch > 0.5 ? 24 : NAMES, y = O.car ? O.actor.headAt()[1] + 0.38 : p[1] + lerp(2.06, 1.4, O.crouch), X = V[0] * p[0] + V[4] * y + V[8] * p[2] + V[12], Y = V[1] * p[0] + V[5] * y + V[9] * p[2] + V[13], Z = V[2] * p[0] + V[6] * y + V[10] * p[2] + V[14], front = Z < -0.3; if ((O.seeT -= dt) < 0) { O.seeT = 0.25 + R() * 0.1; O.clear = front && O.d < far && !O.dead && G.phys.clear([e.x, e.y, e.z], [p[0], y - 0.35, p[2]], SEEN); }
-      O.vis = damp(O.vis, O.clear && front ? 1 - smooth(far * 0.7, far, O.d) : 0, 9, dt); if (O.vis < 0.02) { if (O.tag) O.tag.style.opacity = 0; continue; } if (!O.tag) { O.tag = el('<span></span>'); O.tag.textContent = O.name; this.root.append(O.tag); } const sx = ((M[0] * X) / -Z) * 0.5 + 0.5, sy = 0.5 - ((M[5] * Y) / -Z) * 0.5, k = clamp(1.12 - O.d / 110, 0.62, 1); O.tag.style.opacity = O.vis.toFixed(2); O.tag.style.transform = `translate(${(sx * w).toFixed(1)}px,${(sy * h).toFixed(1)}px) translate(-50%,-100%) scale(${k.toFixed(2)})`;
+      if (!O.here || !O.actor) { if (O.tag) { O.tag.remove(); O.tag = null; } continue; } const p = O.pos, mate = O.mate, far = mate ? MATE : O.crouch > 0.5 ? 24 : NAMES, y = O.car ? O.actor.headAt()[1] + 0.38 : p[1] + lerp(2.06, 1.4, O.crouch), X = V[0] * p[0] + V[4] * y + V[8] * p[2] + V[12], Y = V[1] * p[0] + V[5] * y + V[9] * p[2] + V[13], Z = V[2] * p[0] + V[6] * y + V[10] * p[2] + V[14], front = Z < -0.3; if ((O.seeT -= dt) < 0) { O.seeT = 0.25 + R() * 0.1; O.clear = front && O.d < far && !O.dead && (mate /* seen through everything */ || G.phys.clear([e.x, e.y, e.z], [p[0], y - 0.35, p[2]], SEEN)); }
+      O.vis = damp(O.vis, O.clear && front ? 1 - smooth(far * 0.7, far, O.d) : 0, 9, dt); if (O.vis < 0.02) { if (O.tag) O.tag.style.opacity = 0; continue; } if (!O.tag) { O.tag = el('<span></span>'); O.tag.textContent = O.name; this.root.append(O.tag); } if (O.tag.className !== (mate ? 'mate' : '')) O.tag.className = mate ? 'mate' : ''; const sx = ((M[0] * X) / -Z) * 0.5 + 0.5, sy = 0.5 - ((M[5] * Y) / -Z) * 0.5, k = clamp(1.12 - O.d / 110, 0.62, 1); O.tag.style.opacity = O.vis.toFixed(2); O.tag.style.transform = `translate(${(sx * w).toFixed(1)}px,${(sy * h).toFixed(1)}px) translate(-50%,-100%) scale(${k.toFixed(2)})`;
     }
   }
 }

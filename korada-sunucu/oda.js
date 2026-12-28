@@ -7,9 +7,9 @@
 // Row: { id, k: kind, x, z, h: hit points, u: until (ms, 0 = for good), o: owner, t: time of the last change, d: whatever the game keeps in it, s: the code of a lock, which never leaves this place }
 // A piece of a building (kind b) has d = [type, tier, y, yaw, open, bars, max, locked, [who may open it], ...]; only the last two are kept here and not by the games.
 // A player: the account (hesap.js) says who it is, the character (bag, health, place, tasks) is a text the game sends now and then. It is written together with the island, so that nothing exists twice after a breakdown.
-import { adOlur, adTemizle } from './ad.js';
+import { adOlur, adTemizle } from './ad.js'; import { Takimlar } from './takim.js';
 
-export const PROTO = 1, MAX = 40, BODY = 40000; // BODY: letters a character may take
+export const PROTO = 2, OLDEST = 1, MAX = 40, BODY = 40000; // BODY: letters a character may take
 const CELL = 128, EDGE = 1300, SEE = 450, HERD = 330, HEARTH = 26, MIN = 60e3, HOUR = 60 * MIN;
 // clear: comes back or goes only when nobody is this near, free: and nothing is built this near, stay: never runs out
 const KINDS = { b: { stay: 1 }, d: { stay: 1 }, v: { stay: 1 }, q: { stay: 1 }, i: {}, s: {}, y: {}, n: { clear: 75, free: 6 }, f: { clear: 70 }, c: { clear: 60 }, w: { clear: 60 }, p: { clear: 45 } };
@@ -23,7 +23,7 @@ export class Oda {
   constructor(io) { // io: now(), load() -> [[cell, text]], save([[cell, text or null]], [[who, text]]), body(who) -> text or null, hesap(name, key, from) -> { ok, uid, ad, neden, sn }
     this.io = io; this.E = new Map(); this.P = new Map(); this.locks = new Map(); this.dirty = new Set(); this.cells = new Map(); this.mine = new Map(); this.hearths = new Set(); this.loose = new Set(); this.meta = null; this.B = new Map(); this.bd = new Set(); // B: characters of those who are here, bd: which of them are not written yet
     for (const [c, s] of io.load()) { if (c === 'ada') { this.meta = JSON.parse(s); continue; } for (const r of JSON.parse(s)) this.keep({ id: r[0], k: r[1], x: r[2], z: r[3], h: r[4], u: r[5], o: r[6], t: r[7], d: r[8], s: r[9] || '' }); }
-    const now = io.now(); this.dirty.clear(); if (!this.meta) { this.meta = { id: token(8), t0: now, n: 0, rot: now }; this.dirty.add('ada'); } this.flushT = this.lookT = now;
+    const now = io.now(); this.dirty.clear(); if (!this.meta) { this.meta = { id: token(8), t0: now, n: 0, rot: now }; this.dirty.add('ada'); } this.flushT = this.lookT = now; this.takim = new Takimlar(this);
   }
   // ---- the table
   cell(x, z) { return `${Math.floor(x / CELL)}_${Math.floor(z / CELL)}`; }
@@ -38,12 +38,12 @@ export class Oda {
   // ---- coming and going
   open(send, kick, from = '') { return { send, kick, from, pid: 0, tok: BURST, tokT: this.io.now(), over: 0, x: 0, y: 0, z: 0, sees: new Set(), hz: 0, at: this.io.now() }; }
   async hello(c, m) {
-    if (c.busy || c.pid) return; c.busy = true; const bye = (why, x) => { c.send(JSON.stringify(['x', why, x ?? 0])); c.kick(4000, why); }; if (m[1] !== PROTO) return bye('surum'); const name = adTemizle(str(m[2], 40)); if (!adOlur(name)) return bye('ad'); const h = await this.io.hesap(name, str(m[3], 64), c.from); if (c.off) return; if (!h.ok) return bye(h.neden, h.sn); const uid = h.uid;
+    if (c.busy || c.pid) return; c.busy = true; const bye = (why, x) => { c.send(JSON.stringify(['x', why, x ?? 0])); c.kick(4000, why); }; if (!(m[1] >= OLDEST && m[1] <= PROTO)) return bye('surum'); const name = adTemizle(str(m[2], 40)); if (!adOlur(name)) return bye('ad'); const h = await this.io.hesap(name, str(m[3], 64), c.from); if (c.off) return; if (!h.ok) return bye(h.neden, h.sn); const uid = h.uid;
     for (const p of [...this.P.values()]) if (p.uid === uid) { p.send(JSON.stringify(['x', 'cift'])); this.close(p); p.kick(4001, 'cift'); } if (this.P.size >= MAX) this.sweep(true); if (this.P.size >= MAX) return bye('dolu');
-    c.pid = ++this.meta.n; this.dirty.add('ada'); if (!this.P.size) this.flush(); c.uid = uid; c.name = h.ad; c.look = m[4] ?? null; const now = this.io.now(), body = this.B.get(uid) ?? this.io.body(uid) ?? null; if (body) this.B.set(uid, body); c.send(JSON.stringify(['w', { pid: c.pid, uid, ad: h.ad, ada: this.meta.id, t0: this.meta.t0, now, max: MAX }, [...this.P.values()].map((p) => [p.pid, p.uid, p.name, p.look, p.x, p.y, p.z]), body]));
-    let l = [], n = 0; for (const e of this.E.values()) { l.push(this.row(e)); if (++n % 400 === 0) { c.send(JSON.stringify(['E', l])); l = []; } } if (l.length) c.send(JSON.stringify(['E', l])); c.send('["W"]'); this.P.set(c.pid, c); this.all(['+', c.pid, uid, c.name, c.look], c);
+    c.pid = ++this.meta.n; this.dirty.add('ada'); if (!this.P.size) this.flush(); c.uid = uid; c.name = h.ad; c.v = m[1]; c.look = m[4] ?? null; const now = this.io.now(), body = this.B.get(uid) ?? this.io.body(uid) ?? null; if (body) this.B.set(uid, body); c.send(JSON.stringify(['w', { pid: c.pid, uid, ad: h.ad, ada: this.meta.id, t0: this.meta.t0, now, max: MAX }, [...this.P.values()].map((p) => [p.pid, p.uid, p.name, p.look, p.x, p.y, p.z]), body]));
+    let l = [], n = 0; for (const e of this.E.values()) { l.push(this.row(e)); if (++n % 400 === 0) { c.send(JSON.stringify(['E', l])); l = []; } } if (l.length) c.send(JSON.stringify(['E', l])); c.send('["W"]'); this.P.set(c.pid, c); this.all(['+', c.pid, uid, c.name, c.look], c); this.takim.in(c);
   }
-  close(c) { if (c.off) return; c.off = true; if (!this.P.delete(c.pid)) return; for (const [k, p] of this.locks) if (p === c.pid) this.locks.delete(k); for (const p of this.P.values()) p.sees.delete(c.pid); this.all(['-', c.pid]); this.flush(); }
+  close(c) { if (c.off) return; c.off = true; if (!this.P.delete(c.pid)) return; for (const [k, p] of this.locks) if (p === c.pid) this.locks.delete(k); for (const p of this.P.values()) p.sees.delete(c.pid); this.all(['-', c.pid]); this.takim.out(c); this.flush(); }
   sweep(hard) { const now = this.io.now(); for (const p of [...this.P.values()]) if (now - p.at > (hard ? 12e3 : 30e3)) { this.close(p); p.kick(4002, 'sessiz'); } }
   // ---- what the games say
   msg(c, text) {
@@ -54,14 +54,15 @@ export class Oda {
   much(c) { if (++c.over > 400) { this.close(c); c.kick(4003, 'hiz'); } }
   on_p(c, m, now) { c.send(JSON.stringify(['p', m[1], now])); }
   on_s(c, m) { // where one is and what one does: only for those who can see it
-    c.x = num(m[1], -EDGE, EDGE, c.x); c.y = num(m[2], -200, 900, c.y); c.z = num(m[3], -EDGE, EDGE, c.z); m[1] = c.x; m[2] = c.y; m[3] = c.z; c.last = m.slice(1, 24); let s = '', best = 1e9; for (const p of this.P.values()) if (p !== c) { const d = Math.hypot(p.x - c.x, p.z - c.z); if (d < best) best = d; if (d < SEE) { if (p.last && !c.sees.has(p.pid)) { c.sees.add(p.pid); c.send(JSON.stringify(['s', p.pid, ...p.last])); } /* whoever stands still says little: at first sight one is told how they stand */ p.sees.add(c.pid); p.send((s ||= JSON.stringify(['s', c.pid, ...c.last]))); const h = pace(d); if (h > p.hz) { p.hz = h; p.send(JSON.stringify(['r', h])); } } else if (d > SEE + 40 && p.sees.delete(c.pid)) p.send(JSON.stringify(['~', c.pid])); }
+    c.x = num(m[1], -EDGE, EDGE, c.x); c.y = num(m[2], -200, 900, c.y); c.z = num(m[3], -EDGE, EDGE, c.z); m[1] = c.x; m[2] = c.y; m[3] = c.z; c.last = m.slice(1, 24); let s = '', best = 1e9; for (const p of this.P.values()) if (p !== c) { const d = Math.hypot(p.x - c.x, p.z - c.z); if (d < best) best = d; if (d < SEE || (d < SEE + 40 && p.sees.has(c.pid))) /* whoever is on the way out of sight is told until they are gone */ { if (d < SEE && p.last && !c.sees.has(p.pid)) { c.sees.add(p.pid); c.send(JSON.stringify(['s', p.pid, ...p.last])); } /* whoever stands still says little: at first sight one is told how they stand */ p.sees.add(c.pid); p.send((s ||= JSON.stringify(['s', c.pid, ...c.last]))); const h = pace(d); if (h > p.hz) { p.hz = h; p.send(JSON.stringify(['r', h])); } } else if (p.sees.delete(c.pid)) p.send(JSON.stringify(['~', c.pid])); }
     const hz = pace(best); if (hz !== c.hz) { c.hz = hz; c.send(JSON.stringify(['r', hz])); }
   }
   on_k(c, m) { this.near(c, HERD, ['k', c.pid, ...m.slice(1)]); }
   on_b(c, m) { if (typeof m[1] !== 'string' || m[1].length > BODY || this.B.get(c.uid) === m[1]) return; this.B.set(c.uid, m[1]); this.bd.add(c.uid); }
   on_o(c, m) { c.look = m[1] ?? null; this.all(['o', c.pid, c.look], c); }
   on_a(c, m) { const r = num(m[1], 0, 3000, 0); if (r) this.near(c, r, ['a', c.pid, ...m.slice(2)]); else this.all(['a', c.pid, ...m.slice(2)], c); }
-  on_q(c, m) { const p = this.P.get(m[1]); if (p && p !== c) p.send(JSON.stringify(['q', c.pid, ...m.slice(2)])); }
+  on_g(c, m, now) { this.takim.hear(c, m, now); }
+  on_q(c, m) { const p = this.P.get(m[1]); if (p && p !== c && !(m[2] === 'v' && this.takim.bir(c.uid, p.uid))) /* a blow against somebody of the same team goes nowhere */ p.send(JSON.stringify(['q', c.pid, ...m.slice(2)])); }
   truth(c, id) { const e = this.E.get(id); c.send(JSON.stringify(e ? ['e', 0, this.row(e)] : ['d', 0, id, 0])); } // refused: this is how it really is
   on_e(c, m, now) {
     const id = str(m[1], 24), k = m[2], K = KINDS[k]; if (!id || !Object.hasOwn(KINDS, k)) return; const x = num(m[3], -EDGE, EDGE), z = num(m[4], -EDGE, EDGE), o = this.E.get(id), lk = this.locks.get(id); if ((lk && lk !== c.pid) || (!o && m[8])) return this.truth(c, id); // m[8]: a change to something that stood there, not a new thing: if it is gone by now it stays gone
@@ -70,7 +71,7 @@ export class Oda {
     if (k === 'i' && !o && this.loose.size >= LOOSE) { const e = this.loose.values().next().value; this.drop(e); this.all(['d', 0, e.id, 3]); }
     const e = { id, k, x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100, h, u: K.stay && k !== 'd' ? 0 : typeof m[6] === 'number' ? num(m[6], 0, now + 30 * 24 * HOUR) : o ? o.u : 0, o: o ? o.o : c.uid, t: now, d, s: o?.s || '' }; this.keep(e); const l = this.row(e); this.all(['e', c.pid, l], c); c.send(JSON.stringify(bent || (o && !own) ? ['e', c.pid, l] : ['y', id, now])); // whoever sent it always hears back, once: so both sides know whose change came last
   }
-  may(uid, x, z) { for (const e of this.hearths) if (Math.hypot(e.x - x, e.z - z) < HEARTH && e.o !== uid && !(Array.isArray(e.d.k) && e.d.k.includes(uid))) return false; return true; } // nobody builds round somebody else's hearth
+  may(uid, x, z) { for (const e of this.hearths) if (Math.hypot(e.x - x, e.z - z) < HEARTH && !this.takim.bir(e.o, uid) && !(Array.isArray(e.d.k) && e.d.k.includes(uid))) return false; return true; } // nobody builds round the hearth of somebody else, but for their team
   on_d(c, m) { const id = str(m[1], 24), e = this.E.get(id), lk = this.locks.get(id); if (!e) return; if (lk && lk !== c.pid) return this.truth(c, id); this.locks.delete(id); this.drop(e); this.all(['d', c.pid, id, m[2] ?? 0], c); }
   on_h(c, m) { const id = str(m[1], 24), e = this.E.get(id); if (!e) { c.send(JSON.stringify(['d', 0, id, 1])); return; } e.h = Math.round((e.h - num(m[2], 0, 3000)) * 10) / 10; if (e.h > 0) { this.dirty.add(e.c); this.all(['h', c.pid, id, e.h, m[3] ?? 0]); return; } this.locks.delete(id); this.drop(e); this.all(['d', c.pid, id, 1]); }
   on_t(c, m) { const id = str(m[1], 24), e = this.E.get(id), lk = this.locks.get(id), ok = !!e && (!lk || lk === c.pid); c.send(JSON.stringify(['t', id, ok ? 1 : 0])); if (!ok) return; this.locks.delete(id); this.drop(e); this.all(['d', c.pid, id, 2], c); }
@@ -84,7 +85,7 @@ export class Oda {
   // ---- time passing. There is no clock running here: somebody is always sending something, and with nobody on the island nothing has to happen
   tick(now) {
     if (now - this.lookT > 5000) { this.lookT = now; this.sweep(false); const out = []; for (const e of this.E.values()) { if (!e.u || e.u > now) continue; const K = KINDS[e.k]; if (K.stay || this.locks.has(e.id)) continue; if (K.clear && this.busy(e, K)) { e.u = now + 30e3; continue; } out.push(e); if (out.length > 300) break; } for (const e of out) { this.drop(e); this.all(['d', 0, e.id, 3]); } }
-    if (now - this.meta.rot > 5 * MIN) this.rot(now); if (now - this.flushT > (this.P.size > 12 ? 90e3 : 40e3)) { this.flushT = now; this.flush(); }
+    this.takim.tick(now); if (now - this.meta.rot > 5 * MIN) { this.rot(now); this.takim.old(now); } if (now - this.flushT > (this.P.size > 12 ? 90e3 : 40e3)) { this.flushT = now; this.flush(); }
   }
   busy(e, K) { for (const p of this.P.values()) if ((p.x - e.x) ** 2 + (p.z - e.z) ** 2 < K.clear * K.clear) return true; if (K.free) for (const c of new Set([[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => this.cell(e.x + a * K.free, e.z + b * K.free)))) for (const o of this.cells.get(c) || []) if ((o.k === 'b' || o.k === 'd') && (o.x - e.x) ** 2 + (o.z - e.z) ** 2 < K.free * K.free) return true; return false; }
   rot(now) { // walls and things far from a burning hearth wear away, also while nobody was on the island
