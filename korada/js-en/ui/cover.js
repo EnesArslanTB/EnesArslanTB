@@ -19,7 +19,7 @@ export class Cover {
     this.ui = ui; this.G = ui.G; this.n = 0; this.t = 0; this.sure = false; this.gone = false; this.cut = false; this.busy = false; this.word = this.G.store.get('korada.soz') || ''; this.bad = !!this.word; this.G.store.del('korada.soz'); /* why the shared island was left */ const r = this.root = el('<section class="cover" aria-label="Main menu"><h1>Kamoda</h1><p></p><strong role="status" hidden></strong><div class="go"></div></section>');
     r.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && b.dataset.a) this.click(b.dataset.a); }); r.addEventListener('submit', (e) => { e.preventDefault(); this.sign(e.target); });
   }
-  open() { this.sure = false; this.gone = false; this.draw(); }
+  open() { this.sure = false; this.gone = false; } // ui.show() draws it afterwards, once: the word is told only once
   tell(t, bad) { const s = this.root.querySelector('strong'); s.hidden = !t; s.textContent = t || ''; s.className = bad ? 'no' : ''; }
   draw() {
     const G = this.G, R = this.root, me = varMi ? hesap() : null, go = R.querySelector('.go'), sign = varMi && !me; R.classList.toggle('sign', sign); this.tell(this.word || '', this.bad); this.word = ''; const rest = [['dil', 'Türkçe', '']]; if (host) rest.push(['cik', 'Quit', '']); const row = (l) => l.map((q) => (q ? `<button data-a="${q[0]}" class="${q[2]}">${q[1]}</button>` : '<i></i>')).join('');
