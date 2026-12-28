@@ -54,7 +54,7 @@ export class Ash {
   }
   boxes(id) { return [0, 1, 2].map((i) => this.N.fill({ s: Array(12).fill(null) }, this.N.rows.get(`${id}.${i}`)?.[8]?.s)); }
   change(r) { // a row of the wreck
-    const [id, , x, z, , , who, , d] = r, A = this.G.ash, i = id.split('.')[2]; if (!d) return; if (i !== undefined) { const w = A.w; if (w?.id && id.startsWith(w.id + '.') && this.N.held !== id) { const C = w.box[+i]; if (C) { C.box.s = this.N.fill(C.box, d.s); if (this.G.deploy.open === C.box) this.G.ui.dirty(); } } return; } if (A.w?.id === id || A.s?.id === id) return;
+    const [id, , x, z, , , who, , d] = r, A = this.G.ash, i = id.split('.')[2]; if (!d || d.m) return; /* m: something newer than this game */ if (i !== undefined) { const w = A.w; if (w?.id && id.startsWith(w.id + '.') && this.N.held !== id) { const C = w.box[+i]; if (C) { C.box.s = this.N.fill(C.box, d.s); if (this.G.deploy.open === C.box) this.G.ui.dirty(); } } return; } if (A.w?.id === id || A.s?.id === id) return;
     const rest = (num(d.t) - this.N.link.now()) / 1000; this.done = Math.max(this.done, num(d.n)); if (rest > 0.3) A.tumble({ id, who, x, y: num(d.y), z, rest, T: clamp(num(d.T, 8), 1, 30), from: Array.isArray(d.f) ? d.f.map((v) => num(v)) : [x, 80, z], yaw: num(d.w), side: d.s < 0 ? -1 : 1, tip: clamp(num(d.p), -1, 1) }); else { if (A.s) A.gone(); A.clear(); A.rest(x, num(d.y), z, num(d.a), -rest, this.boxes(id), id); }
   }
   gone(id) { const A = this.G.ash; if (A.w?.id === id) A.clear(); }

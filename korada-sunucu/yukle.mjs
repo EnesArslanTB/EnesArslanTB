@@ -3,7 +3,7 @@
 // islands and accounts stay where they are.
 import { readFileSync } from 'node:fs';
 
-const NAME = 'kamoda', FILES = ['isci.js', 'oda.js', 'takim.js', 'hesap.js', 'ad.js'], DATE = '2026-06-01', API = 'https://api.cloudflare.com/client/v4', KEY = process.env.CLOUDFLARE_API_TOKEN;
+const NAME = 'kamoda', FILES = ['isci.js', 'oda.js', 'takim.js', 'soz.js', 'hesap.js', 'ad.js'], DATE = '2026-06-01', API = 'https://api.cloudflare.com/client/v4', KEY = process.env.CLOUDFLARE_API_TOKEN;
 if (!KEY) { console.error('CLOUDFLARE_API_TOKEN is missing'); process.exit(1); }
 async function ask(path, o = {}) {
   const r = await fetch(API + path, { ...o, headers: { authorization: 'Bearer ' + KEY, 'user-agent': 'kamoda-setup/1.0', ...o.headers }, signal: AbortSignal.timeout(60e3) }), t = await r.text(); let j; try { j = JSON.parse(t); } catch { throw new Error(`${path.replace(/[0-9a-f]{32}/, '…')}: HTTP ${r.status} ${t.slice(0, 200)}`); }

@@ -21,7 +21,7 @@ export class Sky {
   }
   short(l) { const o = l.map((s) => (s ? { ...s } : null)); while (o.length && !o[o.length - 1]) o.pop(); return o; }
   change(r) {
-    const N = this.N, G = this.G, E = G.events, [id, , x, z, hp, , who, , d] = r, o = N.made.get(id), rest = (num(d?.t) - N.link.now()) / 1000; if (!d) return; if (o) { if (o.sky === 1) { if (N.held !== id) o.box.s = N.fill(o.box, d.s); } else o.hp = hp; return; } N.quiet++; let q = null; try {
+    const N = this.N, G = this.G, E = G.events, [id, , x, z, hp, , who, , d] = r, o = N.made.get(id), rest = (num(d?.t) - N.link.now()) / 1000; if (!d || id[0] !== 'y') return; if (o) { if (o.sky === 1) { if (N.held !== id) o.box.s = N.fill(o.box, d.s); } else o.hp = hp; return; } N.quiet++; let q = null; try {
       if (d.k) { q = E.stone(x, num(d.y, G.isl.height(x, z)), z, hp); q.own = false; q.k = clamp(Math.round(d.k) - 1, 0, 2); q.yaw = num(d.w); q.s = clamp(num(d.z, 1), 0.5, 2); if (rest > 0.2) E.rain(q, 8, rest - 8); else { E.land(q, false); q.t = -rest; } }
       else { const b = E.freight([]), h = num(d.y, 90) + FALL * rest, g = G.isl.height(x, z), down = h <= g + 0.05; b.s = N.fill({ s: Array(12).fill(null) }, d.s); q = E.crateDown([x, down ? g : h, z], { land: down, box: b, t: -rest, a: num(d.a), far: true }); q.y0 = num(d.y, 90); q.t0 = d.t; }
     } finally { N.quiet--; } if (q) { q.nid = id; q.own = q.sky === 1 ? who : false; N.made.set(id, q); }

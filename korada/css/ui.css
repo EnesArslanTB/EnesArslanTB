@@ -25,6 +25,7 @@ kbd{font:600 14px/1 Jost,sans-serif;display:inline-grid;place-items:center;min-w
 .cover .off,.cover .off:hover{background:none;cursor:default;opacity:.62}.cover .go>i{flex:0 0 100%;height:0}.cover>strong{display:block;margin-top:12px;font-size:clamp(17px,1.45vw,20px);font-weight:600;color:var(--brass)}.cover>strong.no{color:#ffb39c}
 .cover form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}.cover label span{display:block;margin-bottom:5px;font-size:17px;font-weight:500}.cover label input{display:block;width:clamp(190px,20vw,290px);height:64px;padding:0 18px;border:0;border-radius:8px;background:#e8f1ea26;box-shadow:inset 0 0 0 1.5px #e8f1ea6b;color:var(--ink);font:500 21px/1.2 Jost,"Segoe UI",system-ui,sans-serif;-webkit-user-select:text;user-select:text}.cover label input:focus{outline:3px solid var(--brass);outline-offset:0;background:#0b1413a8}
 @media(max-width:560px){.cover .go{display:grid;grid-template-columns:1fr 1fr}.cover .pri{grid-column:1/-1;margin:0 0 4px;align-items:center}.cover [data-a=dil]{margin:0}.cover .go>i{display:none}.cover form{grid-column:1/-1;display:grid;gap:10px}.cover label input{width:100%;height:54px}}
+@media(pointer:coarse) and (max-height:560px){.cover.sign:focus-within{align-content:start;padding-top:12px}.cover.sign:focus-within h1,.cover.sign:focus-within p{display:none}}
 @media(max-height:460px){.cover.sign h1{font-size:44px}.cover.sign p{margin-top:6px}.cover label input,.cover .pri{height:52px;min-height:52px}.cover button{min-height:44px}}
 
 /* on the screen while playing */
