@@ -1,0 +1,3 @@
+import { y, a } from '../../duo.mjs';
+const both = (f) => Promise.all([y(f), a(f)]);
+console.log(JSON.stringify(await both(`return { pos: K.player.pos.map(Math.round), F: [K.forts.list[0].x, K.forts.list[0].z], posts: K.ai.posts.map((q, i) => [i, q.fort ? 'F' + q.fort.id : q.site, Math.round(q.x), Math.round(q.z), Math.round(Math.max(0, q.till - K.time)), q.m ? q.m.nid + (K.mobs.includes(q.m) ? '' : '!') : '']).filter((q) => Math.hypot(q[2] - K.player.pos[0], q[3] - K.player.pos[2]) < 190), mobs: K.mobs.filter((m) => m.nid).map((m) => [m.nid, m.far, m.pos.map(Math.round), m.post && K.ai.posts.indexOf(m.post)]) };`), null, 0));

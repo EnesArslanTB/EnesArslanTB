@@ -4,35 +4,36 @@
 // or the inside of a box, is asked for first: fetch(), open(), search(). What others change comes in as rows and is put on without a word to anybody (quiet).
 //
 // A row: [id, kind, x, z, hit points, until (ms), whose it is, time of the last change, the rest]. The first letter of an id tells what it is: b piece of a building, d thing set up,
-// x machine in the ruins (kind d), s bag, i thing on the ground, n felled tree or broken rock, f burst barrel, c opened crate, p guard who has fallen. The last four stand in the same place in every game and only change.
+// x machine in the ruins (kind d), s bag, i thing on the ground, v truck, boat, flying machine or horse, n felled tree or broken rock, f burst barrel, c opened crate, p guard who has fallen. The last five are there in every game and only change.
 import { Link } from './link.js';
 import { adres, hesap } from './giris.js';
 import { Others } from './others.js';
 import { Herd } from './herd.js';
+import { Fleet } from './fleet.js';
 import { store } from '../core/settings.js';
 import { ITEMS } from '../game/items.js';
 import { el } from '../ui/hud.js';
 import { hash2, wrapAngle } from '../core/util.js';
 
-const ISLANDS = 5, GROUND = 26, CELL = 64, SEC = 1000, IN = { b: 320, d: 320, s: 130, i: 90 }, OUT = { b: 420, d: 420, s: 170, i: 120 }, FIRST = { b: 0, d: 1, s: 2, i: 3 }, FIXED = { n: 1, f: 1, c: 1, p: 1 }; // in metres: from where on a thing is made, and from where on it is put away again
+const ISLANDS = 5, GROUND = 26, CELL = 64, SEC = 1000, IN = { b: 320, d: 320, s: 130, i: 90 }, OUT = { b: 420, d: 420, s: 170, i: 120 }, FIRST = { b: 0, d: 1, s: 2, i: 3 }, FIXED = { n: 1, f: 1, c: 1, p: 1, v: 1 }; // in metres: from where on a thing is made, and from where on it is put away again
 const LIE = 900, REST = { mush: 620, berry: 620, fibre: 620, pine: 1500, birch: 1500 }, DAY = 2280, LIGHT = 1620; // seconds: how long things lie about and plants need to come back; the length of a day and of its light
 const r1 = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100, r3 = (v) => Math.round(v * 1000) / 1000, r4 = (v) => Math.round(v * 1e4) / 1e4, key = (x, z) => (Math.floor(x / CELL) + 64) * 256 + Math.floor(z / CELL) + 64;
 const copy = (l) => (l || []).map((s) => (s && ITEMS[s.id] ? { ...s } : null)), short = (l) => { const o = copy(l); while (o.length && !o[o.length - 1]) o.pop(); return o; };
-const kindOf = (o) => (o.table !== undefined ? 'c' : o.st ? 'i' : o.type ? 'b' : o.id === 'kese' ? 's' : 'd');
+const kindOf = (o) => (o.fleet ? 'v' : o.table !== undefined ? 'c' : o.st ? 'i' : o.type ? 'b' : o.id === 'kese' ? 's' : 'd');
 const WHY = { bekle: 'Too many wrong tries, wait a moment', yanlis: 'Wrong code', izin: 'This house is not yours', yok: 'The door is gone', kod: 'Four digits are needed' };
 
 export class Online {
   constructor(G) {
-    this.G = G; this.live = this.ready = this.broken = this.left = false; this.quiet = 0; this.made = new Map(); this.codes = {}; this.no = 1; this.pid = 0; this.uid = ''; this.name = ''; this.body = null; this.born = 0; this.bodyT = 1e9; this.bad = new Set(); this.clear(); this.others = new Others(this); this.herd = new Herd(this.others); this.others.ticks.push((dt) => this.herd.update(dt));
-    G.on('inv', () => this.soon(3)); G.on('picked', () => this.soon(0.2)); addEventListener('pagehide', () => { if (this.ready && !this.left) { this.keep(); this.link.flush(); } });
+    this.G = G; this.live = this.ready = this.broken = this.left = false; this.quiet = 0; this.made = new Map(); this.codes = {}; this.no = 1; this.pid = 0; this.uid = ''; this.name = ''; this.body = null; this.born = 0; this.bodyT = 1e9; this.bad = new Set(); this.clear(); this.others = new Others(this); this.herd = new Herd(this.others); this.others.ticks.push((dt) => this.herd.update(dt)); this.fleet = new Fleet(this);
+    G.on('inv', () => this.soon(3)); G.on('picked', () => this.soon(0.2)); addEventListener('pagehide', () => { if (this.ready && !this.left) { this.fleet.park(); this.keep(); this.link.flush(); } });
   }
   clear() { this.rows = new Map(); this.cells = new Map(); this.hearths = new Set(); this.mine = new Set(); this.dirty = new Set(); this.hits = new Map(); this.shown = new Set(); this.waits = new Map(); this.sent = new Map(); this.strong = new Set(); this.want = []; this.at = 0; this.held = this.asked = null; this.full = false; this.scanT = 0; this.settleT = 0; }
   // ---- onto the island
   async knock(n) { const h = hesap(); this.clear(); const L = new Link(`${adres}/ada/${n}`, ['m', 1, h.ad, h.key, this.others.look()], (m) => { if (this.link === L) this.hear(m); }, (w) => { if (this.link === L) this.down(w); }); L.off = this.link?.off || 0; this.link = L; const r = await L.open(); if (r.ok) { this.no = n; this.live = true; } return r; }
   async join() { if (!hesap()) return { ok: 0, neden: 'sifre' }; let r = null; for (let n = 1; n <= ISLANDS; n++) { r = await this.knock(n); if (r.ok || r.neden !== 'dolu') break; } return r; } // everybody onto the first island that has room, so that friends meet
   land() { // the island has arrived: what stands near is built up, and the player goes to where they were
-    const G = this.G; let d = null; try { d = JSON.parse(this.body || 'null'); } catch { /* as if there was none */ } G.wx.given = (w) => this.clock(w); this.clock(G.wx); G.inv.load({}); for (const r of this.rows.values()) if (FIXED[r[1]]) this.change(r, true); for (const D of G.deploy.list) if (D.fixed) { D.nid = 'x' + D.fixed; this.made.set(D.nid, D); const r = this.rows.get(D.nid); if (r) this.apply(D, r); }
-    if (d && d.v === 1) { this.codes = d.codes || {}; this.born = d.born || 0; G.inv.load(d.inv || {}); G.events.load(d.ev); G.camp.load(d.kv); for (const k in d.sq || {}) G.sites.setQuest(k, d.sq[k], true); G.player.load(d.p); } else { this.born = G.wx.day; G.save.fresh(); this.clock(G.wx); }
+    const G = this.G; let d = null; try { d = JSON.parse(this.body || 'null'); } catch { /* as if there was none */ } G.wx.given = (w) => this.clock(w); this.clock(G.wx); G.inv.load({}); this.fleet.list(); for (const r of this.rows.values()) if (FIXED[r[1]]) this.change(r, true); for (const D of G.deploy.list) if (D.fixed) { D.nid = 'x' + D.fixed; this.made.set(D.nid, D); const r = this.rows.get(D.nid); if (r) this.apply(D, r); }
+    if (d && d.v === 1) { this.codes = d.codes || {}; this.born = d.born || 0; G.inv.load(d.inv || {}); G.events.load(d.ev); G.camp.load(d.kv); G.boats.load({ b: [], t: d.bt?.[0] === G.wx.day ? d.bt[1] : [] }); for (const k in d.sq || {}) G.sites.setQuest(k, d.sq[k], true); G.player.load(d.p); } else { this.born = G.wx.day; G.save.fresh(); this.clock(G.wx); }
     G.events.next = this.quake(); G.events.breathT = 0; this.ready = true; this.stream(0, true); G.nat.spare(G.build); if (!(G.player.hp > 0)) G.save.wake(null); this.others.land(); this.keep();
   }
   clock(w) { // everybody has the same hour: it follows from the age of the island
@@ -71,6 +72,7 @@ export class Online {
       case 'i': { const d = { s: { ...o.st }, y: r3(o.p[1]), w: r2(o.yaw) }; if (o.fix) d.q = o.q.map(r3); else if (!o.rest) { d.v = o.v.map(r2); d.o = r2(o.spin); } return [id, k, r2(o.p[0]), r2(o.p[2]), 1, now + LIE * SEC, who, now, d]; }
       case 's': { const d = { y: r3(o.y), a: r2(o.yaw), n: o.box.s.length, s: short(o.box.s) }; if (o.box.mine) d.p = this.name; else if (was?.[8].p) d.p = was[8].p; else d.m = o.box.name; return [id, k, r2(o.x), r2(o.z), 1, was ? was[5] : now + (o.t0 ?? 1500) * SEC, who, now, d]; }
       case 'c': return [id, k, r2(o.x), r2(o.z), 1, was ? was[5] : now + 1500 * SEC, who, now, { s: short(o.box.s) }];
+      case 'v': { const [x, z] = this.fleet.at(o), d = this.fleet.data(o); d.s = short(o.box.s); return [id, k, r2(x), r2(z), 1, 0, who, now, d]; }
       default: { const d = { i: o.id, y: r3(o.y), a: r4(o.yaw), m: o.max }; if (o.auth?.length) d.k = o.auth; if (o.box) d.s = short(o.box.s); if (o.lit) d.l = 1; if (o.burn > 0) d.b = r1(o.burn); if (o.cook[0] > 0 || o.cook[1] > 0) d.c = o.cook.map(r1); if (o.water > 0) d.w = r1(o.water); if (o.grow >= 0) d.g = r4(o.grow); if (o.day >= 0) d.d = o.day; if (o.run) d.r = 1; return [id, k, r2(o.x), r2(o.z), r1(o.hp), o.id === 'ocak' && o.lit ? Math.round(now + this.G.deploy.left(o) * SEC) : 0, who, now, d]; } }
   }
   write(o) { const id = o.nid; if (!id) return; const r = this.row(o), was = this.rows.get(id), l = this.sent.get(id); if (l) l.push(r); else this.sent.set(id, [r]); if (was && o.whole) this.strong.add(id); this.store(r); this.say('e', id, r[1], r[2], r[3], was && !o.whole ? null : r[4], r[5], r[8], was ? 1 : 0); o.whole = false; } // strong: new strength that is on its way
@@ -105,9 +107,9 @@ export class Online {
     const G = this.G; if (!G.free) { if (o.st) G.inv.give(o.st); else if (o.type) { const c = G.build.cost(o.type, o.tier); for (const i in c) G.inv.give(i, c[i]); } else if (ITEMS[o.id]) { for (const s of o.box?.s || []) if (s) G.inv.give(s); G.inv.give(o.id, 1); } } G.ui.toast(this.denied(o.x, o.z) || 'The island is full, you cannot build here', 'no'); G.audio.play('olmaz');
   }
   change(r, still) { // trees, barrels, crates and guards: they stand in every game, only what happened to them is told
-    const G = this.G, n = +r[0].slice(1); if (r[1] === 'n') { const q = G.nat.byId.get(n); if (q && !G.combat.falls.some((f) => f.n === q)) { if (!still && !q.gone && this.far(r) < 60) G.combat.broke(q); G.nat.hide(q); } } else if (r[1] === 'f') { const B = G.sites.barrels[n]; if (B && !B.off) G.sites.pop(B, !still && this.far(r) < 60); } else if (r[1] === 'p') { const q = G.ai.posts[n]; if (q) q.till = G.time + (r[5] - this.link.now()) / SEC; } else { const C = G.sites.crates[n]; if (C && this.held !== r[0]) { this.crate(C); C.box.s = this.fill(C.box, r[8].s); } }
+    if (r[1] === 'v') { const T = this.fleet.l.get(r[0]); if (T && !T.ours && this.held !== r[0]) T.box.s = this.fill(T.box, r[8].s); this.fleet.change(r, still); return; } const G = this.G, n = +r[0].slice(1); if (r[1] === 'n') { const q = G.nat.byId.get(n); if (q && !G.combat.falls.some((f) => f.n === q)) { if (!still && !q.gone && this.far(r) < 60) G.combat.broke(q); G.nat.hide(q); } } else if (r[1] === 'f') { const B = G.sites.barrels[n]; if (B && !B.off) G.sites.pop(B, !still && this.far(r) < 60); } else if (r[1] === 'p') { const q = G.ai.posts[n]; if (q) q.till = G.time + (r[5] - this.link.now()) / SEC; } else { const C = G.sites.crates[n]; if (C && this.held !== r[0]) { this.crate(C); C.box.s = this.fill(C.box, r[8].s); } }
   }
-  back(id) { const G = this.G, n = +id.slice(1); if (id[0] === 'n') { const q = G.nat.byId.get(n); if (q) { q.hp = 0; G.nat.show(q); } } else if (id[0] === 'f') { const B = G.sites.barrels[n]; if (B?.off) B.put(); } else if (id[0] === 'p') { const q = G.ai.posts[n]; if (q) q.till = 0; } else { const C = G.sites.crates[n]; if (C && this.held !== id) C.box = null; } }
+  back(id) { if (id[0] === 'v') return; const G = this.G, n = +id.slice(1); if (id[0] === 'n') { const q = G.nat.byId.get(n); if (q) { q.hp = 0; G.nat.show(q); } } else if (id[0] === 'f') { const B = G.sites.barrels[n]; if (B?.off) B.put(); } else if (id[0] === 'p') { const q = G.ai.posts[n]; if (q) q.till = 0; } else { const C = G.sites.crates[n]; if (C && this.held !== id) C.box = null; } }
   // ---- only what is near is built; the rest stays a row
   stream(dt, all) {
     if (all || (this.scanT -= dt) < 0) { this.scanT = 0.25; this.scan(); } const t = performance.now(), L = this.want; while (this.at < L.length) { const r = this.rows.get(L[this.at++]); if (r && !this.made.has(r[0])) this.make(r); if (!all && performance.now() - t > 3) break; } this.full = this.at >= L.length;
@@ -136,10 +138,10 @@ export class Online {
   barrel(B) { this.mark('f' + this.G.sites.barrels.indexOf(B), 'f', B.x, B.z, 1300); }
   // ---- boxes: one looks inside, the others wait
   open(b) { // true: it is being asked for and opens by itself a moment later
-    const o = b?.dep, G = this.G; if (!this.ready || !o || !o.nid || o.foe || this.held === o.nid) return false; const id = o.nid; if (this.asked) return true; if (this.dirty.has(o)) { this.dirty.delete(o); this.write(o); } this.asked = id;
+    if (b?.car) return this.fleet.look(b); const o = b?.dep, G = this.G; if (!this.ready || !o || !o.nid || o.foe || this.held === o.nid) return false; const id = o.nid; if (this.asked) return true; if (this.dirty.has(o)) { this.dirty.delete(o); this.write(o); } this.asked = id;
     this.ask('l', id, (ok, r) => { this.asked = null; if (!ok) { G.ui.toast('Somebody else is looking in it', 'no'); G.audio.play('olmaz', null, 0.5); return; } if (!r || this.made.get(id) !== o) { this.say('u', id); return; } this.held = id; if (r[7] !== this.rows.get(id)?.[7] && !this.sent.has(id)) { this.store(r); this.apply(o, r); } G.ui.openBox(o.box); if (G.ui.panel !== G.ui.roll || G.ui.roll.box !== o.box) this.closed(o.box); }); return true;
   }
-  closed(b) { const id = this.held; if (!id || !b) return; this.held = null; const o = b.dep || b.crate; if (o && this.dirty.has(o)) { this.dirty.delete(o); this.write(o); } this.say('u', id); this.soon(0); }
+  closed(b) { const id = this.held; if (!id || !b) return; this.held = null; const o = b.dep || b.crate || b.car; if (o && this.dirty.has(o)) { this.dirty.delete(o); this.write(o); } if (!o?.ours) this.say('u', id); this.soon(0); }
   crate(C) { if (!C.box) this.G.sites.bin(C); C.nid = 'c' + C.id; C.box.crate = C; C.box.touched = () => this.touch(C); }
   search(C) { // a crate in the ruins: the first one to look inside finds what is in it, for everybody
     const G = this.G, id = 'c' + C.id; if (this.asked || this.held) return; this.asked = id; this.ask('l', id, (ok, r) => {
@@ -169,21 +171,21 @@ export class Online {
   // ---- the character
   soon(s) { this.bodyT = Math.min(this.bodyT, s); }
   keep() { // what the player has and is, as a text the server keeps with the island
-    if (!this.ready) return false; const G = this.G, E = G.events, P = G.player.save(); this.bodyT = 15; const s = JSON.stringify({ v: 1, p: { ...P, pos: P.pos.map(r3), car: -1, boat: -1, fly: -1 }, inv: G.inv.save(), codes: this.codes, ev: { q: E.q.save(), rd: E.raidDay, lamp: E.lampS, f: [...E.found], pn: E.pins }, kv: G.camp.save(), sq: G.sites.quest, born: this.born }); if (s !== this.body) { this.body = s; this.say('b', s); } return true;
+    if (!this.ready) return false; const G = this.G, E = G.events, P = G.player.save(); this.bodyT = 15; const s = JSON.stringify({ v: 1, p: { ...P, pos: this.fleet.foot(P.pos).map(r3), car: -1, boat: -1, fly: -1 }, inv: G.inv.save(), codes: this.codes, ev: { q: E.q.save(), rd: E.raidDay, lamp: E.lampS, f: [...E.found], pn: E.pins }, kv: G.camp.save(), sq: G.sites.quest, bt: [G.boats.day, [...G.boats.taken]], born: this.born }); if (s !== this.body) { this.body = s; this.say('b', s); } return true;
   }
   // ---- once per frame, also behind the menus
   update(dt) {
     if (!this.ready || this.broken) return; for (const o of this.dirty) this.write(o); this.dirty.clear(); for (const [id, h] of this.hits) { if (h.mine) this.shown.add(id); this.say('h', id, r1(h.n), h.how); } this.hits.clear(); this.stream(dt, false); if (this.settleT > 0 && (this.settleT -= dt) <= 0 && this.full) this.G.build.settle(); if ((this.bodyT -= dt) <= 0) this.keep(); this.others.update(dt);
   }
   // ---- going, and being cut off
-  leave() { if (this.left) return; this.left = true; this.keep(); this.link.close(); this.live = this.ready = false; setTimeout(() => location.reload(), 250); }
+  leave() { if (this.left) return; if (this.ready) this.fleet.park(); this.left = true; this.keep(); this.link.close(); this.live = this.ready = false; setTimeout(() => location.reload(), 250); }
   menu(word) { this.left = true; store.set('korada.soz', word); location.reload(); }
   async down(why) { // the line is cut: the island stands still until it is back
     if (this.left || !this.live) return; const G = this.G; if (!this.ready) { this.menu('Connection lost.'); return; } if (why === 'cift') { this.menu('Somebody signed in to your account from somewhere else.'); return; } this.broken = true; this.ready = false; G.ui.shut(); G.input.release(); const d = el('<div id="cut" role="alert"><b>Connection lost</b><span>Connecting again, please wait.</span></div>'); G.ui.root.append(d); G.paused = true; const old = { rows: this.rows, sent: this.sent, dirty: this.dirty, strong: this.strong };
     for (const s of [0.5, 2, 4, 7, 10, 12, 15]) { await new Promise((f) => setTimeout(f, s * SEC)); const r = await this.knock(this.no); if (r.ok) { d.remove(); this.resume(old); return; } if (r.neden !== 'ulasma' && r.neden !== 'dolu') break; } this.menu('Connection lost. Check your internet and come in again.');
   }
   resume(old) { // back again: what others have done meanwhile is put on, what of ours did not get through is said again
-    const G = this.G, now = this.link.now(), again = new Set([...old.sent.keys(), ...[...old.dirty].map((o) => o.nid)]); this.broken = false; this.ready = true; G.paused = false; for (const [id, r] of old.rows) { const n = this.rows.get(id), late = now - r[7] < 120e3 && r[6] === this.uid; if (FIXED[r[1]]) { if (!n) { if (again.has(id) || late) this.say('e', id, r[1], r[2], r[3], 1, r[5], r[8], 0); else this.back(id); } continue; } const o = this.made.get(id); if (!n && (again.has(id) || late)) { if (o) { o.whole = true; this.dirty.add(o); } else this.say('e', id, r[1], r[2], r[3], r[4], r[5], r[8], 0); } else if (n && again.has(id) && o) { if (old.strong.has(id)) o.whole = true; this.dirty.add(o); } }
-    for (const r of this.rows.values()) if (FIXED[r[1]] && !old.rows.has(r[0])) this.change(r, true); for (const [id, o] of [...this.made]) { o.busy = false; const n = this.rows.get(id), w = old.rows.get(id); if (this.dirty.has(o)) continue; if (!n) { if (o.fixed) continue; this.made.delete(id); o.nid = null; this.unmake(o); } else if (!w || n[7] !== w[7] || n[4] !== w[4]) this.apply(o, n); } this.stream(0, true); this.body = null; this.keep(); this.others.land(); this.herd.again(); G.ui.toast('Connected again', 'task');
+    const G = this.G, now = this.link.now(), again = new Set([...old.sent.keys(), ...[...old.dirty].map((o) => o.nid)]); this.broken = false; this.ready = true; G.paused = false; for (const [id, r] of old.rows) { const n = this.rows.get(id), late = now - r[7] < 120e3 && r[6] === this.uid; if (FIXED[r[1]]) { if (!n) { if (again.has(id) || late) this.say('e', id, r[1], r[2], r[3], 1, r[5], r[8], 0); else this.back(id); } else if (r[1] === 'v') { const T = this.fleet.l.get(id); if (T && again.has(id)) this.dirty.add(T); else if (n[7] !== r[7]) this.change(n, true); } continue; } const o = this.made.get(id); if (!n && (again.has(id) || late)) { if (o) { o.whole = true; this.dirty.add(o); } else this.say('e', id, r[1], r[2], r[3], r[4], r[5], r[8], 0); } else if (n && again.has(id) && o) { if (old.strong.has(id)) o.whole = true; this.dirty.add(o); } }
+    for (const r of this.rows.values()) if (FIXED[r[1]] && !old.rows.has(r[0])) this.change(r, true); for (const [id, o] of [...this.made]) { o.busy = false; const n = this.rows.get(id), w = old.rows.get(id); if (this.dirty.has(o)) continue; if (!n) { if (o.fixed) continue; this.made.delete(id); o.nid = null; this.unmake(o); } else if (!w || n[7] !== w[7] || n[4] !== w[4]) this.apply(o, n); } this.stream(0, true); this.body = null; this.keep(); this.others.land(); this.herd.again(); this.fleet.again(); G.ui.toast('Connected again', 'task');
   }
 }

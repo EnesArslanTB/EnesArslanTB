@@ -2,23 +2,22 @@
 // Whoever sits in one has asked for its lock, moves it in their own game and tells the others about it in the same breath as about their own player; the others only put it there. Whoever gets out keeps it until it has come to rest.
 //
 // On the move: [id, bits, x, y, z, yaw, speed, ...]. Truck: nose, side, steering, throttle, springs. Boat: turning, stroke, right oar, left oar. Flying machine: nose, side, rotor, throttle. Horse: nose, lean, turning.
-import { ITEMS } from '../game/items.js';
 import { T as FX } from '../gfx/fx.js';
 import { ROUND, when } from './link.js';
-import { clamp, damp, lerp, wrapAngle, TAU } from '../core/util.js';
+import { clamp, lerp, wrapAngle, TAU } from '../core/util.js';
 
 const ON = 1, AIR = 2, SWIM = 4, SORT = { t: 'trucks', b: 'boats', f: 'flyers', h: 'horses' }, NEAR = 250, KEEP = 8000; // metres: closer than this it is seen to roll to where it belongs; ms: how often the place of one on the move is written down
 const r1 = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100, r3 = (v) => Math.round(v * 1000) / 1000, num = (v, d = 0) => (Number.isFinite(v) ? v : d), flat = (x, z, p) => Math.hypot(x - p[0], z - p[2]);
 const good = (s) => Array.isArray(s) && s.length > 9 && s.length < 14 && s.every((v, i) => !i || Number.isFinite(v));
 const mix = (A, B, u, e) => { // the moment between two that were told, or a little past the last one
-  const s = [...A], ph = A[0][1] === 'b' ? 8 : 0; if (B && B.length === A.length && Math.hypot(B[2] - A[2], B[4] - A[4]) < 25) { for (let i = 2; i < s.length; i++) s[i] = i === 5 ? wrapAngle(A[5] + wrapAngle(B[5] - A[5]) * u) : i === ph ? (A[8] + ((B[8] - A[8] + 1.5) % 1 - 0.5) * u + 1) % 1 : lerp(A[i], B[i], u); } else if (e > 0) { s[2] += Math.sin(s[5]) * s[6] * e; s[4] += Math.cos(s[5]) * s[6] * e; } return s;
+  const s = [...A], ph = A[0][1] === 'b' ? 8 : 0; if (B && B[0] === A[0] && B.length === A.length && Math.hypot(B[2] - A[2], B[4] - A[4]) < 60) { for (let i = 2; i < s.length; i++) s[i] = i === 5 ? wrapAngle(A[5] + wrapAngle(B[5] - A[5]) * u) : i === ph ? (A[8] + ((B[8] - A[8] + 1.5) % 1 - 0.5) * u + 1) % 1 : lerp(A[i], B[i], u); } else if (e > 0) { s[2] += Math.sin(s[5]) * s[6] * e; s[4] += Math.cos(s[5]) * s[6] * e; } return s;
 };
 
 export class Fleet {
   constructor(N) {
     this.N = N; this.G = N.G; this.l = new Map(); this.busyT = -9; this.sayT = 0; this.herdT = 4; this.hearT = 0; const L = (this.L = N.others), G = this.G;
     L.riding = (P) => { const V = P.car, T = V.rec || V; return T.nid ? [this.state(T)] : null; }; L.ride = (O, r) => this.ride(O, r); L.ticks.push((dt) => this.update(dt));
-    L.acts.V = (O, id, c, ...s) => this.rolls(O, id, c, s); L.acts.H = (O, id) => { const T = this.l.get(id); if (T?.p) G.audio.play('korna', T.p, 1); };
+    L.acts.V = (O, id, c, ...s) => this.rolls(O, id, c, s); L.acts.H = (O, id) => { const T = this.l.get(id); if (T?.p) { G.trucks.voice(); G.audio.play('korna', T.p, 1); } };
     L.hears.d = (O, id, n) => { const T = this.l.get(id); if (T?.ours && T.own?.harm) T.own.harm(T, clamp(num(n), 0, 500)); };
   }
   list() { const G = this.G; for (const k in SORT) G[SORT[k]].list.forEach((T, i) => { if (T.nid) return; T.nid = `v${k}${i}`; T.fleet = true; T.by = 0; T.man = T.ours = T.fix = false; T.goal = T.roll = null; T.seen = T.goalT = T.rowT = T.colT = 0; T.box.car = T; T.box.touched = () => this.N.touch(T); this.l.set(T.nid, T); }); } // by: who else is moving it, man: somebody else sits in it, ours: we hold its lock
@@ -27,18 +26,18 @@ export class Fleet {
   at(T) { const m = T.nid[1] === 'h' ? T.m : null; return m && !m.dead ? [m.pos[0], m.pos[2]] : T.p ? [T.p[0], T.p[2]] : [T.x, T.z]; }
   data(T) {
     const k = T.nid[1], now = this.N.link.now(); T.rowT = now; if (k === 'h') { T.m?.keep(); return { a: r3(T.yaw), h: Math.round(T.hp), t: Math.round(T.trust), m: T.tame ? 1 : 0, e: T.saddle ? 1 : 0, w: T.who || '', n: T.till > this.G.time ? Math.round(now + (T.till - this.G.time) * 1000) : 0 }; }
-    const d = { y: r2(T.p[1]), a: r3(T.yaw) }; if (k !== 'b') { d.o = T.ok ? 1 : 0; d.g = Math.round(T.gas); d.h = Math.round(T.hp); if (T.done) d.d = 1; } return d;
+    const d = { y: r2(T.p[1]), a: r3(T.yaw) }; if (k !== 'b') { d.o = T.ok ? 1 : 0; d.g = Math.round(T.gas); d.h = Math.round(T.hp); if (T.done) d.d = 1; if (T.air === true) d.f = 1; } return d;
   }
   change(r, still) { // somebody has left it, moved it, mended it or taken something out
-    const T = this.l.get(r[0]), d = r[8], P = this.G.player.pos; if (!T || !d) return; if (r[0][1] === 'h') { this.horse(T, r, still); return; } const way = flat(r[2], r[3], T.p), near = flat(r[2], r[3], P) < NEAR || flat(T.p[0], T.p[2], P) < NEAR;
-    if (r[0][1] !== 'b') { const was = T.ok; T.ok = !!d.o; T.gas = clamp(num(d.g), 0, 100); T.hp = clamp(num(d.h), 0, 100); if (d.d) T.done = T.flown = true; if (was && !T.ok && !still && near) this.smoke(T); } if (T.ours) return; if (T.roll) { T.roll = null; if (!T.man) T.by = 0; } if (!still && !near && way > 20) T.met = false; /* gone from where we knew it */ T.goal = [num(r[2]), num(d.y, T.p[1]), num(r[3]), num(d.a, T.yaw)]; T.goalT = r[7]; if (!T.man && (still || !near || way > 40)) this.jump(T);
+    const T = this.l.get(r[0]), d = r[8], P = this.G.player.pos; if (!T || !d || T.ours) return; if (r[0][1] === 'h') { this.horse(T, r, still); return; } const way = flat(r[2], r[3], T.p), near = flat(r[2], r[3], P) < NEAR || flat(T.p[0], T.p[2], P) < NEAR;
+    if (r[0][1] !== 'b') { const was = T.ok; T.ok = !!d.o; T.gas = clamp(num(d.g), 0, 100); T.hp = clamp(num(d.h), 0, 100); if (d.d) T.done = T.flown = true; if (was && !T.ok && !still && near) this.smoke(T); } if (T.roll) { T.roll = null; if (!T.man) T.by = 0; } if (!still && !near && way > 20) T.met = false; /* gone from where we knew it */ T.goal = [num(r[2]), num(d.y, T.p[1]), num(r[3]), num(d.a, T.yaw), d.f ? 1 : 0]; T.goalT = r[7]; if (!T.man && (still || !near || way > 40)) this.jump(T, still);
   }
   smoke(T) { const p = T.to([0, 1.25, 1.7]); this.G.audio.play('yikdemir', p); this.G.fx.burst(14, p, 2, { t: FX.smoke, s: 0.4, g: 0.8, l: 3, c: [0.12, 0.12, 0.12], a: 0.7, d: 1.4, wind: 0.5 }); }
   horse(T, r, still) {
-    const G = this.G, d = r[8], m = T.m, now = this.N.link.now(), was = T.saddle; T.trust = clamp(num(d.t), 0, 100); T.tame = !!d.m; T.saddle = !!d.e; T.who = d.w || ''; T.till = d.n > now ? G.time + (d.n - now) / 1000 : 0; if (m && !m.far && !m.ridden && !m.dead && !still && flat(r[2], r[3], m.pos) > 30) m.drop(); /* its owner has called it to somewhere else */ if (!T.m) { T.hp = clamp(num(d.h, 190), 1, 190); T.x = num(r[2]); T.z = num(r[3]); T.yaw = num(d.a); return; } T.m.name = T.tame ? T.name : 'Yılkı atı'; if (was !== T.saddle) T.m.dress();
+    const G = this.G, d = r[8], m = T.m, now = this.N.link.now(), was = T.saddle; T.trust = clamp(num(d.t), 0, 100); T.tame = !!d.m; T.saddle = !!d.e; T.who = d.w || ''; T.till = d.n > now ? G.time + (d.n - now) / 1000 : 0; if (m && !m.far && !m.ridden && !m.dead && !still && flat(r[2], r[3], m.pos) > 30) { this.N.quiet++; m.drop(); this.N.quiet--; } /* its owner has called it to somewhere else */ if (!T.m || T.m.dead) { T.hp = clamp(num(d.h, 190), 1, 190); T.x = num(r[2]); T.z = num(r[3]); T.yaw = num(d.a); if (!T.m) return; } T.m.name = T.tame ? T.name : 'Yılkı atı'; if (was !== T.saddle) T.m.dress();
   }
-  jump(T) { // stands where the row says
-    const g = T.goal, G = this.G, p = T.p; T.goal = null; p[0] = g[0]; p[1] = g[1]; p[2] = g[2]; T.yaw = g[3]; T.fix = flat(p[0], p[2], G.player.pos) > 120 || !this.N.full; if (T.nid[1] === 'f') G.flyers.ground(T); else { if (T.nid[1] === 't') p[1] = Math.max(p[1], G.isl.height(p[0], p[2])); T.own.settle(T); }
+  jump(T, now) { // stands where the row says
+    const g = T.goal, G = this.G, p = T.p; T.goal = null; p[0] = g[0]; p[1] = g[1]; p[2] = g[2]; T.yaw = g[3]; T.fix = flat(p[0], p[2], G.player.pos) > 120 || !this.N.full; if (T.nid[1] === 'f') { if (g[4] && !now) { T.fix = true; T.own.show(T); } /* in the air, somewhere far away */ else G.flyers.ground(T); } else { if (T.nid[1] === 't') p[1] = Math.max(p[1], G.isl.height(p[0], p[2])); T.own.settle(T); }
   }
   glide(T, dt) { // the last bit of the way
     const g = T.goal, p = T.p, k = 1 - Math.exp(-5 * dt), a = wrapAngle(g[3] - T.yaw); if (Math.hypot(g[0] - p[0], g[2] - p[2]) < 0.03 && Math.abs(a) < 0.01) { this.jump(T); return; } for (let i = 0; i < 3; i++) p[i] += (g[i] - p[i]) * k; T.yaw = wrapAngle(T.yaw + a * k); T.own.settle(T);
@@ -48,8 +47,8 @@ export class Fleet {
     const N = this.N, G = this.G; if (G.time - this.busyT < 3) return; this.busyT = G.time; N.ask('l', T.nid, (ok, r) => { this.busyT = -9; if (!ok) { G.ui.toast('Başkası kullanıyor', 'no'); G.audio.play('olmaz', null, 0.5); return; } if (r && r[7] !== N.rows.get(T.nid)?.[7] && !N.sent.has(T.nid)) { N.store(r); N.change(r); } f(); });
   }
   board(V, f) { // true: it is being asked for, f (else: getting in) follows by itself a moment later
-    const N = this.N, G = this.G, P = G.player, T = V.rec || V; if (!N.ready || !T.nid || T.ours) return false; const go = f || (() => V.own.enter(V)); if (V.rec && N.herd.want(V, () => this.board(V, f) || go())) return true; const n = N.dirty.has(T); if (n) { N.dirty.delete(T); N.write(T); }
-    this.ask(T, () => { const p = V.rec ? V.pos : V.p; if (P.car || P.dead || flat(p[0], p[2], P.pos) > 7 || (V.rec && (V.dead || V.far || T.m !== V))) { N.say('u', T.nid); return; } T.ours = true; T.goal = T.roll = null; T.by = 0; T.rowT = N.link.now(); go(); }); return true;
+    const N = this.N, G = this.G, P = G.player, T = V.rec || V; if (!N.ready || !T.nid || T.ours) return false; if (T.by) { this.busy(); return true; } const go = f || (() => V.own.enter(V)); if (V.rec) N.herd.want(V); /* the horse itself comes over to us first */ const n = N.dirty.has(T); if (n) { N.dirty.delete(T); N.write(T); }
+    this.ask(T, () => { if (T.goal) this.jump(T, true); const p = V.rec ? V.pos : V.p; if (P.car || P.dead || flat(p[0], p[2], P.pos) > 7 || (V.rec && (V.dead || V.far || T.m !== V))) { N.say('u', T.nid); return; } T.ours = true; T.goal = T.roll = null; T.by = 0; T.rowT = N.link.now(); go(); }); return true;
   }
   look(b) { // the bed of a truck, the chest of a boat, the saddle bag: only one at a time looks inside. true: it opens by itself a moment later
     const N = this.N, G = this.G, T = b.car; if (!N.ready || T.ours || N.held === T.nid) return false; if (N.asked) return true; if (N.dirty.has(T)) { N.dirty.delete(T); N.write(T); } N.asked = T.nid; N.ask('l', T.nid, (ok, r) => { N.asked = null; if (!ok) { G.ui.toast('Başkası kullanıyor', 'no'); G.audio.play('olmaz', null, 0.5); return; } if (r && r[7] !== N.rows.get(T.nid)?.[7] && !N.sent.has(T.nid)) { N.store(r); N.change(r); } N.held = T.nid; G.ui.openBox(b); if (G.ui.panel !== G.ui.roll || G.ui.roll.box !== b) N.closed(b); }); return true;
@@ -57,7 +56,12 @@ export class Fleet {
   release(T) { // it stands: everybody may have it now
     const N = this.N, G = this.G; T.ours = false; N.dirty.delete(T); N.write(T); if (G.ui.panel === G.ui.roll && G.ui.roll.box === T.box && !N.held) { N.held = T.nid; return; } N.say('u', T.nid); // we are still looking inside: then the lock goes when that is closed
   }
-  park() { const P = this.G.player; if (P.car && this.N.ready) P.car.own.leave(P, true); for (const T of this.l.values()) if (T.ours) this.release(T); } // on leaving the island
+  busy() { this.G.ui.toast('Başkası kullanıyor', 'no'); this.G.audio.play('olmaz', null, 0.5); }
+  through(V, it, p) { if (V.man && it?.dmg > 0 && it.id !== 'cekic') for (const O of this.L.l.values()) if (O.T === V && O.actor) { const h = O.actor.headAt(); if (Math.hypot(h[0] - p[0], h[1] - 0.25 - p[1], h[2] - p[2]) < 0.95) O.hurt(it.dmg, { kind: 'mermi' }); } } // a shot through the window of a cab
+  foot(p) { // where somebody stands who comes back after leaving from inside a vehicle
+    const V = this.G.player.car, I = this.G.isl, k = V && (V.rec || V).nid?.[1], q = k === 't' || k === 'f' ? V.to([1.7, 0.1, 0.3]) : p; return k === 'f' && V.air ? [q[0], Math.max(I.height(q[0], q[2]), I.water(q[0], q[2]) - 1.2), q[2]] : q;
+  }
+  park() { const P = this.G.player, V = P.car; if (V && this.N.ready) { const q = this.foot(P.pos), air = V.air === true; V.own.leave(P, true); if (air) for (let i = 0; i < 3; i++) P.pos[i] = q[i]; } for (const T of this.l.values()) if (T.ours) this.release(T); } // on leaving the island
   again() { for (const T of this.l.values()) if (T.ours) { const V = this.body(T); this.N.ask('l', T.nid, (ok) => { if (ok) { this.N.touch(T); return; } T.ours = false; const P = this.G.player; if (V && P.car === V) V.own.leave(P, true); }); } } // after a cut line
   hit(V, n) { if (!this.N.ready || !V.by) return false; this.N.say('q', V.by, 'd', V.nid, r1(n)); return true; } // damage to one that somebody else is moving: true when they have been told
   rests(T) { const V = T; switch (T.nid[1]) { case 't': return !V.awake; case 'b': return !(V.push > 0) && Math.hypot(...V.v) <= 0.03; case 'f': return !V.air && Math.hypot(V.v[0], V.v[2]) <= 0.05; default: return true; } }
@@ -87,8 +91,9 @@ export class Fleet {
   }
   gallop(m, s, b, d, dt) { const p = m.pos; for (let i = 0; i < 3; i++) p[i] = s[2 + i]; m.yaw = m.dir = s[5]; m.f = s[6]; m.vel = Math.abs(s[6]); m.nose = s[7]; m.lean = s[8]; m.w = s[9]; m.air = b & AIR ? 0.2 : 0; m.swim = !!(b & SWIM); m.d = d; m.heard = this.N.link.now(); m.own.dt = dt; m.place(); m.hoofs(dt, m.f); }
   alone(T, dt) { if (T.nid[1] === 'h' && T.m) T.m.own.gait(T.m, Math.min(dt, 0.1)); } // the rider is not drawn, the horse has to run all the same
-  orphans(pid) { // whoever moved these has gone without a word: the nearest of us lets them come to rest and writes down where
-    for (const T of this.l.values()) { if (T.by !== pid || T.nid[1] === 'h') continue; const r = this.N.rows.get(T.nid), f = T.f || 0; if ((r && r[7] > T.seen - 400) || !this.L.first(T.p[0], T.p[2])) continue; const air = T.air, rr = T.rr; this.N.ask('l', T.nid, (ok) => { if (!ok || this.G.player.car === T) return; T.ours = true; T.by = 0; T.man = false; T.goal = T.roll = null; T.on = false; const s = Math.sin(T.yaw) * f, c = Math.cos(T.yaw) * f; if (T.nid[1] === 'f') { T.v = [s, 0, c]; T.air = air; T.rr = rr; } else { T.v = [s, c]; T.awake = true; } }); }
+  left(pid) { return [...this.l.values()].filter((T) => T.by === pid && T.nid[1] !== 'h').map((T) => ({ T, f: T.f || 0, air: T.air, rr: T.rr || 0 })); } // what somebody was moving who is just going
+  orphans(l) { // they have gone without a word: the nearest of us lets these come to rest and writes down where
+    for (const { T, f, air, rr } of l) { const r = this.N.rows.get(T.nid); if ((r && r[7] > T.seen - 400 && air !== true) || !this.L.first(T.p[0], T.p[2])) continue; this.G.later(5, () => { if (!T.by && !T.ours && this.N.ready) this.N.ask('l', T.nid, (ok) => { if (!ok) return; if (T.ours || T.by) { if (!T.ours) this.N.say('u', T.nid); return; } T.ours = true; T.goal = T.roll = null; T.on = false; const s = Math.sin(T.yaw) * f, c = Math.cos(T.yaw) * f; if (T.nid[1] === 'f') { T.v = [s, 0, c]; T.air = air; T.rr = rr; } else { T.v = [s, c]; T.awake = true; } }); }); }
   }
   // ---- once per frame
   update(dt) {
@@ -105,4 +110,3 @@ export class Fleet {
     if (f && !A.bufs.has('otojir_')) { G.flyers.voice(); if (A.bufs.has('otojir')) { A.bufs.set('otojir_', A.bufs.get('otojir')); A.per.otojir_ = 2; } } if (f) A.bedAt('otojir_', f.p, 0.7 + 0.3 * f.thr, { to: A.sfx, rate: 0.7 + (0.28 + 0.72 * f.thr) * 0.72, slow: 0.09 }); else A.bedAt('otojir_', null, 0);
   }
 }
-void ITEMS; void damp;

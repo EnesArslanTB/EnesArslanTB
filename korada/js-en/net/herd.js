@@ -37,11 +37,11 @@ export class Herd {
   team(S) { if (!S.id) { S.id = `${this.tag}s${this.no++}`; S.own = true; this.squads.set(S.id, S); } return S.id; }
   side(m) { return m.face !== undefined && m.vel > 0.15 ? r1(wrapAngle(m.dir - m.yaw)) : 0; }
   aim(m) { return !m.dead && m.k.man && !m.g.melee && (m.state === 'fight' || m.state === 'raid') ? r2(m.elev || 0) : 0; }
-  full(m) { if (!m.nid) { m.nid = this.tag + (this.no++).toString(36); this.by.set(m.nid, m); } return [m.nid, m.gen, m.kind, ...this.word(m), this.gear(m), this.side(m), this.aim(m)]; }
+  full(m) { if (m.rec) this.tie(m); if (!m.nid) { m.nid = this.tag + (this.no++).toString(36); this.by.set(m.nid, m); } return [m.nid, m.gen, m.kind, ...this.word(m), this.gear(m), this.side(m), this.aim(m)]; }
   tell(dt) { // in the same breath as our own player, that costs the server nothing more
     this.t -= dt; const G = this.G, N = this.N; if (this.L.hz < 3) { if (this.on) { this.on = false; this.lostL = []; for (const m of G.mobs) if (!m.far) { m.told = 0; m.deeds = []; } } return; } if (!this.L.due || this.t > 0) return; this.t = TICK; this.on = true; const now = N.link.now(), l = [];
     for (const m of G.mobs) {
-      if (m.far || m.kind === 'at') continue; if (!this.L.about(m.pos, NEAR)) { m.told = 0; m.deeds = []; continue; } const w = this.word(m), sd = this.side(m), am = this.aim(m), ev = m.deeds, k = `${w.join()},${sd},${am}`, same = k === m.said && !ev.length; if (m.told && same && now - m.saidT < 1000) { m.rest = true; continue; }
+      if (m.far || m.ridden) continue; if (!this.L.about(m.pos, NEAR)) { m.told = 0; m.deeds = []; continue; } const w = this.word(m), sd = this.side(m), am = this.aim(m), ev = m.deeds, k = `${w.join()},${sd},${am}`, same = k === m.said && !ev.length; if (m.told && same && now - m.saidT < 1000) { m.rest = true; continue; }
       const still = m.rest && m.told ? STILL : 0; m.deeds = []; m.rest = same; m.said = k; m.saidT = now; if (!m.told) { m.told = 1; const f = this.full(m); f[8] |= still; l.push([...f, ...ev]); } else { w[5] |= still; if (ev.length || am) l.push([m.nid, m.gen, ...w, sd, am, ...ev]); else if (sd) l.push([m.nid, m.gen, ...w, sd]); else l.push([m.nid, m.gen, ...w]); }
     }
     for (const e of this.lostL) l.push(e); this.lostL = []; for (let i = 0; i < l.length; i += 80) N.say('k', Math.round(now) % ROUND, ...l.slice(i, i + 80));
@@ -50,7 +50,7 @@ export class Herd {
   // ---- what we hear about theirs
   hear(O, l) {
     if (!O) return; const me = this.G.player.pos, now = this.N.link.now(), t = when(now, num(l[0])), who = []; for (let i = 1; i < l.length; i++) {
-      const r = l[i]; if (!Array.isArray(r)) continue; let m = this.by.get(r[0]); if (r.length < 3) { if (m?.far && m.pid === O.pid) m.drop(); continue; }
+      const r = l[i]; if (!Array.isArray(r)) continue; let m = this.by.get(r[0]); if (m?.ridden) continue; if (r.length < 3) { if (m?.far && m.pid === O.pid) m.drop(); continue; }
       if (m && (!m.far || m.pid !== O.pid)) { const left = m.far && !this.L.l.has(m.pid); if (!left && (r[1] < m.gen || (r[1] === m.gen && (m.far ? m.pid : this.N.pid) < O.pid))) continue; const was = !m.far; this.let(m, O.pid, r[1]); if (was) { m.buf = []; m.fresh = true; } } // two look after it: the one who took it over last keeps it
       if (!m) { if (typeof r[2] !== 'string') { if (Math.hypot(r[2] - me[0], r[4] - me[2]) < SIGHT) who.push(r[0]); continue; } m = this.make(r, O.pid); if (!m) continue; } this.note(m, r, t, now);
     }
@@ -63,9 +63,14 @@ export class Herd {
   wear(m, d) { if (d.x > 0) m.max = d.x; if (Array.isArray(d.m) && m.meat) m.meat.forEach((q, i) => { q.n = num(d.m[i]); }); if (Array.isArray(d.q)) { m.squad = this.squad(d.q); if (d.q[3]) m.squad.leave = true; } }
   squad(q) { let S = this.squads.get(q[0]); if (!S) { S = { id: q[0], x: num(q[1]), z: num(q[2]), from: 0, n: 0, dead: 0, m: [], t: 0, way: null, leave: false, own: false }; this.squads.set(q[0], S); } return S; }
   make(r, pid) { // comes into sight
-    const G = this.G, d = r[10] || {}, q = d.p >= 0 ? G.ai.posts[d.p] : null, p = [num(r[3]), num(r[4]), num(r[5])]; if (!KIND[r[2]] || r[2] === 'at' || away(p, G.player.pos) > SIGHT) return null; if (q?.m) { if (!q.m.far && !q.m.dead && this.N.pid < pid) return null; q.m.drop(); }
+    const G = this.G, d = r[10] || {}, q = d.p >= 0 ? G.ai.posts[d.p] : null, p = [num(r[3]), num(r[4]), num(r[5])]; if (!KIND[r[2]] || away(p, G.player.pos) > SIGHT) return null; if (r[2] === 'at') return this.horse(r, p, pid); if (q?.m) { if (!q.m.far && !q.m.dead && this.N.pid < pid) return null; q.m.drop(); }
     const o = { y: p[1], look: 'abc'.includes(d.l) ? d.l : undefined, gun: GUN[d.g] ? d.g : undefined }; if (q) { o.r = q.r; o.post = q.post; o.fort = q.fort; o.boss = q.boss; } const m = G.ai.spawn(r[2], p[0], p[2], o); if (!m) return null; m.nid = r[0]; m.scale = m.a.scale = clamp(num(d.s) || 1, 0.5, 2); m.hp = num(r[9]); m.yaw = m.a.yaw = num(r[6]); if (q) { q.m = m; m.post = q; } this.by.set(m.nid, m); this.let(m, pid, r[1]); m.fresh = true; this.wear(m, d); return m;
   }
+  horse(r, p, pid) { // there are only six of them, every game knows them by their number
+    const l = this.G.horses.list[+r[0].slice(1)]; if (!l || l.by) return null; if (l.m) { this.N.quiet++; l.m.drop(); this.N.quiet--; } l.x = p[0]; l.z = p[2]; l.yaw = num(r[6]); l.hp = num(r[9]) || 1; const m = this.G.horses.wake(l); if (!m) return null; m.pos[1] = p[1]; this.let(m, pid, r[1]); m.fresh = true; this.wear(m, r[10] || {}); return m;
+  }
+  tie(m) { if (!this.N.ready || m.nid) return; m.nid = 'h' + m.rec.id; m.gen = Math.floor(this.N.link.now() / 1000) % 1e7; this.by.set(m.nid, m); } // the one woken last counts
+  want(m) { if (m.far && this.N.ready) { this.take(m, null); m.come = m.eat = 0; } } // our player lays a hand on it
   let(m, pid, gen) { m.far = true; m.pid = pid; m.gen = gen; m.heard = this.N.link.now(); m.deeds = []; m.told = 0; m.lunge = 0; m.goal = null; m.fire = 0; } // looked after by somebody else from now on
   // ---- a far one, once per frame
   live(m, dt) { try { this.walk(m, dt); } catch (e) { console.warn('herd', m.nid, e); m.drop(); } }
@@ -100,11 +105,11 @@ export class Herd {
     m.wait = Math.max(m.wait, 0.35); m.home = Array.isArray(x?.h) ? x.h.map(num) : m.post ? [m.post.x, m.pos[1], m.post.z] : [...m.pos]; m.angry = num(x?.a); m.state = m.squad && !m.squad.over ? 'raid' : s === 'raid' ? 'idle' : s; m.seen = m.state === 'fight' ? 1.2 : 0; m.shout = m.state === 'fight'; m.last = m.state === 'fight' || m.state === 'raid' || m.state === 'flee' ? [...G.player.pos] : null; m.t = num(x?.t); m.wi = num(x?.w); m.o.bomb = num(x?.b); m.fire = num(x?.f); m.hungry = !!x?.u;
   }
   better(m) { // is somebody else nearer? Then it goes over to them
-    const G = this.G, P = G.player; if (!this.N.ready || !this.L.l.size || m.kind === 'at' || m.lunge > 0 || G.time < m.heldT) return false; const d = P.dead || P.sleepT > 0 || G.camp.inside(P.pos) ? 1e9 : away(P.pos, m.pos), O = this.nearest(m.pos, Math.min(150, m.state === 'fight' && m.sees && d < 30 ? d * 0.5 - 2 : d * 0.8 - 3), true); if (!O) return false; this.give(m, O); return true;
+    const G = this.G, P = G.player; if (!this.N.ready || !this.L.l.size || m.ridden || m.rec?.ours || m.come > 0 || m.eat > 0 || m.lunge > 0 || G.time < m.heldT) return false; const d = P.dead || P.sleepT > 0 || G.camp.inside(P.pos) ? 1e9 : away(P.pos, m.pos), O = this.nearest(m.pos, Math.min(150, m.state === 'fight' && m.sees && d < 30 ? d * 0.5 - 2 : d * 0.8 - 3), true); if (!O) return false; this.give(m, O); return true;
   }
   nearest(p, r, fit) { let b = null; for (const O of this.L.l.values()) { if (!O.here || O.dead || !O.buf.length || (fit && (O.sleepT > 0 || this.G.camp.inside(O.pos)))) continue; const d = away(O.buf[O.buf.length - 1].p, p); if (d < r) { r = d; b = O; } } return b; }
-  offer(m, O) { const P = this.G.player, d = P.dead ? 1e9 : away(P.pos, m.pos), q = away(O.pos, m.pos); if (O.here && !O.dead && q < REACH && m.kind !== 'at' && (q < d * 1.3 || !(m.state === 'fight' && m.sees))) this.give(m, O); } // it turns to whoever has hit it
-  leave(m) { if (!this.N.ready || m.far || m.kind === 'at') return false; const O = this.nearest(m.pos, REACH, false); if (!O) return false; this.give(m, O); return true; } // too far away from us, but not from everybody
+  offer(m, O) { const P = this.G.player, d = P.dead ? 1e9 : away(P.pos, m.pos), q = away(O.pos, m.pos); if (O.here && !O.dead && q < REACH && !m.ridden && (q < d * 1.3 || !(m.state === 'fight' && m.sees))) this.give(m, O); } // it turns to whoever has hit it
+  leave(m) { if (!this.N.ready || m.far || m.ridden) return false; const O = this.nearest(m.pos, REACH, false); if (!O) return false; this.give(m, O); return true; } // too far away from us, but not from everybody
   orphans(pid) { const t = this.N.link.now() - QUIET + 200; for (const m of this.by.values()) if (m.far && m.pid === pid) m.heard = Math.min(m.heard, t); } // whoever looked after these is gone
   again() { const t = this.N.link.now(); for (const m of this.by.values()) { m.told = 0; if (m.far) m.heard = t; } } // after a cut line everybody says everything once more
   // ---- once per frame

@@ -1,0 +1,2 @@
+import { y, a } from '../../duo.mjs';
+console.log(JSON.stringify(await a(() => { const N = K.net, D = [...K.deploy.list].filter((d) => d.id === 'ocak' && !d.foe).map((d) => [d.nid, d.own, d.auth, d.x, d.z]); return { uid: N.uid, h: [...N.hearths].map((i) => N.rows.get(i)), mine: [...N.mine], D, den: N.denied(556, -149), ready: N.ready, f: N.foreign(556, -149) }; }))); console.log(JSON.stringify(await y(() => { const N = K.net; return { uid: N.uid, h: [...N.hearths].map((i) => N.rows.get(i)), made: N.made.size, rows: N.rows.size }; }))); process.exit(0);

@@ -1,0 +1,2 @@
+// two seconds of play: everything runs, and what is said to the server
+const N = K.net, o = {}; await run(2, 1 / 30); o.sent = N.link.sent; o.got = N.link.got; o.hz = N.others.hz; o.others = [...N.others.l.values()].map((O) => [O.name, O.here, O.pos.map((x) => +x.toFixed(1)), !!O.actor, O.vis]); o.rtt = N.link.rtt; o.off = N.link.off; o.menu = N.others.roll(); o.rows = N.rows.size; o.made = N.made.size; o.next = [K.wx.time, K.events.next]; o.inv = K.inv.belt.s.filter(Boolean).map((s) => s.id); o.mobs = K.mobs.length; return o;
