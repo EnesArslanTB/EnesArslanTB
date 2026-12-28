@@ -1,0 +1,1 @@
+{ "name": "korada-sunucu", "version": "1.0.0", "private": true, "type": "module", "description": "KORADA online sunucusu", "scripts": { "start": "node yerel.mjs 8787 veri", "test": "node dene.mjs" }, "dependencies": { "ws": "8.18.3" } }
