@@ -9,6 +9,6 @@ with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         ds[:] = sorted(x for x in ds if not (d == '.' and x in skip))
         for f in sorted(fs):
             if f in ('guncelle.sh', '.gitignore'): continue
-            z.write(os.path.join(d, f), 'Korada/' + os.path.relpath(os.path.join(d, f), '.').replace(os.sep, '/'))
+            z.write(os.path.join(d, f), os.path.relpath(os.path.join(d, f), '.').replace(os.sep, '/'))
 print(out, os.path.getsize(out))
 P

@@ -2,8 +2,8 @@
 
 Açmak için
 1. Unity Hub'ı aç, Projects sayfasında Add düğmesine, sonra "Add project from disk" seçeneğine bas.
-2. İçinde Assets, Packages ve ProjectSettings bulunan bu klasörü seç.
-3. Hub sürüm sorarsa bilgisayarında kurulu olan Unity sürümünü seç, yeni sürüm indirmen gerekmez (2019.4 ve sonrası olur). "Non-matching editor" uyarısında Continue de.
+2. Zip'ten çıkan Korada klasörünü seç. Doğru klasörün içinde Assets, Packages ve ProjectSettings görünür.
+3. Proje Unity 6000.7.1f1 içindir. Hub başka bir sürüm sorarsa bilgisayarında kurulu olanı seç, uyarıda Continue de.
 4. Unity açılınca çıkan penceredeki Oyna düğmesine ya da üstteki Play düğmesine bas.
 
 Oyun kendi penceresinde, tam ekran açılır. F11 tam ekranı açıp kapatır.
