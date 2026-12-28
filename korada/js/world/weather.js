@@ -23,7 +23,7 @@ export class Weather {
     U.uWind.value.set(wx, wz, this.wind); const dawn = smooth(0.0, 0.16, s1.y) * smooth(0.42, 0.12, s1.y); U.uFogA.value.set((0.00085 + 0.0009 * dawn) * 0.95, 0.022, 0.05, 0); U.uFogB.value.set(0.00012, 1, 0, 0);
     const c = cam.position, dx = VOLCANO.x - c.x, dy = 232 - c.y, dz = VOLCANO.z - c.z, l = Math.hypot(dx, dy, dz); U.uVol.value.set(dx / l, dy / l, dz / l, (0.04 + this.night * 0.08 + this.breath * 0.3) * smooth(20, 240, l)); const lv = 1.6 + this.breath * 3 + 0.2 * Math.sin(this.clock * 1.3); U.uLava.value.set(9 * lv, 2.1 * lv, 0.32 * lv); if (this.water) this.water.amp.value = 0.36 + this.wind * 0.4;
   }
-  expo(pipe) { const dusk = smooth(0.34, 0.05, U.uS1.value.y) * (1 - this.night); pipe.pExp.uniforms.uKey.value = lerp(lerp(0.165, 0.098, dusk), 0.039, this.night); pipe.fx.uDark.value = this.night; pipe.fx.uSat.value = 1 + dusk * 0.14; pipe.fx.uTint.value.set(1 + dusk * 0.05, 1 - dusk * 0.01, 1 - dusk * 0.06); pipe.pExp.uniforms.uHi.value = lerp(7, 9, this.night); }
+  expo(pipe) { const dusk = smooth(0.34, 0.05, U.uS1.value.y) * (1 - this.night); pipe.pExp.uniforms.uKey.value = lerp(lerp(0.182, 0.102, dusk), 0.039, this.night); pipe.fx.uDark.value = this.night; pipe.fx.uSat.value = 1 + dusk * 0.14; pipe.fx.uTint.value.set(1 + dusk * 0.05, 1 - dusk * 0.01, 1 - dusk * 0.06); pipe.pExp.uniforms.uHi.value = lerp(7, 9, this.night); }
   temp(x, y, z) { return 18 - this.night * 12 - Math.max(0, y) * 0.05 + 22 * smooth(120, 40, Math.hypot(x - VOLCANO.x, z - VOLCANO.z)); } // degrees at a place, before clothes and fires
   save() { return { day: this.day, hour: this.hour }; }
   load(s) { this.day = s.day; this.hour = s.hour; }

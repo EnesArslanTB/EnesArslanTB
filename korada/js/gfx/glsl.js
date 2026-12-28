@@ -53,16 +53,16 @@ float farShadow(vec3 P){ vec2 u=(P.xz+1024.)/2048.; vec4 t=texture(uTShadow,u); 
   vec2 q=P.xz-uSunDir.xz/max(uSunDir.y,.12)*(P.y-900.); float c=texture(uCloudSh,q/uCloudPar.x+uCloudPar.yz).r; return s*mix(1.,c,uCloudPar.w); }
 vec3 irrad(vec3 n){return texture(uIrr,octE(n)*.875+.0625).rgb;}
 vec3 envMap(vec3 r,float rough){float l=rough*(1.7-.7*rough)*6.;return textureLod(uEnv,octE(r),l).rgb;}
-vec3 fogApply(vec3 col,vec3 P,out float T){ vec3 v=P-uCam; float d=length(v); v/=max(d,1e-3); float k=max(abs(v.y),.002)*sign(v.y+1e-6); float h0=max(uCam.y,0.)*uFogA.y; float od=uFogA.x*exp(-h0)*(1.-exp(-min(k*uFogA.y*d,40.)))/(k*uFogA.y); od=clamp(od,0.,40.)+uFogB.x*d;
+vec3 fogApply(vec3 col,vec3 P,out float T){ vec3 v=P-uCam; float d=length(v); v/=max(d,1e-3); d*=d/(d+110.); float k=max(abs(v.y),.002)*sign(v.y+1e-6); float h0=max(uCam.y,0.)*uFogA.y; float od=uFogA.x*exp(-h0)*(1.-exp(-min(k*uFogA.y*d,40.)))/(k*uFogA.y); od=clamp(od,0.,40.)+uFogB.x*d;
   T=exp(-od); vec3 in_=textureLod(uEnv,octE(normalize(vec3(v.x,max(v.y,.03)+.05,v.z))),3.5).rgb*uFogB.y; float g=max(dot(v,uSunDir),0.); in_+=uSunCol*uFogA.z*(pow(g,8.)*.35+pow(g,48.)*.6); in_=mix(in_,uFogCol,uFogB.z); return col*T+in_*(1.-T); }
 vec3 ggx(vec3 N,vec3 V,vec3 L,float a2,vec3 F0,out float nl){ nl=sat(dot(N,L)); vec3 H=normalize(V+L); float nh=sat(dot(N,H)),lh=sat(dot(L,H)),nv=sat(dot(N,V))+.02; float d=nh*nh*(a2-1.)+1.; float D=a2/(PI*d*d); float k=(a2+.02)*.5; float G=.25/((nl*(1.-k)+k)*(nv*(1.-k)+k)); vec3 Fg=max(vec3(1.-sqrt(sqrt(a2))),F0); return (F0+(Fg-F0)*pow(1.-lh,5.))*min(D*G,60.); }
 struct Surf{vec3 P,N,V,alb,emis;float rough,metal,ao,trans,vd,sky,spec;}; // spec: how much of the sun's glint the small gaps of the surface let through
 vec4 shade(Surf s){
   float r=clamp(s.rough,.045,1.),a2=r*r*r*r; vec3 F0=mix(vec3(.04),s.alb,s.metal),dif=s.alb*(1.-s.metal); float nl; vec3 col=vec3(0.);
-  float sh=min(shadowCsm(s.P,s.N,s.vd),farShadow(s.P)); vec3 sp=ggx(s.N,s.V,uSunDir,a2,F0,nl)*s.spec;
+  float fs=farShadow(s.P),sh=min(shadowCsm(s.P,s.N,s.vd),fs); vec3 sp=ggx(s.N,s.V,uSunDir,a2,F0,nl)*s.spec;
   if(sh>0.){ vec3 L=uSunCol*sh; float w=nl; if(s.trans>0.){ float b=sat(-dot(s.N,uSunDir)*.8+.2); float f=pow(sat(-dot(s.V,uSunDir)),4.); col+=dif*vec3(1.05,1.12,.55)*L*(b*.55+f*.9)*s.trans/PI; w=sat((dot(s.N,uSunDir)+.35)/1.35); } col+=(dif/PI*w+sp*nl)*L; }
   float sky=s.sky*skyVis(s.P,s.N); float ao=s.ao*mix(.22,1.,sky); vec3 bnc=irrad(vec3(s.N.x,-abs(s.N.y),s.N.z));
-  vec3 am=(irrad(s.N)*ao+bnc*.12*s.ao)*dif; float nv=sat(dot(s.N,s.V)); vec3 R=reflect(-s.V,s.N); float so=sat(pow(nv+ao,exp2(-8.*r-1.))-1.+ao); vec2 ab; { vec4 c0=vec4(-1.,-.0275,-.572,.022),c1=vec4(1.,.0425,1.04,-.04); vec4 q=r*c0+c1; float a=min(q.x*q.x,exp2(-9.28*nv))*q.x+q.y; ab=vec2(-1.04,1.04)*a+q.zw; }
+  vec3 am=(irrad(s.N)*ao+bnc*.12*s.ao+uSunCol*vec3(.050,.045,.030)*fs*max(uSunDir.y,0.)*(.5-.5*s.N.y)*s.ao*mix(.30,1.,sky))*dif; float nv=sat(dot(s.N,s.V)); vec3 R=reflect(-s.V,s.N); float so=sat(pow(nv+ao,exp2(-8.*r-1.))-1.+ao); vec2 ab; { vec4 c0=vec4(-1.,-.0275,-.572,.022),c1=vec4(1.,.0425,1.04,-.04); vec4 q=r*c0+c1; float a=min(q.x*q.x,exp2(-9.28*nv))*q.x+q.y; ab=vec2(-1.04,1.04)*a+q.zw; }
   am+=envMap(R,r)*(F0*ab.x+ab.y)*so*mix(.12,1.,sky);
   for(int i=0;i<8;i++){ if(i>=uNL)break; vec3 d=uLp[i].xyz-s.P; float q=dot(d,d),rr=uLp[i].w; if(q<rr*rr){ float l=sqrt(q); float at=pow(sat(1.-pow(q/(rr*rr),2.)),2.)/(q+.25); vec3 ld=d/l; float n2; vec3 s2=ggx(s.N,s.V,ld,a2,F0,n2); float wr=sat((dot(s.N,ld)+.25)/1.25); col+=(dif/PI*mix(n2,wr,.5)+s2*n2)*uLc[i].rgb*at; } }
   if(uSpC.w>0.){ vec3 d=uSpP.xyz-s.P; float q=dot(d,d),l=sqrt(q); vec3 ld=d/l; float cn=dot(-ld,uSpD.xyz); float c=smoothstep(uSpD.w,mix(uSpD.w,1.,.55),cn)+.12*smoothstep(uSpD.w-.25,1.,cn); if(c>0.&&l<uSpP.w){ float n2; vec3 s2=ggx(s.N,s.V,ld,a2,F0,n2); col+=(dif/PI+s2)*n2*uSpC.rgb*c*pow(sat(1.-l/uSpP.w),2.)/(q*.06+1.); } }
