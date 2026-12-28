@@ -4,7 +4,7 @@ Kullanıcı "geri açtırana kadar durdur" dedi. O isteyene kadar yeni iş yapı
 
 ## Hazır ve denenmiş
 - `korada/`: web oyunu. Ana menü, tek tıkla başlama, Türkçe + İngilizce (`js/` Türkçe kaynak, `js-en/` ondan üretilir), telefonda dokunmatik kumanda, vuruşlarda kan yerine toz.
-- `korada-unity/`: Unity projesi (6000.7.1f1). Web oyununu kendi penceresinde açar; `KORADA-AC.bat` Unity olmadan açar. Paket: `sh korada-unity/guncelle.sh cikti.zip`.
+- `korada-unity/`: Unity projesi (6000.7.1f1). Web oyununu kendi penceresinde açar. `KORADA-AC.bat` projeyi Hub'a uğramadan Unity'de açar (Unity gerekir; Windows'ta denenmedi). Paket: `sh korada-unity/guncelle.sh cikti.zip`.
 - Site (yalnız kullanıcıya açık): https://claude.ai/artifact/7T356Jfz2bi9NEM69kTJzv
 
 ## Geri açılınca sıra (kullanıcının son istekleri)
