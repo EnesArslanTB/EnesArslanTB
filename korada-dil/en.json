@@ -1279,5 +1279,8 @@
 "Bakılıyor": "Checking",
 "Hoş geldin {0}. Hesabın açıldı, şifreni unutma.": "Welcome {0}. Your account is open, do not forget your password.",
 "Hoş geldin {0}.": "Welcome {0}.",
-"Adaya bağlanılıyor": "Connecting to the island"
+"Adaya bağlanılıyor": "Connecting to the island",
+"{0}. İlk açılış biraz sürebilir, bekle. ({1} sn)": "{0}. The first start can take a while, please wait. ({1} s)",
+"Ekran kartı oyunu açamadı. Ekran kartı sürücüsünü güncelle.": "The graphics card could not open the game. Update your graphics driver.",
+". Oyunu kapatıp yeniden aç.": ". Close the game and open it again."
 }
