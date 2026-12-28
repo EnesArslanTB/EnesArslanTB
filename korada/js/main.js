@@ -51,8 +51,14 @@ const breathe = () => new Promise((r) => setTimeout(r));
 
 function preset(g) { const q = P.get('q') || settings.preset; if (PRESETS[q]) return q; const s = g.gpu, touch = matchMedia('(pointer: coarse)').matches; if (g.soft) return 'low'; if (touch) return /apple/i.test(s) ? 'medium' : 'low'; if (/rtx|radeon rx|radeon pro|apple m\d|arc a\d/i.test(s)) return 'high'; if (/intel|uhd|iris|mali|adreno/i.test(s)) return 'medium'; return /nvidia|geforce|radeon|amd/i.test(s) ? 'high' : 'medium'; }
 
+function lost() { // the graphics driver took the picture away: save and start again, one step lighter if it happened soon
+  if (!G.ready) { fail('Ekran kartı görüntüyü bıraktı. Öbür sekmeleri kapatıp sayfayı yenile.'); return; } if (G.lost) return; G.lost = true; if (!G.player.dead && !G.save.off) G.save.now();
+  if (performance.now() - T0 < 240000) { const L = Object.keys(PRESETS), i = L.indexOf(G.preset); if (i > 0) { settings.preset = L[i - 1]; saveSettings(); } }
+  const d = document.createElement('div'); d.id = 'load'; d.className = 'bad'; d.innerHTML = '<h1>Korada</h1><p>Ekran kartı görüntüyü bıraktı. Oyunun kaydedildi, sayfa yeniden açılıyor. Açılmazsa sayfayı yenile.</p>'; document.body.append(d); document.exitPointerLock?.(); setTimeout(() => location.reload(), 1800);
+}
+
 async function boot() {
-  const cv = document.getElementById('view'); let g; try { g = new Gfx(cv); } catch { fail('Tarayıcın WebGL 2 açamadı. Güncel Chrome, Edge ya da Firefox ile dene ve donanım hızlandırmayı aç.'); return; } if (!g.gl.createVertexArray) { fail('Bu oyun için WebGL 2 gerekiyor.'); return; }
+  const cv = document.getElementById('view'); cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost(); }); let g; try { g = new Gfx(cv); } catch { fail('Tarayıcın WebGL 2 açamadı. Güncel Chrome, Edge ya da Firefox ile dene ve donanım hızlandırmayı aç.'); return; } if (!g.gl.createVertexArray) { fail('Bu oyun için WebGL 2 gerekiyor.'); return; }
   initUniforms(); const name = preset(g), q = { ...PRESETS[name] }; if (P.has('tex')) q.tex = +P.get('tex'); Object.assign(G, { gfx: g, q, preset: name }); log('gpu', g.gpu, name); step(0.02, 'Ada yükleniyor'); const load = loadAll(g, q, (f) => step(0.02 + f * 0.8)); g.r.resetState(); for (const f of early) g.warm([f()].flat()); const sky = G.sky = new Sky(g, q), sh = G.sh = new Shadows(g, q); G.pipe = new Pipeline(g, q); const A = await load; G.packs = A.packs; G.tex = A.tex; log('assets', (A.texBytes / 1e6 | 0) + 'MB'); step(0.84, 'Dağlar yükseliyor'); await breathe();
   const isl = G.isl = new Island(A.packs.world, A.m1, A.m2); setLayers(A.packs.props.head.layers); setModels(A.packs.props); G.ter = new Terrain(g, isl, A.tex.t); G.wat = new Water(g, isl, q); sky.update(true); step(0.88, 'Ormanlar büyüyor'); await breathe();
   const inst = G.inst = new Instances(sh); G.flora = new Flora(g, inst, A.tex, q, A.packs.trees); G.nat = new Nature(inst, isl, A.packs, A.tex, g, q); log('nature', G.nat.nodes.length); step(0.92, 'Harabeler kuruluyor'); await breathe(); G.phys = new Physics(isl); G.phys.nature = G.nat; G.wx = new Weather(sky, G.wat, isl); G.fx = new Fx(g, q); G.chars = new Chars(g, sh, A.packs, A.tex, q);
@@ -86,9 +92,18 @@ export function frame(dt, first = false) {
   cam.updateMatrixWorld(); G.pipe.jitter(cam); G.m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); G.fr.setFromProjectionMatrix(G.m4); G.sky.update(first || jump); G.ter.sunShadow(first || jump); const list = G.sh.plan(cam, first || jump); G.nat.update(cam); G.chars.update(gt, cam, G.fr, list); G.inst.update(cam, G.fr, list, G.q.veg); G.flora.grass.update(cam, G.fr, G.isl); G.sh.render(list); G.ter.update(cam, G.fr); g.r.info.reset();
   G.pipe.run(cam, () => { if (!G.hideArms) g.r.render(G.vm.scene, cam); g.r.render(G.scene, cam); }, (B, A2) => { G.wat.draw(g.r, cam, A2, G.pipe.w, G.pipe.h); G.fx.draw(g.r, cam, A2, G.pipe.w, G.pipe.h); }, Math.max(gt, 1e-3)); G.ui.update(dt); G.input.end(); void Q0;
 }
+// Keeps the game smooth: the picture gets coarser when frames take too long and finer again when there is room. A size that was too much is not tried again for a while.
+// If even the coarsest picture is too slow, the next lighter setting takes over.
+let bad = 9, rest = 0, back = 20, worst = 0, up = false;
+function pace(ms) {
+  if (!settings.autoRes || G.time < 4 || (tune += ms) < 1300) return; const p = G.pipe, top = G.q.scale; rest -= tune / 1000; tune = 0;
+  if (avg > 24) {
+    slow = 0; if (p.scale > 0.451) { worst = 0; if (up) back = Math.min(600, back * 2); up = false; bad = p.scale; rest = back; p.setScale(Math.max(0.45, p.scale - (avg > 34 ? 0.14 : 0.07))); }
+    else if (avg > 40 && ++worst > 4) { worst = 0; const L = Object.keys(PRESETS), n = L[L.indexOf(G.preset) - 1]; if (n) { G.ui.preset(n); settings.preset = n; saveSettings(); bad = 9; back = 20; G.ui.toast(`Akıcı kalsın diye görüntü ayarı ${PRESETS[n].name.toLowerCase()} oldu`); } }
+  } else { worst = 0; if (avg < 17.6 && p.scale < top - 0.01 && (p.scale + 0.05 < bad - 0.005 || rest <= 0) && ++slow > 3) { slow = 0; up = true; p.setScale(Math.min(top, p.scale + 0.05)); } }
+}
 function loop(t) {
-  requestAnimationFrame(loop); if (document.hidden) { last = t; return; } let ms = t - last; if (settings.cap && ms < 1000 / settings.cap - 1) return; last = t; ms = Math.min(ms, 250); frame(Math.min(ms, 60) / 1000); avg += (ms - avg) * 0.05; G.fps = 1000 / avg;
-  if (settings.autoRes && G.time > 4 && (tune += ms) > 1300) { tune = 0; const p = G.pipe, top = G.q.scale; if (avg > 24 && p.scale > 0.45) p.setScale(Math.max(0.45, p.scale - (avg > 34 ? 0.14 : 0.07))); else if (avg < 14.5 && p.scale < top - 0.01 && ++slow > 3) { slow = 0; p.setScale(Math.min(top, p.scale + 0.05)); } }
+  requestAnimationFrame(loop); if (document.hidden) { last = t; return; } let ms = t - last; if (settings.cap && ms < 1000 / settings.cap - 1) return; last = t; ms = Math.min(ms, 250); frame(Math.min(ms, 60) / 1000); avg += (ms - avg) * (ms > avg * 3 ? 0.012 : 0.05); G.fps = 1000 / avg; pace(ms);
 }
 if (TEST) { // hooks for automatic checks
   G.frame = (dt = 1 / 30) => frame(dt); let was = null; Object.defineProperty(G, 'hour', { set(h) { G.wx.hour = h; G.jump = true; G.stopClock = false; }, get() { return G.wx.hour; } });
