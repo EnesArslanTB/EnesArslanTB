@@ -68,7 +68,7 @@ const FS = `
 #ifdef BAKE
 #define FBIAS 1.
 #else
-#define FBIAS .42
+#define FBIAS .52
 #endif
 #ifdef HIDE
 flat in float vHide;
@@ -92,7 +92,7 @@ void main(){
  if(vHide>.5)discard;
 #endif
  if(vM.x<.995){ float d=ign(gl_FragCoord.xy+uFrame*3.1); if(vM.x>.5?d>(vM.x-.5)*2.:d<1.-vM.x*2.)discard; }
- vec2 t=vec2(vUv.x,1.-vUv.y); vec2 gx=dFdx(t),gy=dFdy(t); vec3 N=normalize(vN),V=normalize(uCam-vP); float vd=distance(uCam,vP); Surf s; s.spec=1.; s.trans=0.; s.emis=vec3(0.); s.metal=0.; s.sky=1.; float ao=1.-vC.r; vec4 A,B;
+ vec2 t=vec2(vUv.x,1.-vUv.y); vec2 gx=dFdx(t)*uMip,gy=dFdy(t)*uMip; vec3 N=normalize(vN),V=normalize(uCam-vP); float vd=distance(uCam,vP); Surf s; s.spec=1.; s.trans=0.; s.emis=vec3(0.); s.metal=0.; s.sky=1.; float ao=1.-vC.r; vec4 A,B;
 #ifdef TREE
  if(vL>199.5){
 #ifndef BAKE

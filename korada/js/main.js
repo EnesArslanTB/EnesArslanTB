@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { ITEMS } from './game/items.js';
 import { Gfx, U, early } from './gfx/gfx.js';
 import { initUniforms } from './gfx/uniforms.js';
-import { PRESETS, settings, saveSettings, store } from './core/settings.js';
+import { PRESETS, TOUCH, quality, settings, saveSettings, store } from './core/settings.js';
 import { Input } from './core/input.js';
 import { Emitter, clamp, dist2, qaxis } from './core/util.js';
 import { loadAll } from './gfx/assets.js';
@@ -51,17 +51,17 @@ const fail = (t, card) => { over = true; document.getElementById('load').classLi
 let stage = '', moved = 0, over = false; const slowly = setInterval(() => { if (G.ready || over) { clearInterval(slowly); return; } const s = Math.round((performance.now() - moved) / 1000); if (s >= 20 && say) say.textContent = `${stage}. İlk açılış biraz sürebilir, bekle. (${s} sn)`; }, 1000); // a long wait says that it is one
 const breathe = () => new Promise((r) => setTimeout(r));
 
-function preset(g) { const q = P.get('q') || settings.preset; if (PRESETS[q]) return q; const s = g.gpu, touch = matchMedia('(pointer: coarse)').matches; if (g.soft) return 'low'; if (touch) return /apple/i.test(s) ? 'medium' : 'low'; if (/rtx|radeon rx|radeon pro|apple m\d|arc a\d/i.test(s)) return 'high'; if (/intel|uhd|iris|mali|adreno/i.test(s)) return 'medium'; return /nvidia|geforce|radeon|amd/i.test(s) ? 'high' : 'medium'; }
+function preset(g) { const q = P.get('q') || settings.preset || (Date.now() - settings.foundT < 6048e5 && settings.found); if (PRESETS[q]) return q; const s = g.gpu; if (g.soft) return 'low'; if (TOUCH) return /apple/i.test(s) ? 'medium' : 'low'; if (/rtx|radeon rx|radeon pro|apple m\d|arc(\(tm\))? a\d/i.test(s)) return 'high'; if (/intel|uhd|iris|mali|adreno|radeon(\(tm\))? (vega \d+ |r\d |\d+m |)graphics|geforce (mx|gt |[89][1-4]0m)/i.test(s)) return 'medium'; return /nvidia|geforce|radeon|amd/i.test(s) ? 'high' : 'medium'; } // graphics that share the memory of the processor get the middle one
 
 function lost() { // the graphics driver took the picture away: save and start again, one step lighter if it happened soon
   if (!G.ready) { fail('Ekran kartı görüntüyü bıraktı. Başka programları kapatıp oyunu yeniden aç.', true); return; } if (G.lost) return; G.lost = true; if (!G.player.dead && !G.save.off) G.save.now();
-  if (performance.now() - T0 < 240000) { const L = Object.keys(PRESETS), i = L.indexOf(G.preset); if (i > 0) { settings.preset = L[i - 1]; saveSettings(); } }
+  if (performance.now() - T0 < 240000) { const L = Object.keys(PRESETS), i = L.indexOf(G.preset); if (i > 0) { settings.found = L[i - 1]; settings.foundT = Date.now(); if (settings.preset) settings.preset = L[i - 1]; saveSettings(); } }
   const d = document.createElement('div'); d.id = 'load'; d.className = 'bad'; d.innerHTML = '<h1>Kamoda</h1><p>Ekran kartı görüntüyü bıraktı. Oyunun kaydedildi, kendiliğinden yeniden açılıyor. Açılmazsa oyunu kapatıp aç.</p>'; document.body.append(d); document.exitPointerLock?.(); setTimeout(() => location.reload(), 1800);
 }
 
 async function boot() {
   const cv = document.getElementById('view'); cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost(); }); let g; try { g = new Gfx(cv); } catch { fail(host ? 'Ekran kartı oyunu açamadı. Ekran kartı sürücüsünü güncelle.' : 'Ekran kartı oyunu açamadı. Ekran kartı sürücüsünü ve tarayıcını güncelle, donanım hızlandırmayı aç.', true); return; } if (!g.gl.createVertexArray) { fail('Bu oyun için WebGL 2 gerekiyor.', true); return; } host?.tell?.('kart', g.gpu);
-  initUniforms(); const name = preset(g), q = { ...PRESETS[name] }; if (P.has('tex')) q.tex = +P.get('tex'); Object.assign(G, { gfx: g, q, preset: name }); log('gpu', g.gpu, name); step(0.02, 'Ada yükleniyor'); const load = loadAll(g, q, (f) => step(0.02 + f * 0.8)); g.r.resetState(); for (const f of early) g.warm([f()].flat()); const sky = G.sky = new Sky(g, q), sh = G.sh = new Shadows(g, q); G.pipe = new Pipeline(g, q); const A = await load; G.packs = A.packs; G.tex = A.tex; log('assets', (A.texBytes / 1e6 | 0) + 'MB'); step(0.84, 'Dağlar yükseliyor'); await breathe();
+  initUniforms(); const name = preset(g), q = quality(name, g.soft && !P.has('q')); if (P.has('tex')) q.tex = +P.get('tex'); if (P.has('res')) settings.res = P.get('res'); Object.assign(G, { gfx: g, q, preset: name }); log('gpu', g.gpu, name); step(0.02, 'Ada yükleniyor'); const load = loadAll(g, q, (f) => step(0.02 + f * 0.8)); g.r.resetState(); for (const f of early) g.warm([f()].flat()); const sky = G.sky = new Sky(g, q), sh = G.sh = new Shadows(g, q); G.pipe = new Pipeline(g, q); G.pipe.scale = sharp(); const A = await load; G.packs = A.packs; G.tex = A.tex; log('assets', (A.texBytes / 1e6 | 0) + 'MB'); step(0.84, 'Dağlar yükseliyor'); await breathe();
   const isl = G.isl = new Island(A.packs.world, A.m1, A.m2); setLayers(A.packs.props.head.layers); setModels(A.packs.props); G.ter = new Terrain(g, isl, A.tex.t); G.wat = new Water(g, isl, q); sky.update(true); step(0.88, 'Ormanlar büyüyor'); await breathe();
   const inst = G.inst = new Instances(sh); G.flora = new Flora(g, inst, A.tex, q, A.packs.trees); G.nat = new Nature(inst, isl, A.packs, A.tex, g, q); log('nature', G.nat.nodes.length); step(0.92, 'Harabeler kuruluyor'); await breathe(); G.phys = new Physics(isl); G.phys.nature = G.nat; G.wx = new Weather(sky, G.wat, isl); G.fx = new Fx(g, q); G.chars = new Chars(g, sh, A.packs, A.tex, q);
   const sc = G.scene = new THREE.Scene(); sc.matrixWorldAutoUpdate = false; sc.add(G.ter.mesh, sky.mesh, inst.scene, G.flora.grass.scene, G.chars.scene); G.cam = new THREE.PerspectiveCamera(settings.fov, 1, 0.06, 6000); G.fr = new THREE.Frustum(); G.m4 = new THREE.Matrix4();
@@ -95,16 +95,18 @@ export function frame(dt, first = false) {
   cam.updateMatrixWorld(); G.pipe.jitter(cam); G.m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); G.fr.setFromProjectionMatrix(G.m4); G.sky.update(first || jump); G.ter.sunShadow(first || jump); const list = G.sh.plan(cam, first || jump); G.nat.update(cam); G.chars.update(gt, cam, G.fr, list); G.inst.update(cam, G.fr, list, G.q.veg); G.flora.grass.update(cam, G.fr, G.isl); G.sh.render(list); G.ter.update(cam, G.fr); g.r.info.reset();
   G.pipe.run(cam, () => { if (!G.hideArms) g.r.render(G.vm.scene, cam); g.r.render(G.scene, cam); }, (B, A2) => { G.wat.draw(g.r, cam, A2, G.pipe.w, G.pipe.h); G.fx.draw(g.r, cam, A2, G.pipe.w, G.pipe.h); }, Math.max(gt, 1e-3)); G.ui.update(dt); G.input.end(); void Q0;
 }
-// Keeps the game smooth: the picture gets coarser when frames take too long and finer again when there is room. A size that was too much is not tried again for a while.
-// If even the coarsest picture is too slow, the next lighter setting takes over. If a coarser picture does not help at all, something else sets the pace (a browser saving power, for example) and the sharp one comes back.
+// Keeps the game smooth without making it blurred: when frames take too long, first a few points fewer are drawn, which can hardly be seen, and then the next lighter setting takes over. Only the lightest one may go down
+// to half of the points per side. When there is room the points come back, and a number that was too much is not tried again for a while. If fewer points do not help at all, something else sets the pace (a browser saving power, for example) and the sharp picture comes back.
 let bad = 9, rest = 0, back = 20, worst = 0, up = false, born = 0, from = 0, same = 0, flat = 0, wait = 120;
+function sharp() { return settings.res === 'oto' ? G.q.scale : clamp(+settings.res || 1, 0.4, 1); } // the share of points the player wants, or the one of the setting
+G.sharpen = () => { bad = 9; rest = from = flat = worst = same = 0; back = 20; G.pipe.setScale(sharp()); };
 function pace(ms) {
-  const now = performance.now(); born ||= now; if (!settings.autoRes || now - born < 5000 || (tune += ms) < 1300) return; const p = G.pipe, top = G.q.scale; rest -= tune / 1000; tune = 0;
+  const now = performance.now(); born ||= now; if (settings.res !== 'oto' || now - born < 5000 || (tune += ms) < 1300) return; const p = G.pipe, top = G.q.scale, L = Object.keys(PRESETS), next = settings.preset ? '' : L[L.indexOf(G.preset) - 1], least = next || avg > 36 ? G.q.least : Math.max(G.q.least, 0.58); rest -= tune / 1000; tune = 0;
   if (avg > 24) {
     slow = 0; const stuck = flat && now - flat < wait * 1000; from = Math.max(from, avg);
-    if (p.scale > 0.451 && !stuck) { worst = 0; if (up) back = Math.min(600, back * 2); up = false; bad = p.scale; rest = back; p.setScale(Math.max(0.45, p.scale - (avg > 34 ? 0.14 : 0.07))); }
+    if (p.scale > least + 0.001 && !stuck) { worst = 0; if (up) back = Math.min(600, back * 2); up = false; bad = p.scale; rest = back; p.setScale(Math.max(least, p.scale - (avg > 34 ? 0.12 : 0.06))); }
     else if (!stuck && avg > from * 0.93 && ++same > 1) { same = 0; wait = flat ? Math.min(1800, wait * 2) : 120; flat = now; from = 0; bad = 9; p.setScale(top); }
-    else if (avg > 40 && ++worst > 4) { worst = 0; const L = Object.keys(PRESETS), n = L[L.indexOf(G.preset) - 1]; if (n) { from = flat = 0; tune = -2000; G.ui.preset(n); settings.preset = n; saveSettings(); bad = 9; back = 20; G.ui.toast(`Akıcı kalsın diye görüntü ayarı ${PRESETS[n].name.toLowerCase()} oldu`); } }
+    else if (next && (stuck ? avg > 40 && ++worst > 4 : ++worst > 1)) { tune = -2000; G.ui.preset(next); settings.found = next; settings.foundT = Date.now(); saveSettings(); G.ui.toast(`Akıcı kalsın diye görüntü ayarı ${PRESETS[next].name.toLowerCase()} oldu`); }
   } else { worst = same = from = 0; if (avg < 17.6 && p.scale < top - 0.01 && (p.scale + 0.05 < bad - 0.005 || rest <= 0) && ++slow > 3) { slow = 0; up = true; p.setScale(Math.min(top, p.scale + 0.05)); } }
 }
 function loop(t) {

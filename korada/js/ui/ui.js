@@ -9,7 +9,7 @@ import { Menus, Journal, Death, Touch, story } from './menus.js';
 import { Cover } from './cover.js';
 import { ITEMS } from '../game/items.js';
 import { yon } from '../game/events.js';
-import { PRESETS } from '../core/settings.js';
+import { quality } from '../core/settings.js';
 import { makeIcons } from '../gfx/icons.js';
 import { makeMat, LOOK } from '../gfx/materials.js';
 import { Mirror } from '../gfx/mirror.js';
@@ -50,7 +50,7 @@ export class UI {
   async icons() {
     const G = this.G, mat = makeMat({ a: G.tex.p.a, n: G.tex.p.n, ...LOOK.one }), list = []; for (const id in ITEMS) if (hasModel(id) && !OUTFIT[id]) list.push({ id, geo: itemGeo(id === 'yay' ? 'yayli' : id), q: iconView(id, ITEMS[id].held) }); const q = qeuler([], 0.42, 0.62, 0); for (const t of PIECES) for (let k = 0; k < 4; k++) { const geo = pieceGeo(t, k, 0); if (geo) list.push({ id: '#' + t + k, geo, q }); } const cm = makeMat({ a: G.tex.w.a, n: G.tex.w.n, defines: { PROP: 1, TWOSIDE: 1 }, side: 2 }); const hung = G.chars.stand(Object.keys(OUTFIT)); for (const id in hung) list.push({ id, geo: hung[id], q: qeuler([], 0.06, -0.42, 0), mat: cm, z: 1.06 }); const s = await makeIcons(G.gfx, mat, list, 144); for (const id in s.pos) this.pos[id] = `${((s.pos[id][0] / (s.cols - 1)) * 100).toFixed(3)}% ${((s.pos[id][1] / (s.rows - 1)) * 100).toFixed(3)}%`; const r = document.documentElement.style; r.setProperty('--sheet', `url(${s.url})`); r.setProperty('--sheet-size', `${s.cols * 100}% ${s.rows * 100}%`); for (const e of list) if (e.id[0] === '#' || hung[e.id]) e.geo.dispose(); this.sheetV++; this.roll.dirty = true;
   }
-  preset(n) { const G = this.G, q = PRESETS[n]; for (const k of ['scale', 'maxPix', 'veg', 'ao', 'ssr', 'fur', 'parts', 'bloom']) G.q[k] = q[k]; G.q.grass = q.grass; G.pipe.scale = q.scale; G.pipe.resize(innerWidth, innerHeight); G.preset = n; }
+  preset(n) { const G = this.G, q = quality(n, G.gfx.soft); for (const k of ['scale', 'least', 'maxPix', 'veg', 'ao', 'ssr', 'fur', 'parts', 'bloom', 'grass']) G.q[k] = q[k]; G.pipe.resize(innerWidth, innerHeight); G.sharpen(); G.preset = n; }
   // ---- start
   back() { const G = this.G; if (!G.ready || (G.title && this.panel === this.cover)) return false; G.input.hit.add('Escape'); return true; } // the back key of a phone; false: there is nothing left to go back from
   home() { const G = this.G; this.shut(); this.was = [G.wx.day, G.wx.hour]; G.title = true; G.hideArms = true; this.fadeV = 1; this.cover.start(); this.show(this.cover); } // the first page, over the living island

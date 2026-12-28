@@ -16,7 +16,7 @@ float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))
 `;
 // uniforms shared by all world materials (same objects, see uniforms.js)
 export const WORLD = /* glsl */`
-uniform float uTime,uFrame,uWet,uAshOn,uSnow,uStorm,uLodBias; uniform vec3 uCam,uSunDir,uSunCol,uWind; uniform vec4 uFogA,uFogB; uniform vec3 uFogCol,uLava;
+uniform float uTime,uFrame,uWet,uAshOn,uSnow,uStorm,uMip; uniform vec3 uCam,uSunDir,uSunCol,uWind; uniform vec4 uFogA,uFogB; uniform vec3 uFogCol,uLava;
 uniform sampler2DShadow uShTex; uniform mat4 uShMat[4]; uniform vec4 uShPar[4]; uniform vec4 uShInf;
 uniform sampler2D uTShadow,uCloudSh,uEnv,uIrr; uniform vec4 uCloudPar;
 uniform int uNL; uniform vec4 uLp[8]; uniform vec4 uLc[8]; uniform vec4 uSpP,uSpD,uSpC;
