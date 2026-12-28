@@ -14,7 +14,7 @@ import * as K from './sitekit.js';
 const H = Math.PI / 2, R0 = Math.random, tables = { sahil: 'Sahile vurmuş sandık', sandik: 'Eski sandık', asker: 'Mühimmat sandığı', alet: 'Alet sandığı', saglik: 'Sağlık dolabı', yol: 'Yol sandığı', bavul: 'Bavul', bagaj: 'Bagaj', torpido: 'Araç içi', kabin: 'Kabin' };
 const CRATE = { sahil: ['crate_a', 1.05], sandik: ['crate_b', 0.92], asker: ['chest', 1], alet: ['toolbox', 1.5], saglik: ['medbox', 1.4], yol: ['crate_b', 0.86], bavul: ['suitcase', 0.95] };
 
-class Place { // one landmark; every position is given relative to its centre
+export class Place { // one landmark; every position is given relative to its centre
   constructor(S, name, x, z) { this.S = S; this.G = S.G; this.name = name; const p = S.G.isl.pos[name]; this.x = x ?? p[0]; this.z = z ?? p[2]; this.n = 0; this.R = rng(name.length * 77 + name.charCodeAt(0)); this.y0 = S.G.isl.height(this.x, this.z); }
   gy(x, z) { return this.G.isl.height(this.x + x, this.z + z); }
   low(x, z, hx, hz, yaw) { let a = 1e9; for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]]) { const c = Math.cos(yaw), s = Math.sin(yaw), u = i * hx, v = j * hz; a = Math.min(a, this.gy(x + u * c + v * s, z - u * s + v * c)); } return a; }
@@ -37,7 +37,7 @@ export class Sites {
   }
   need(n) { if (this.have.has(n) || this.G.inst.byName[n]) return; this.have.add(n); defineProps(this.G.inst, this.G.packs.props, this.G.tex, [n], { mat: this.G.nat.mat }); }
   // ---- what the rest of the game asks
-  noBuild(x, z) { for (const q of this.zones) if ((x - q[0]) ** 2 + (z - q[1]) ** 2 < q[2] * q[2]) return 'Bu harabelerin içine kurulmaz'; return this.G.isl.path(x, z) > 0.62 ? 'Yolun üstüne kurulmaz' : ''; }
+  noBuild(x, z) { for (const q of this.zones) if ((x - q[0]) ** 2 + (z - q[1]) ** 2 < q[2] * q[2]) return 'Bu harabelerin içine kurulmaz'; return this.G.isl.path(x, z) > 0.62 ? 'Yolun üstüne kurulmaz' : this.G.forts?.noBuild(x, z) || ''; }
   cover(p) { const C = 16, r = p.r; for (let i = Math.floor((p.x - r) / C); i <= Math.floor((p.x + r) / C); i++) for (let j = Math.floor((p.z - r) / C); j <= Math.floor((p.z + r) / C); j++) { const k = i * 4096 + j; let l = this.feet.get(k); if (!l) this.feet.set(k, (l = [])); l.push(p); } }
   covers(x, z) { const l = this.feet.get(Math.floor(x / 16) * 4096 + Math.floor(z / 16)); if (l) for (const p of l) { const dx = x - p.x, dz = z - p.z; if (Math.abs(dx * p.c - dz * p.s) < p.hx + 0.15 && Math.abs(dx * p.s + dz * p.c) < p.hz + 0.15) return true; } return false; }
   at(p) { for (const q of this.zones) if ((p[0] - q[0]) ** 2 + (p[2] - q[1]) ** 2 < q[2] * q[2]) return q[3]; return ''; }

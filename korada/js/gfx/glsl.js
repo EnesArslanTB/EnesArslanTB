@@ -40,8 +40,13 @@ float shadowCsm(vec3 P,vec3 N,float vd){
       s+=shTap(c+vec3(d*.35,0.),i)+shTap(c-vec3(d*.55,0.),i)+shTap(c+vec3(n*.8,0.),i)+shTap(c-vec3(n,0.),i)+shTap(c+vec3((d+n)*.95,0.),i);
       return s*.2; } }
   return 1.; }
-float skyVis(vec3 P,vec3 N){ // soft occlusion from above: what hangs over this point
-  if(uShInf.z<.5)return 1.; vec3 c=(uShMat[3]*vec4(P+N*.25+vec3(0.,.35,0.),1.)).xyz; vec2 e=abs(c.xy-.5); float f=max(e.x,e.y); if(f>.49)return 1.;
+#ifdef TREE
+#define LIFT .35
+#else
+#define LIFT .35*smoothstep(.72,.95,N.y)
+#endif
+float skyVis(vec3 P,vec3 N){ // soft occlusion from above: what hangs over this point; only level ground is lifted clear of itself, or walls would look through their own ceiling
+  if(uShInf.z<.5)return 1.; vec3 c=(uShMat[3]*vec4(P+N*.25+vec3(0.,LIFT,0.),1.)).xyz; vec2 e=abs(c.xy-.5); float f=max(e.x,e.y); if(f>.49)return 1.;
   float r=RNDB*6.2831; float s=0.; for(int i=0;i<6;i++){float a=r+float(i)*2.4;float k=sqrt((float(i)+.5)/6.)*uShInf.w; s+=shTap(c+vec3(cos(a)*k,sin(a)*k,0.),3);}
   return mix(s/6.,1.,smoothstep(.40,.49,f)); }
 float farShadow(vec3 P){ vec2 u=(P.xz+1024.)/2048.; vec4 t=texture(uTShadow,u); float s=1.; if(all(lessThan(abs(u-.5),vec2(.498))))s=sat((P.y-t.r)*t.g+.5); // t.r: height of the shadow edge, t.g: 1/softness

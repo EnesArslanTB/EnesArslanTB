@@ -43,6 +43,6 @@ export class Hud {
   }
   path(k) { this.pc ||= {}; return this.pc[k] || (this.pc[k] = new Path2D(glyphPath(k))); }
 }
-export const MARK = { goal: '#ffd47a', kor: '#ff8a4d', yuk: '#ffb35c', canta: '#9fe0d0', us: '#eef3e8', yatak: '#b9d8e8', dusman: '#ff6a55', arac: '#e7d9b4' };
+export const MARK = { goal: '#ffd47a', kor: '#ff8a4d', yuk: '#ffb35c', canta: '#9fe0d0', us: '#eef3e8', yatak: '#b9d8e8', dusman: '#ff6a55', arac: '#e7d9b4', kale: '#ff7b5e' };
 export { el };
 void damp;
