@@ -32,7 +32,7 @@ export class Trucks {
     this.G = G; const I = G.inst, mat = I.byName.kamyon.lods[0].main.mesh.material, g = this.g = apart(G.packs.cars); this.list = [];
     I.define('tk.body', { lods: [56, 140, 420].map((to, l) => ({ geo: g.body[l], mat, to })), order: 10, shadow: 3, shLod: 1, fade: true, glow: 1 }); I.define('tk.wheel', { lods: [46, 220].map((to, l) => ({ geo: g.wh[l], mat, to })), order: 10, shadow: 3, top: false, glow: 1 }); I.define('tk.helm', { lods: [{ geo: g.helm, mat, to: 26 }], order: 10, shadow: 1, top: false, glow: 1 });
     for (const [x, z] of NEAR) { const s = this.berth(x, z); if (s) this.camp(this.add(...s)); }
-    G.on('dead', () => { if (G.player.car) this.leave(G.player, true); });
+    G.on('dead', () => { if (G.player.car?.own === this) this.leave(G.player, true); });
   }
   berth(x, z, clear = true) { // a free place beside the road, as close as possible to the point
     const G = this.G, I = G.isl; let R = null, i0 = 0, b = 1e9; for (const r of I.roads) r.p.forEach((p, i) => { const d = (p[0] - x) ** 2 + (p[1] - z) ** 2; if (d < b) { b = d; R = r; i0 = i; } }); if (!R) return null; const L = R.p, n = L.length;
@@ -40,7 +40,7 @@ export class Trucks {
     return null;
   }
   add(x, z, yaw) {
-    const G = this.G, V = { p: [x, G.isl.height(x, z), z], yaw, q: [0, 0, 0, 1], v: [0, 0], vy: 0, nose: 0, side: 0, dive: 0, lean: 0, sus: 0, susV: 0, steer: 0, spin: [0, 0], air: 0, gy: null, hs: [0, 0, 0, 0], ok: false, gas: 0, hp: 0, on: false, rpm: 0, thr: 0, load: 0, jam: 0, met: false, awake: false, box: new Box(18, { name: 'Kamyon kasası' }), cols: [], use: [], i: [], hitT: new Map(), puff: 0 };
+    const G = this.G, V = { own: this, p: [x, G.isl.height(x, z), z], yaw, q: [0, 0, 0, 1], v: [0, 0], vy: 0, nose: 0, side: 0, dive: 0, lean: 0, sus: 0, susV: 0, steer: 0, spin: [0, 0], air: 0, gy: null, hs: [0, 0, 0, 0], ok: false, gas: 0, hp: 0, on: false, rpm: 0, thr: 0, load: 0, jam: 0, met: false, awake: false, box: new Box(18, { name: 'Kamyon kasası' }), cols: [], use: [], i: [], hitT: new Map(), puff: 0 };
     V.to = (p) => { const o = qrot([], V.q, p); return [V.p[0] + o[0], V.p[1] + V.sus + o[1], V.p[2] + o[2]]; }; V.i = [G.inst.add('tk.body', x, 0, z), ...SPOT.map(() => G.inst.add('tk.wheel', x, 0, z)), G.inst.add('tk.helm', x, 0, z)];
     const cans = () => V.ok && V.gas < 100 - CAN * 0.4 && G.inv.count('gaz') > 0, door = (sx) => ({ at: [sx, 1.2, 0.35], r: 0.72, name: () => (V.ok ? 'Kamyon' : 'Bozuk kamyon'), hint: () => (V.ok ? (this.lost(V) ? 'Yola çek' : 'Bin') : 'Tamir et'), info: () => (V.ok ? `Yakıt % ${Math.round(V.gas)}, gövde % ${Math.round(V.hp)}` : COST.map(([id, n]) => `${ITEMS[id].name} ${Math.min(G.inv.count(id), n)} / ${n}`).join(', ')), act: () => { if (!V.ok) this.mend(V); else if (this.lost(V)) this.tow(V); else this.enter(V); }, get alt() { return cans() ? () => G.trucks.fill(V) : null; }, altHint: () => (cans() ? 'Yakıt koy' : '') });
     for (const u of [door(1.02), door(-1.02), { at: [0, 1.15, -2.75], r: 0.62, name: 'Kamyon kasası', hint: 'Aç', act: () => G.ui.openBox(V.box) }]) { u.x = x; u.y = 0; u.z = z; V.use.push(G.use.add(u)); }
