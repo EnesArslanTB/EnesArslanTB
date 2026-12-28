@@ -19,7 +19,7 @@ const DRUM = { raid: 'D.TD.T.', raid2: 'D.TDKTK', fin: 'D.T.D.TKT', fin2: 'DKT.D
 export class Music {
   constructor(A) { this.A = A; this.c = A.ctx; this.G = A.G; this.mood = 'sus'; this.wait = 3; this.q = []; this.hold = 0; this.i = 0; this.part = 0; this.dr = { d_A: 0, d_D: 0 }; this.played = 0; this.at = 0; }
   want() { // the mood that fits what is happening
-    const G = this.G, p = G.player, E = G.events; if (G.ending || G.title) return 'son'; if (p.dead) return 'olum'; if (E?.siege) return 'final'; if (E?.squad || G.ai.danger(p.pos, 30)) return 'tehlike'; if (G.wx.breath > 0.25) return 'dag'; if (G.camp.tune) return 'sus'; const h = G.wx.hour; if (h > 19.2 || h < 5) return 'gece'; if (h > 16.6) return 'aksam'; return 'gun';
+    const G = this.G, p = G.player, E = G.events; if (G.ending || G.title) return 'son'; if (p.dead) return 'olum'; if (E?.held) return 'final'; if (E?.squad || G.ai.danger(p.pos, 30)) return 'tehlike'; if (G.wx.breath > 0.25) return 'dag'; if (G.camp.tune) return 'sus'; const h = G.wx.hour; if (h > 19.2 || h < 5) return 'gece'; if (h > 16.6) return 'aksam'; return 'gun';
   }
   update(dt) {
     const c = this.c, w = this.want(); this.hold -= dt; if (w !== this.mood && (this.hold <= 0 || w === 'tehlike' || w === 'final' || w === 'olum' || w === 'son')) { const fast = w === 'tehlike' || w === 'final' || w === 'olum' || w === 'son' || w === 'sus'; if (fast || (this.mood !== 'gun' && this.mood !== 'aksam' && this.mood !== 'gece') || !this.q.length) { if (fast || this.mood === 'tehlike' || this.mood === 'final') this.q.length = 0; this.mood = w; this.hold = w === 'tehlike' ? 9 : 3; this.i = 0; this.part = 0; this.wait = fast ? 0.05 : this.mood === 'gun' && !this.played ? 1.5 : 5 + Math.random() * 8; } }

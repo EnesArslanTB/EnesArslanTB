@@ -57,7 +57,7 @@ export class UI {
   back() { const G = this.G; if (this.chat.on) { this.chat.stop(); return true; } if (!G.ready || (G.title && this.panel === this.cover)) return false; G.input.hit.add('Escape'); return true; } // the back key of a phone; false: there is nothing left to go back from
   home() { const G = this.G; this.shut(); if (G.net.live) { G.net.leave(); return; } this.was = [G.wx.day, G.wx.hour]; G.title = true; G.hideArms = true; this.fadeV = 1; this.cover.start(); this.show(this.cover); } // the first page, over the living island
   ashore() { // from there into the game
-    const G = this.G, kept = !!G.landed; G.title = false; G.hideArms = false; this.shut(); if (!G.events.lampS.lit) G.events.beam.k = 0; if (kept) { G.wx.day = this.was[0]; G.wx.hour = this.was[1]; } else G.land(); G.jump = true; G.pipe.first = true; if (kept) this.fade(0, 1.4); else this.begin(); this.root.classList.add('live');
+    const G = this.G, kept = !!G.landed; G.title = false; G.hideArms = false; this.shut(); if (!G.events.burns) G.events.beam.k = 0; if (kept) { G.wx.day = this.was[0]; G.wx.hour = this.was[1]; } else G.land(); G.jump = true; G.pipe.first = true; if (kept) this.fade(0, 1.4); else this.begin(); this.root.classList.add('live');
   }
   begin() { const G = this.G; this.fadeV = 1; this.fade(0, 2.4); if (G.first) { const p = G.player.pos; this.title('Kamoda', `Your ship sank and the sea threw you onto the ${yon(Math.atan2(p[0], p[2]))} shore of the island. Start with the crates on the beach.`); } else this.title(`Day ${G.wx.day + 1}`, G.isl.region(G.player.pos[0], G.player.pos[2])); this.root.classList.add('live'); }
   resize() { if (this.panel === this.map) this.map.draw(); }

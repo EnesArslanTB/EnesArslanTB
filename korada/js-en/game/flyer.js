@@ -173,7 +173,7 @@ export class Flyers {
   }
   crash(V, s, c, at) {
     const G = this.G, P = G.player; if ((V.bang || -9) > G.time - 0.25) return; V.bang = G.time; G.audio.play(s > 6 ? 'yikdemir' : 'demir', at, clamp(s / 8, 0.25, 1), s > 6 ? 0.9 : 0.8); G.fx.impact(c ? (c.mat === 'wood' ? 'wood' : c.mat === 'metal' ? 'metal' : 'stone') : 'rock', at, UP, clamp(s / 5, 0.5, 2)); if (P.car === V) { P.shake = Math.max(P.shake, clamp(s * 0.05, 0.08, 0.6)); if (s > 9) P.hurt((s - 9) * 4.5, { kind: 'dusme' }); } if (s > 2.4) this.harm(V, (s - 2.4) * 6.5);
-    if (c?.piece) G.build.hurt(c.piece, s * s, 'alet'); else if (c?.dep) { if (s > 2.5) G.deploy.hurt(c.dep, s * 8); } else if (c?.onHit && !c.tk && s > 3) c.onHit({ id: 'kamyon', dmg: s * 14, wood: 0, stone: 0, flesh: 0 }, at);
+    if (c?.piece) G.build.hurt(c.piece, s * s, 'alet'); else if (c?.dep) { if (s > 2.5) G.deploy.hurt(c.dep, s * 8, true); } else if (c?.onHit && !c.tk && s > 3) c.onHit({ id: 'kamyon', dmg: s * 14, wood: 0, stone: 0, flesh: 0 }, at);
   }
   wash(V) { // down in the water: the pilot swims, the waves carry the machine to the nearest beach
     const G = this.G, P = G.player, at = [V.p[0], G.isl.water(V.p[0], V.p[2]), V.p[2]]; V.wet = false; G.audio.play('dalis', at); G.fx.impact('water', at, UP, 3); if (P.car === V) { this.leave(P, true); P.spawn(at[0] + 1.6, at[2], P.yaw, at[1] - 1.2); P.shake = 0.4; } this.beach(V); V.ok = false; V.on = false; V.hp = 0; V.rr = 0; this.settle(V); G.ui.toast('The autogyro fell into the sea. The waves carried it to the nearest shore, it needs repair.', 'no');

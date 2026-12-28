@@ -1376,5 +1376,14 @@
 "Vazgeçmek için oyuna dokun. Şifreni kimseye yazma.": "Touch the game to cancel. Never write your password to anybody.",
 "Adadaki oyuncular": "Players on the island",
 "Sesini aç": "Unmute",
-"Sustur": "Mute"
+"Sustur": "Mute",
+"Onarmak için 20 demir gerek": "Repairs take 20 iron",
+"{0} tarafından Külcüler geliyor": "Ashmen are coming from the {0}",
+"Fener": "Lighthouse",
+"Açıktan geçen gemi size yük bıraktı, paraşütleri izle.": "A passing ship has sent you supplies, follow the parachutes.",
+"Feneri yakanlar: {0}": "Lit by: {0}",
+"Jeneratör parçalandı. Karanlıkta yeniden denenebilir.": "The generator was smashed. You can try again after dark.",
+"Jeneratörün başında kimse kalmadı.": "Nobody was left to guard the generator.",
+"Fenerin kor çekirdeği tükendi, ışık söndü": "The lamp's ember core has burnt out, the light is gone",
+"{0} feneri yakıyor. Fener Adacığına git, jeneratörü birlikte koruyun.": "{0} is lighting the lighthouse. Go to Lighthouse Islet and guard the generator together."
 }
