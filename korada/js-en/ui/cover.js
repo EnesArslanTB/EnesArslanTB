@@ -2,6 +2,7 @@
 import { el } from './hud.js';
 import { clamp, lerp } from '../core/util.js';
 import { host, lang } from '../core/host.js';
+import { giris, hesap, neden, unut, varMi, yakinda } from '../net/giris.js';
 
 // where the camera stands at first and in the end, what it looks at (s: on a screen that stands upright), the hour, the width of the picture, and whether the lighthouse burns
 const VIEWS = [
@@ -14,16 +15,31 @@ const VIEWS = [
 const STAY = 17, DARK = 1.2; // seconds in one place, and for going dark before the next
 
 export class Cover {
-  constructor(ui) { this.ui = ui; this.G = ui.G; this.n = 0; this.t = 0; this.sure = false; this.gone = false; const r = this.root = el('<section class="cover" aria-label="Main menu"><h1>Kamoda</h1><p></p><div class="go"></div></section>'); r.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) this.click(b.dataset.a); }); }
+  constructor(ui) {
+    this.ui = ui; this.G = ui.G; this.n = 0; this.t = 0; this.sure = false; this.gone = false; this.solo = false; this.busy = false; const r = this.root = el('<section class="cover" aria-label="Main menu"><h1>Kamoda</h1><p></p><strong role="status" hidden></strong><div class="go"></div></section>');
+    r.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && b.dataset.a) this.click(b.dataset.a); }); r.addEventListener('submit', (e) => { e.preventDefault(); this.sign(e.target); });
+  }
   open() { this.sure = false; this.gone = false; this.draw(); }
+  tell(t, bad) { const s = this.root.querySelector('strong'); s.hidden = !t; s.textContent = t || ''; s.className = bad ? 'no' : ''; }
   draw() {
-    const G = this.G, k = G.landed ? { day: G.wx.day + 1, x: G.player.pos[0], z: G.player.pos[2] } : G.save.peek(), d = G.landed ? this.ui.was[0] + 1 : k ? k.day : 0; const l = k ? [['devam', `Continue<span>Day ${d}, ${G.isl.region(k.x, k.z)}</span>`, 'pri'], ['yeni', this.sure ? 'Sure? Your old game is deleted' : 'New game', this.sure ? 'warn' : '']] : [['yeni', 'Play', 'pri']]; l.push(['ayar', 'Settings', ''], ['tus', 'Controls and tips', ''], ['kim', 'Credits', ''], ['dil', 'Türkçe', '']); if (host) l.push(['cik', 'Quit', '']);
-    this.root.querySelector('p').textContent = 'Survive a volcanic island, build your base, relight the dead lighthouse.'; this.root.querySelector('.go').innerHTML = l.map(([a, t, c]) => `<button data-a="${a}" class="${c}">${t}</button>`).join('');
+    const G = this.G, R = this.root, me = varMi ? hesap() : null, go = R.querySelector('.go'), sign = varMi && !me && !this.solo; R.classList.toggle('sign', sign); this.tell(this.word || '', this.bad); this.word = ''; const rest = [['dil', 'Türkçe', '']]; if (host) rest.push(['cik', 'Quit', '']); const row = (l) => l.map((q) => (q ? `<button data-a="${q[0]}" class="${q[2]}">${q[1]}</button>` : '<i></i>')).join('');
+    if (sign) { R.querySelector('p').textContent = 'Type your name and password. If the name is new, your account is opened right away.'; go.innerHTML = '<form><label><span>Name</span><input name="ad" maxlength="16" autocomplete="username" spellcheck="false" enterkeyhint="next"></label><label><span>Password</span><input name="sifre" type="password" maxlength="64" autocomplete="current-password" enterkeyhint="go"></label><button type="submit" class="pri">Sign in</button></form>' + row([null, ['goz', 'Show password', ''], ['solo', 'Play alone without signing in', ''], ...rest]); return; }
+    const k = G.landed ? { day: G.wx.day + 1, x: G.player.pos[0], z: G.player.pos[2] } : G.save.peek(), d = G.landed ? this.ui.was[0] + 1 : k ? k.day : 0, l = [], c = varMi ? '' : 'pri'; if (varMi) l.push(['online', me ? 'Play online' : 'Sign in', 'pri']); if (k) l.push(['devam', `${varMi ? 'Continue alone' : 'Continue'}<span>Day ${d}, ${G.isl.region(k.x, k.z)}</span>`, c], ['yeni', this.sure ? 'Sure? Your old game is deleted' : varMi ? 'New game alone' : 'New game', this.sure ? 'warn' : '']); else l.push(['yeni', varMi ? 'Play alone' : 'Play', c]);
+    if (yakinda) l.push(['yakinda', 'Play online<span>Coming soon</span>', 'off']); if (varMi) l.push(null); l.push(['ayar', 'Settings', ''], ['tus', 'Controls and tips', ''], ['kim', 'Credits', '']); if (me) l.push(['hesap', 'Change account<span></span>', '']); l.push(...rest);
+    R.querySelector('p').textContent = 'Survive a volcanic island, build your base, relight the dead lighthouse.'; go.innerHTML = row(l); if (me) go.querySelector('[data-a=hesap] span').textContent = me.ad;
+  }
+  async sign(f) { // name and password; the island is asked at once, so that a mistake shows here and not later
+    if (this.busy) return; this.busy = true; this.tell('Checking'); const r = await giris(f.ad.value, f.sifre.value); this.busy = false; if (!r.ok) { this.tell(neden(r), true); this.G.audio.play('olmaz', null, 0.5); return; } this.word = r.yeni ? `Welcome ${r.ad}. Your account is open, do not forget your password.` : `Welcome ${r.ad}.`; this.bad = false; this.G.audio.play('gorev', null, 0.5); this.draw();
+  }
+  again(p) { this.gone = true; this.G.store.set('korada.basla', p); this.root.querySelector('p').textContent = 'Rebuilding the island.'; setTimeout(() => location.reload(), 520); } // the island is built anew: for another game than the one that is running
+  async join() { // onto the shared island
+    const G = this.G, ui = this.ui; if (this.gone) return; this.gone = true; if (G.landed) { G.save.now(); G.save.off = true; ui.fade(1, 0.5); this.again('online'); return; } this.tell('Connecting to the island'); const r = await G.net.join(); if (!r.ok) { this.gone = false; if (r.neden === 'sifre' || r.neden === 'anahtar') unut(); this.word = neden(r); this.bad = true; this.draw(); return; } this.tell(''); ui.capture(); ui.fade(1, 0.5); setTimeout(() => ui.ashore(), 540);
   }
   click(a) {
-    const G = this.G, ui = this.ui; if (this.gone) return; G.audio.play('tik', null, 0.4); if (a === 'ayar' || a === 'tus' || a === 'kim') { ui.show(ui.menus, a); return; } if (a === 'dil') { G.store.set('korada.dil', lang === 'tr' ? 'en' : 'tr'); if (G.landed) G.save.now(); location.reload(); return; } if (a === 'cik') { if (G.landed && !G.player.dead) G.save.now(); host?.quit(); return; }
+    const G = this.G, ui = this.ui; if (this.gone || this.busy || a === 'yakinda') return; G.audio.play('tik', null, 0.4); if (a === 'goz') { const i = this.root.querySelector('[name=sifre]'), on = i.type === 'password'; i.type = on ? 'text' : 'password'; this.root.querySelector('[data-a=goz]').textContent = on ? 'Hide password' : 'Show password'; return; } if (a === 'solo') { this.solo = true; this.draw(); return; } if (a === 'hesap') { unut(); this.solo = false; this.draw(); return; } if (a === 'online') { if (hesap()) this.join(); else { this.solo = false; this.draw(); } return; }
+    if (a === 'ayar' || a === 'tus' || a === 'kim') { ui.show(ui.menus, a); return; } if (a === 'dil') { G.store.set('korada.dil', lang === 'tr' ? 'en' : 'tr'); if (G.landed) G.save.now(); location.reload(); return; } if (a === 'cik') { if (G.landed && !G.player.dead) G.save.now(); host?.quit(); return; }
     if (a === 'yeni' && !this.sure && (G.landed || G.save.has())) { this.sure = true; this.draw(); return; } this.gone = true; ui.capture(); ui.fade(1, 0.5);
-    if (a === 'yeni') { G.save.wipe(); if (G.landed) { G.save.off = true; G.store.set('korada.basla', 1); this.root.querySelector('p').textContent = 'Rebuilding the island.'; setTimeout(() => location.reload(), 520); return; } } setTimeout(() => ui.ashore(), 540);
+    if (a === 'yeni') { G.save.wipe(); if (G.landed) { G.save.off = true; this.again(1); return; } } setTimeout(() => ui.ashore(), 540);
   }
   start() { this.n = 0; this.view(); } // the camera begins with the first view
   view() { const G = this.G, v = VIEWS[this.n]; this.t = 0; this.dark = false; G.wx.day = 0; G.wx.hour = v.h; G.jump = true; G.pipe.first = true; G.events.beam.k = v.lamp; this.ui.fade(0, DARK * 1.5); }

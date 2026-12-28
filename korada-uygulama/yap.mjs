@@ -1,9 +1,9 @@
 // Makes the programs people download: node yap.mjs <folder of the game> <work folder>
-//   work/cikti/KAMODA-Kurulum.exe   installer for Windows, asks for no administrator rights
-//   work/cikti/KAMODA-Windows.zip   the same program to unpack anywhere
+//   work/cikti/KAMODA.exe           everything in one file for Windows: a double click sets the game up and starts it, wherever the file lies
+//   work/win/KAMODA/                what is in it; the KAMODA.exe of that folder does not work without its neighbours
 //   work/linux/KAMODA/              the Linux build, only used to test the program here
 // A third word "win" or "linux" makes only that one; "hizli" after it packs quickly and larger, for tests.
-// Needs makensis and zip. Electron comes from npmmirror and is compared with the checksums in the npm package "electron".
+// Needs makensis. Electron comes from npmmirror and is compared with the checksums in the npm package "electron".
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'; import { join, resolve, dirname } from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url'; import { createHash } from 'node:crypto'; import { execFileSync, spawn } from 'node:child_process';
 const HERE = dirname(fileURLToPath(import.meta.url)), GAME = resolve(process.argv[2] || join(HERE, '../korada')), W = resolve(process.argv[3] || 'is'), only = process.argv[4] || '', EL = '45.8.2', NAME = 'KAMODA', VER = JSON.parse(readFileSync(join(HERE, 'package.json'))).version;
 const run = (c, a, o = {}) => execFileSync(c, a, { stdio: ['ignore', 'ignore', 'inherit'], ...o }), say = (...a) => console.log(...a), mb = (f) => (statSync(f).size / 1e6).toFixed(1) + ' MB'; mkdirSync(W, { recursive: true });
@@ -29,9 +29,9 @@ async function windows() {
   const ico = R.Data.IconFile.from(readFileSync(join(HERE, 'simge/simge.ico'))); for (const g of R.Resource.IconGroupEntry.fromEntries(res.entries)) R.Resource.IconGroupEntry.replaceIconsForResource(res.entries, g.id, g.lang, ico.icons.map((i) => i.data));
   const v = R.Resource.VersionInfo.fromEntries(res.entries)[0], [a, b, c] = VER.split('.').map(Number); v.setFileVersion(a, b, c, 0, 1033); v.setProductVersion(a, b, c, 0, 1033); for (const l of v.getAllLanguagesForStringValues()) v.setStringValues(l, { ProductName: NAME, FileDescription: NAME, CompanyName: NAME, LegalCopyright: NAME, OriginalFilename: NAME + '.exe', InternalName: NAME, FileVersion: VER, ProductVersion: VER }); v.outputToResourceEntries(res.entries); res.outputResource(exe);
   writeFileSync(join(dir, NAME + '.exe'), Buffer.from(exe.generate())); fuses(join(dir, NAME + '.exe')); rmSync(join(dir, 'electron.exe')); cpSync(join(HERE, 'OKU.txt'), join(dir, 'OKU.txt'));
-  const out = join(W, 'cikti'); mkdirSync(out, { recursive: true }); const zip = join(out, NAME + '-Windows.zip'), setup = join(out, NAME + '-Kurulum.exe'); rmSync(zip, { force: true }); rmSync(setup, { force: true });
+  const out = join(W, 'cikti'); mkdirSync(out, { recursive: true }); const setup = join(out, NAME + '.exe'); rmSync(setup, { force: true });
   const quick = process.argv.includes('hizli'), go = (c, a, o) => new Promise((r, j) => spawn(c, a, { stdio: ['ignore', 'ignore', 'inherit'], ...o }).on('error', j).on('exit', (n) => (n ? j(new Error(c + ' ' + n)) : r())));
-  await Promise.all([go('makensis', ['-V2', ...(quick ? ['-DHIZLI'] : []), `-DDIR=${dir}`, `-DOUT=${setup}`, `-DVER=${VER}`, `-DICON=${join(HERE, 'simge/simge.ico')}`, `-DKB=${Math.round(size(dir) / 1024)}`, join(HERE, 'kurulum.nsi')]).then(() => say(setup, mb(setup))), go('zip', ['-q', '-r', quick ? '-1' : '-9', zip, NAME], { cwd: join(W, 'win') }).then(() => say(zip, mb(zip)))]);
+  await go('makensis', ['-V2', ...(quick ? ['-DHIZLI'] : []), `-DDIR=${dir}`, `-DOUT=${setup}`, `-DVER=${VER}`, `-DSTAMP=${Math.floor(Date.now() / 60000)}`, `-DICON=${join(HERE, 'simge/simge.ico')}`, `-DKB=${Math.round(size(dir) / 1024)}`, join(HERE, 'kurulum.nsi')]).then(() => say(setup, mb(setup)));
 }
 const size = (d) => readdirSync(d, { withFileTypes: true }).reduce((s, e) => s + (e.isDirectory() ? size(join(d, e.name)) : statSync(join(d, e.name)).size), 0);
 function linux() { const from = electron('linux', 'linux'), dir = join(W, 'linux', NAME); rmSync(join(W, 'linux'), { recursive: true, force: true }); mkdirSync(join(W, 'linux'), { recursive: true }); cpSync(from, dir, { recursive: true }); fewer(dir); fill(join(dir, 'resources'), 'simge.png'); renameSync(join(dir, 'electron'), join(dir, 'kamoda')); fuses(join(dir, 'kamoda')); say(dir); }

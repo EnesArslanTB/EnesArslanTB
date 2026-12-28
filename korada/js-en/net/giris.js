@@ -1,0 +1,20 @@
+// Who one is on the shared island: a name and a password, nothing else. The password never leaves this device and is not kept either: a long key is made out of name and password, and that is what is sent and remembered.
+import { SUNUCU } from './adres.js';
+import { store } from '../core/settings.js';
+import { host } from '../core/host.js';
+
+const KEY = 'korada.hesap', P = new URLSearchParams(location.search), Q = P.get('sunucu') || '', near = /^ws:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(Q); // a server on this very computer may be named in the address, for tests
+export const adres = near ? Q : SUNUCU, varMi = near || (!!SUNUCU && !!host), yakinda = !varMi && !!host; // varMi: is there a shared island for this game? yakinda: not yet, but there will be
+export const kok = (s) => s.toLocaleLowerCase('tr').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/[^\p{L}\p{N}]/gu, ''); // what a name is known by, the same line as in the server
+export const hesap = () => { const h = store.get(KEY); return h && h.ad && h.key ? h : null; };
+export const unut = () => store.del(KEY);
+async function anahtar(ad, sifre) {
+  const t = new TextEncoder(), k = await crypto.subtle.importKey('raw', t.encode(sifre.normalize('NFC')), 'PBKDF2', false, ['deriveBits']), b = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: t.encode('kamoda:' + kok(ad)), iterations: 160000 }, k, 256);
+  return btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+export async function giris(ad, sifre) { // { ok: 1, ad, uid, yeni } or { ok: 0, neden, sn }; the first one who uses a name owns it
+  ad = ad.trim().replace(/\s+/g, ' '); if ([...kok(ad)].length < 2) return { ok: 0, neden: 'ad' }; if ([...sifre].length < 4) return { ok: 0, neden: 'kisa' }; let r; try { const key = await anahtar(ad, sifre), c = new AbortController(), z = setTimeout(() => c.abort(), 15000), a = await fetch(adres.replace(/^ws/, 'http') + '/giris', { method: 'POST', body: JSON.stringify({ ad, key }), signal: c.signal }); r = await a.json(); clearTimeout(z); if (r.ok) store.set(KEY, { ad: r.ad, uid: r.uid, key }); } catch { return { ok: 0, neden: 'ulasma' }; } return r;
+}
+export const neden = (r) => { // what went wrong, in words
+  switch (r.neden) { case 'ad': return 'This name does not work. Try another one with 2 to 16 letters.'; case 'kisa': return 'The password needs at least 4 characters.'; case 'sifre': return 'Wrong password. If you are using this name for the first time, somebody else has it: try another one.'; case 'bekle': return `Too many attempts. Try again in ${r.sn || 60} seconds.`; case 'dolu': return 'All islands are full. Try again in a moment.'; case 'surum': case 'anahtar': return 'This version is out of date. Download the new version of the game to play online.'; case 'cift': return 'Somebody signed in to your account from somewhere else.'; default: return 'The server could not be reached. Check your connection and try again.'; }
+};
