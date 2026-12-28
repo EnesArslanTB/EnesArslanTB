@@ -7,6 +7,7 @@ const got = (id) => ({ got: (e) => (e.id === id ? e.n : 0) }), made = (id) => ({
 export const CHAPTERS = [
   { t: 'Kıyıya vuran', d: 'Gemin battı, dalgalar seni kara kumsala attı. Önce geceyi çıkarman gerek.', q: [
     { k: 'ara', t: 'Kumsaldaki sandıkları ara', d: 'Sandığa bak ve E tuşuna bas. Kıyı boyunca başka sandıklar da var.', n: 2, on: { searched: () => 1 } },
+    { k: 'arac', t: 'Eski yoldaki araçları ara', d: 'Kumsalın arkasındaki yamaçtan eski yol geçer. Terk edilmiş araçların bagajına, kabinine ve kasasına E ile bak.', n: 2, on: { searched: (C) => +!!C?.car } },
     { k: 'odun', t: 'Odun topla', d: 'Ağaca, kütüğe ya da sahildeki tomruğa kürekle vur. Aynı çentiğe vurdukça daha çok odun çıkar.', n: 120, on: got('odun') },
     { k: 'lif', t: 'Sazlık otlardan lif topla', d: 'Uzun otlara bak ve E tuşuna bas.', n: 30, on: got('lif') },
     { k: 'tas', t: 'Taş kır', d: 'Yerdeki kayalara kürekle vur.', n: 80, on: got('tas') },
@@ -44,7 +45,7 @@ export class Quests {
   chapterDone(i) { return CHAPTERS[i].q.every((q) => this.done(q)); }
   get chapter() { for (let i = 0; i < CHAPTERS.length; i++) if (!this.chapterDone(i)) return i; return CHAPTERS.length; }
   feed(e, a) {
-    const G = this.G; for (let c = 0; c < CHAPTERS.length; c++) for (const q of CHAPTERS[c].q) { const f = q.on[e]; if (!f || this.done(q)) continue; const k = f(...a) || 0; if (!k) continue; const was = this.chapterDone(c); this.p[q.k] = Math.min(q.n, (this.p[q.k] || 0) + k); if (this.done(q)) { G.emit('task', q); if (c <= this.ch) { G.ui.toast(q.t, 'task'); G.audio.play('gorev', null, 0.5); } if (!was && this.chapterDone(c) && c === this.ch) { this.ch = this.chapter; const n = CHAPTERS[this.ch]; if (n) setTimeout(() => G.ui.title(n.t, n.d), 2600); } } G.ui.questDirty = true; }
+    const G = this.G; for (let c = 0; c < CHAPTERS.length; c++) for (const q of CHAPTERS[c].q) { const f = q.on[e]; if (!f || this.done(q)) continue; const k = f(...a) || 0; if (!k) continue; const was = this.chapterDone(c); this.p[q.k] = Math.min(q.n, (this.p[q.k] || 0) + k); if (this.done(q)) { G.emit('task', q); if (c <= this.ch) { G.ui.toast(q.t, 'task'); G.audio.play('gorev', null, 0.5); } if (!was && this.chapterDone(c) && c === this.ch) { this.ch = this.chapter; const n = CHAPTERS[this.ch]; if (n) G.later(2.6, () => G.ui.title(n.t, n.d)); } } G.ui.questDirty = true; }
   }
   current(n = 2) { const c = CHAPTERS[this.ch = this.chapter]; if (!c) return []; return c.q.filter((q) => !this.done(q)).slice(0, n); }
   goals() { const o = [], P = this.G.isl.pos; if (this.chapter < 3 && !this.p.fener) return o; for (const q of CHAPTERS[3].q) if (q.at && !this.done(q)) { if (q.k === 'tak' && !(this.done(CHAPTERS[3].q[1]) || this.done(CHAPTERS[3].q[2]) || this.done(CHAPTERS[3].q[3]))) continue; if (q.k === 'yak' && !this.p.tak) continue; const p = q.at === 'crater' ? [-70, 0, -300] : P[q.at]; if (!o.some((g) => g.x === p[0])) o.push({ x: p[0], z: p[2], t: PLACES[q.at] }); if (q.k === 'fener') break; } return o; }

@@ -21,4 +21,4 @@ Sonra tarayıcıda `http://localhost:8080` adresini aç. WebGL2 destekleyen gün
 
 ## Kaynaklar
 
-Kullanılan modellerin, dokuların ve seslerin sahipleri oyunun içindeki "Emeği geçenler" sayfasında yazar. Ana karakter, kurt, ayı, geyik ve iki ağaç modeli oyunun sahibi tarafından verildi; bunların lisansları ayrıca kontrol edilmelidir.
+Kullanılan modellerin, dokuların ve seslerin sahipleri oyunun içindeki "Emeği geçenler" sayfasında yazar. Ana karakterin kaynağı yazılı değil. Kurt (CC BY-NC-SA) ve "Old Car Wreck" (CC BY-NC) modelleri yalnızca ticari olmayan kullanıma açık; oyun parayla satılacaksa bu ikisi değiştirilmeli ya da sahiplerinden izin alınmalı.
