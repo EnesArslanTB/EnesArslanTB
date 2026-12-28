@@ -1299,5 +1299,8 @@
 "Adaya bağlanılıyor": "Connecting to the island",
 "{0}. İlk açılış biraz sürebilir, bekle. ({1} sn)": "{0}. The first start can take a while, please wait. ({1} s)",
 "Ekran kartı oyunu açamadı. Ekran kartı sürücüsünü güncelle.": "The graphics card could not open the game. Update your graphics driver.",
-". Oyunu kapatıp yeniden aç.": ". Close the game and open it again."
+". Oyunu kapatıp yeniden aç.": ". Close the game and open it again.",
+"Burayı taşıyacak duvar yok": "No wall there to carry it",
+"Toprağa ya da üst katta duvarların arasına konur.": "Goes on the ground, or up between walls as the next floor.",
+"Kenarları eşit üçgen. Toprağa ya da üst katta duvarların arasına konur.": "A triangle with equal sides. Goes on the ground, or up between walls as the next floor."
 }
