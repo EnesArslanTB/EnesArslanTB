@@ -52,6 +52,7 @@ export class UI {
   }
   preset(n) { const G = this.G, q = PRESETS[n]; for (const k of ['scale', 'maxPix', 'veg', 'ao', 'ssr', 'fur', 'parts', 'bloom']) G.q[k] = q[k]; G.q.grass = q.grass; G.pipe.scale = q.scale; G.pipe.resize(innerWidth, innerHeight); G.preset = n; }
   // ---- start
+  back() { const G = this.G; if (!G.ready || (G.title && this.panel === this.cover)) return false; G.input.hit.add('Escape'); return true; } // the back key of a phone; false: there is nothing left to go back from
   home() { const G = this.G; this.shut(); this.was = [G.wx.day, G.wx.hour]; G.title = true; G.hideArms = true; this.fadeV = 1; this.cover.start(); this.show(this.cover); } // the first page, over the living island
   ashore() { // from there into the game
     const G = this.G, kept = !!G.landed; G.title = false; G.hideArms = false; this.shut(); if (!G.events.lampS.lit) G.events.beam.k = 0; if (kept) { G.wx.day = this.was[0]; G.wx.hour = this.was[1]; } else G.land(); G.jump = true; G.pipe.first = true; if (kept) this.fade(0, 1.4); else this.begin(); this.root.classList.add('live');

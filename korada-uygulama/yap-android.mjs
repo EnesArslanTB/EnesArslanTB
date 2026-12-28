@@ -1,0 +1,23 @@
+// Makes KAMODA for Android phones: node yap-android.mjs <folder of the game> <work folder>
+//   work/cikti/KAMODA-Android.apk
+// Needs javac, aapt2, zipalign, apksigner, zip and the Android 6 library (Ubuntu: libandroid-23-java, all of it free software), and the open source compiler R8 in work/indir/r8/r8.jar.
+// The signature: work/anahtar/kamoda.p12 with its password in sifre.txt, made here if it is missing. Every later version has to be signed with the same key, or phones refuse to put it over the old one.
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'; import { join, resolve, dirname } from 'node:path'; import { fileURLToPath } from 'node:url'; import { createHash, randomBytes } from 'node:crypto'; import { execFileSync } from 'node:child_process';
+const HERE = dirname(fileURLToPath(import.meta.url)), A = join(HERE, 'android'), GAME = resolve(process.argv[2] || join(HERE, '../korada')), W = resolve(process.argv[3] || 'is'), T = join(W, 'android'), LIB = '/usr/lib/android-sdk/platforms/android-23/android.jar', VER = JSON.parse(readFileSync(join(HERE, 'package.json'))).version, [a, b, c] = VER.split('.').map(Number);
+const env = { ...process.env }; delete env.JAVA_TOOL_OPTIONS; const run = (cmd, args, o = {}) => execFileSync(cmd, args, { stdio: ['ignore', 'pipe', 'inherit'], env, ...o }).toString(), all = (d, e) => readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? all(join(d, f.name), e) : f.name.endsWith(e) ? [join(d, f.name)] : []));
+rmSync(T, { recursive: true, force: true }); for (const d of ['assets', 'cls', 'stub', 'dex']) mkdirSync(join(T, d), { recursive: true }); mkdirSync(join(W, 'cikti'), { recursive: true });
+
+// ---- the game, and what its page may load: itself and the online server, no script from anywhere else
+cpSync(GAME, join(T, 'assets/oyun'), { recursive: true, filter: (f) => !/README\.md$|\/\.|\.map$/.test(f) }); const html = readFileSync(join(T, 'assets/oyun/index.html'), 'utf8'), own = [...html.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`).join(' ');
+writeFileSync(join(T, 'assets/kurallar.txt'), `default-src 'self'; script-src 'self' 'wasm-unsafe-eval' ${own}; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' data: blob: wss: https://*.workers.dev; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'`);
+
+// ---- pictures and manifest, then the program
+const raw = join(T, 'ham.apk'), even = join(T, 'duz.apk'), out = join(W, 'cikti/KAMODA-Android.apk'); run('aapt2', ['compile', '--dir', join(A, 'res'), '-o', join(T, 'res.zip')]);
+run('aapt2', ['link', '-o', raw, '-I', LIB, '--manifest', join(A, 'AndroidManifest.xml'), '-A', join(T, 'assets'), '--min-sdk-version', '24', '--target-sdk-version', '34', '--version-code', String(a * 10000 + b * 100 + c), '--version-name', VER, '--auto-add-overlay', join(T, 'res.zip')]);
+const jc = ['-source', '8', '-target', '8', '-Xlint:-options', '-encoding', 'UTF-8', '-bootclasspath', LIB]; run('javac', [...jc, '-d', join(T, 'stub'), ...all(join(A, 'stub'), '.java')]); run('javac', [...jc, '-classpath', join(T, 'stub'), '-d', join(T, 'cls'), ...all(join(A, 'src'), '.java')]);
+run('java', ['-cp', join(W, 'indir/r8/r8.jar'), 'com.android.tools.r8.D8', '--release', '--min-api', '24', '--lib', LIB, '--classpath', join(T, 'stub'), '--output', join(T, 'dex'), ...all(join(T, 'cls'), '.class')]); run('zip', ['-q', '-j', raw, join(T, 'dex/classes.dex')]);
+
+// ---- signature
+const K = join(W, 'anahtar'), key = join(K, 'kamoda.p12'), pass = join(K, 'sifre.txt'); if (!existsSync(key)) { mkdirSync(K, { recursive: true, mode: 0o700 }); writeFileSync(pass, randomBytes(18).toString('base64url'), { mode: 0o600 }); const p = readFileSync(pass, 'utf8'); run('keytool', ['-genkeypair', '-keystore', key, '-storetype', 'PKCS12', '-alias', 'kamoda', '-keyalg', 'RSA', '-keysize', '4096', '-validity', '12000', '-dname', 'CN=KAMODA', '-storepass:file', pass, '-keypass:file', pass]); if (!p) throw new Error('no password'); }
+rmSync(even, { force: true }); run('zipalign', ['-p', '4', raw, even]); rmSync(out, { force: true }); run('apksigner', ['sign', '--ks', key, '--ks-type', 'PKCS12', '--ks-key-alias', 'kamoda', '--ks-pass', 'file:' + pass, '--min-sdk-version', '24', '--v4-signing-enabled', 'false', '--out', out, even]);
+console.log(run('apksigner', ['verify', '--verbose', '--min-sdk-version', '24', out]).split('\n').filter((l) => /Verif/.test(l)).join('\n')); console.log(out, (statSync(out).size / 1e6).toFixed(1) + ' MB');
