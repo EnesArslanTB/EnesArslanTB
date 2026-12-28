@@ -21,7 +21,7 @@ const TRADERS = {
   b: {
     name: 'Kadir Usta', job: 'Alet, silah, cephane', type: 'gezgin_b', like: 'raider_c',
     deals: [['demir', 40, 'm9', 12, 5], [K, 3, 'fisek', 8, 4], [K, 4, 'mtufek', 10, 4], ['odun', 60, 'ok', 14, 5], [K, 5, 'bomba', 1, 2], ['demir', 100, K, 4, 3], ['celik', 40, K, 5, 2], ['barut', 60, K, 3, 2]],
-    rare: [[K, 9, 'balta', 1, 1], [K, 9, 'kazma', 1, 1], [K, 8, 'pala', 1, 1], [K, 18, 'tabanca', 1, 1], [K, 24, 'cifte', 1, 1], [K, 36, 'mavzer', 1, 1], [K, 16, 'arbalet', 1, 1], [K, 28, 'zirh', 1, 1]],
+    rare: [[K, 9, 'balta', 1, 1], [K, 9, 'kazma', 1, 1], [K, 8, 'pala', 1, 1], [K, 18, 'tabanca', 1, 1], [K, 24, 'cifte', 1, 1], [K, 36, 'mavzer', 1, 1], [K, 48, 'tarama', 1, 1], [K, 16, 'arbalet', 1, 1], [K, 28, 'zirh', 1, 1]],
     wish: [['komur', 120, 4], ['demirc', 120, 5], ['kukurt', 100, 4], ['yaycelik', 3, 5], ['boru', 4, 5], ['demir', 90, 6], ['kemik', 20, 3]],
     first: 'Örsümün başına hoş geldin. Demirin varsa konuşuruz.',
     talk: ['Külcü reisinin boynunda anahtar olur. Kapıyı kırmadan önce onu bul.', 'Santralin nöbetçileri zırhlı. Saçmayla uğraşma, tüfek götür.', 'Taş kapıya üç fıçı barut gider, demir kapıya beş. Hesabını ona göre yap.', 'Fazla silahını söküm makinesine at, parçasından yenisini yaparsın.', 'Kor taşı soğumadan toplanır. Dağ homurdandı mı kazmanı kap, koş.', 'Kütük duvar kurda yeter, Külcüye yetmez. Taşa geç.'],

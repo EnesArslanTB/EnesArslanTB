@@ -1,5 +1,6 @@
 // KORADA – an open world survival game. This file starts everything and runs one frame after the other.
 import * as THREE from 'three';
+import { ITEMS } from './game/items.js';
 import { Gfx, U, early } from './gfx/gfx.js';
 import { initUniforms } from './gfx/uniforms.js';
 import { PRESETS, settings, saveSettings, store } from './core/settings.js';
@@ -68,7 +69,7 @@ G.respawnNodes = () => { const p = G.player.pos; for (const [id, t] of G.combat.
 G.alarm = (p, r, src) => G.ai.hear(p, r, src);
 G.shelter = (p) => { if (G.time - (G.shT || -9) > 0.4) { G.shT = G.time; G.shV = G.build.indoor(p); } return G.shV; };
 G.hold = (a, id) => { // puts an item into the hand of a figure
-  if (id && !a.shown && !a.showItem) id = null; if (a.itemId !== id) { if (a.itemInst !== undefined) G.inst.remove(a.itemInst); a.itemInst = undefined; a.itemId = id; if (id) a.itemInst = G.inst.add(itemKind(G, id), a.pos[0], a.pos[1], a.pos[2], undefined, 1); } if (a.itemInst !== undefined) a.after = () => { const q = [0, 0, 0, 1], p = a.gripAt('r', q); G.inst.place(a.itemInst, p[0], p[1], p[2], q); }; else a.after = null;
+  if (id && !a.shown && !a.showItem) id = null; if (a.itemId !== id) { if (a.itemInst !== undefined) G.inst.remove(a.itemInst); a.itemInst = undefined; a.itemId = id; if (id) a.itemInst = G.inst.add(itemKind(G, id), a.pos[0], a.pos[1], a.pos[2], undefined, 1); } if (a.itemInst !== undefined) a.after = () => { const q = [0, 0, 0, 1], p = a.gripAt(ITEMS[id].held === 'bow' ? 'l' : 'r', q); G.inst.place(a.itemInst, p[0], p[1], p[2], q); }; else a.after = null;
 };
 G.sleepIn = (D) => { const p = G.player, w = G.wx; if (G.ai.danger(p.pos, 34)) { G.ui.toast('Yakında düşman varken uyuyamazsın', 'no'); return; } const night = w.hour > 18.2 || w.hour < 5.4; G.home = [D.x, D.y, D.z]; p.sleep(night ? (30 - w.hour + 0.4) % 24 : 1); G.ui.fade(1, 1.1); setTimeout(() => { if (p.sleepT <= 0) { G.ui.fade(0, 0.8); return; } const h = p.sleepH; w.skip(h); p.food = Math.max(12, p.food - h * 2.4); p.water = Math.max(10, p.water - h * 3); p.hp = Math.min(100, p.hp + h * 7); p.heat = 100; G.time += h * 60; G.emit('slept', h); G.save.now(); }, 2100); setTimeout(() => { p.wake(); G.ui.fade(0, 1.4); }, 3400); };
 G.saveSettings = saveSettings; G.settings = settings; G.store = store;

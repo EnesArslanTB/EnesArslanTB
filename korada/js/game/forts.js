@@ -44,7 +44,7 @@ const PLANS = [
     const D = tower(new Draft(3, 3), 2, 3), L = '102Y 202Y 201Y 100Y 103Y'; D.ceil(3, 2, '10 20').walls(3, 2, L);
     D.base(2, '03 13 23').walls(3, 0, '030W 130D 230W 231P 033P'); D.put('nobetci', 2, 0, 0.1, 0.25, 0, { l: 2, ammo: 20 }).put('sandikb', 0, 3, -0.75, 0.55, Math.PI / 2, { loot: 'us2' }).put('ekim', 2, 3, 0.7, 0.3, 0);
     D.out('ates', -3.1, 8.8).out('fici', 5.4, 2.6); spikes(D, [[-6, 4.6, 0.6], [6.2, 5.6, -0.6], [-2.4, 12, 0.1], [2.8, 12.2, -0.1], [-6.6, -4, 1.5], [6.6, -4, 1.6]]);
-    D.man(1, 0, -0.5, 0.3, 2, 'mavzer').man(2, 3, -0.3, -0.5, 0, 'cifte').walk(-4.4, 7, 'zimba').walk(4.8, 9.5, 'balta').walk(0.6, 11, 'mavzer', { boss: true, r: 14 }); return D;
+    D.man(1, 0, -0.5, 0.3, 2, 'mavzer').man(2, 3, -0.3, -0.5, 0, 'cifte').walk(-4.4, 7, 'zimba').walk(4.8, 9.5, 'balta').walk(0.6, 11, 'tarama', { boss: true, r: 14 }); return D;
   },
 ];
 function tower(D, t, u) { // the house of the two bigger plans: t outer material, u of the core and the doors

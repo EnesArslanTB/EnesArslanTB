@@ -5,10 +5,10 @@ import { loadPack } from '../core/pack.js';
 import { VOLCANO } from '../world/island.js';
 
 // how far away (in metres) a sound has lost half of its loudness
-const REACH = { mavzer: 95, tabanca: 70, zimba: 80, cifte: 90, patla: 130, ulu: 120, boru: 110, dudu: 600, kukre: 42, havla: 26, geyik: 45, mele: 34, bagir: 30, marti: 60, baykus: 45, devril: 38, agacdus: 26, balta: 26, kazma: 28, yikodun: 30, yiktas: 34, yikdemir: 34, zeplin: 85, motor: 26, islik: 60, homur: 14, telsizses: 16, l_ates: 6, l_buhar: 16, l_dere: 9, dalga: 24, sek: 9, vizilti: 4 };
+const REACH = { mavzer: 95, tabanca: 70, zimba: 80, cifte: 90, tarama: 92, patla: 130, ulu: 120, boru: 110, dudu: 600, kukre: 42, havla: 26, geyik: 45, mele: 34, bagir: 30, marti: 60, baykus: 45, devril: 38, agacdus: 26, balta: 26, kazma: 28, yikodun: 30, yiktas: 34, yikdemir: 34, zeplin: 85, motor: 26, islik: 60, homur: 14, telsizses: 16, l_ates: 6, l_buhar: 16, l_dere: 9, dalga: 24, sek: 9, vizilti: 4 };
 const PLAIN = new Set(['gorev', 'ogren', 'bitti', 'boru', 'dudu', 'telsizses', 'gurleme', 'patlama_dag', 'baykus', 'olmaz']); // played at their own pitch every time
 const STEP = { tahta: 's_tahta', metal: 's_metal', tas: 's_tas', sand: 's_sand', grass: 's_grass', leaves: 's_leaves', dirt: 's_dirt', ash: 's_ash', rock: 's_rock', water: 's_water' };
-const TALK = { ulu: 'Kurt uluması', kukre: 'Ayı kükremesi', havla: 'Kurt hırlaması', bagir: 'Bir adam bağırıyor', boru: 'Savaş borusu', dudu: 'Gemi düdüğü', gurleme: 'Dağ gürlüyor', patlama_dag: 'Dağ patladı', islik: 'Gökten bir taş düşüyor', telsizses: 'Telsiz cızırtısı', patla: 'Patlama', mavzer: 'Tüfek sesi', cifte: 'Çifte sesi', tabanca: 'Tabanca sesi', zimba: 'Silah sesi', devril: 'Ağaç devrildi', yikodun: 'Tahta kırıldı', yiktas: 'Taş duvar yıkıldı' };
+const TALK = { ulu: 'Kurt uluması', kukre: 'Ayı kükremesi', havla: 'Kurt hırlaması', bagir: 'Bir adam bağırıyor', boru: 'Savaş borusu', dudu: 'Gemi düdüğü', gurleme: 'Dağ gürlüyor', patlama_dag: 'Dağ patladı', islik: 'Gökten bir taş düşüyor', telsizses: 'Telsiz cızırtısı', patla: 'Patlama', mavzer: 'Tüfek sesi', cifte: 'Çifte sesi', tabanca: 'Tabanca sesi', zimba: 'Silah sesi', tarama: 'Silah sesi', devril: 'Ağaç devrildi', yikodun: 'Tahta kırıldı', yiktas: 'Taş duvar yıkıldı' };
 const R = Math.random;
 
 export class Audio {
@@ -35,8 +35,12 @@ export class Audio {
   levels(now) { if (!this.ctx) return; const S = this.G.settings, t = this.ctx.currentTime, set = (n, v) => (now ? (n.gain.value = v) : n.gain.setTargetAtTime(v, t, 0.05)); this.master.gain.cancelScheduledValues(t); this.master.gain.setTargetAtTime(S.master ** 1.5 * 1.5, t, now ? 0.5 : 0.05); set(this.sfx, S.sfx); set(this.amb, S.sfx); set(this.hands, S.sfx); set(this.mus, S.music ** 1.4 * 1.1); }
   warm() { for (const k in this.raw) this.get(k); }
   get(k) { // decoded clips of one name; starts decoding on first use
-    let b = this.bufs.get(k); if (b) return b; const l = this.raw[k]; if (!l || !this.ctx) return null; b = []; this.bufs.set(k, b);
+    let b = this.bufs.get(k); if (b) return b; if (k === 'tarama') return this.rifle(); const l = this.raw[k]; if (!l || !this.ctx) return null; b = []; this.bufs.set(k, b);
     for (const s of l) this.ctx.decodeAudioData(s.buffer, (a) => b.push(a), () => {}); this.raw[k] = null; delete this.raw[k]; return b;
+  }
+  rifle() { // the automatic rifle: the long rifle's crack cut short over the bark of the small gun
+    const c = this.ctx, a = this.get('mavzer'), z = this.get('zimba'); if (!c || !a || !z || a.length < 3 || z.length < 3) return null; const sr = c.sampleRate, n = Math.floor(sr * 0.62), at = (s, x) => { const i = x | 0; return i + 1 < s.length ? s[i] + (s[i + 1] - s[i]) * (x - i) : 0; }, out = [];
+    for (let v = 0; v < 3; v++) { const b = c.createBuffer(1, n, sr), d = b.getChannelData(0), A = a[v].getChannelData(0), Z = z[v].getChannelData(0), ra = 1.14 + v * 0.03, rz = 0.82 + v * 0.02; for (let i = 0; i < n; i++) { const t = i / sr; d[i] = Math.tanh((at(A, i * ra) * (0.22 + 0.78 * Math.exp(-t / 0.08)) * 0.95 + at(Z, i * rz) * 0.75) * 1.2) * Math.min(1, (0.62 - t) * 12); } out.push(b); } this.bufs.set('tarama', out); return out;
   }
   pick(k) { const b = this.get(k); if (!b?.length) return null; let i = Math.floor(R() * b.length); if (b.length > 1 && i === this.last[k]) i = (i + 1) % b.length; this.last[k] = i; return b[i]; }
   place(p, reach) { // loudness, side and dullness for a sound at p
