@@ -18,6 +18,7 @@ const PIECES = 3000, THINGS = 400, ROWS = 60000, LOOSE = 4000, LONG = 16000, BAT
 const num = (v, a, b, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : d), str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
 const small = 'abcdefghijkmnpqrstuvwxyz23456789'; export const token = (n) => { let s = ''; for (const b of crypto.getRandomValues(new Uint8Array(n))) s += small[b % small.length]; return s; };
 
+const pace = (d) => (d < 60 ? 9 : d < 160 ? 5 : d < HERD ? 3 : d < SEE + 60 ? 1.5 : 0.5); // how often a second one should say where one is, by how near the next player is
 export class Oda {
   constructor(io) { // io: now(), load() -> [[cell, text]], save([[cell, text or null]], [[who, text]]), body(who) -> text or null, hesap(name, key, from) -> { ok, uid, ad, neden, sn }
     this.io = io; this.E = new Map(); this.P = new Map(); this.locks = new Map(); this.dirty = new Set(); this.cells = new Map(); this.mine = new Map(); this.hearths = new Set(); this.loose = new Set(); this.meta = null; this.B = new Map(); this.bd = new Set(); // B: characters of those who are here, bd: which of them are not written yet
@@ -53,8 +54,8 @@ export class Oda {
   much(c) { if (++c.over > 400) { this.close(c); c.kick(4003, 'hiz'); } }
   on_p(c, m, now) { c.send(JSON.stringify(['p', m[1], now])); }
   on_s(c, m) { // where one is and what one does: only for those who can see it
-    c.x = num(m[1], -EDGE, EDGE, c.x); c.y = num(m[2], -200, 900, c.y); c.z = num(m[3], -EDGE, EDGE, c.z); m[1] = c.x; m[2] = c.y; m[3] = c.z; let s = '', best = 1e9; for (const p of this.P.values()) if (p !== c) { const d = Math.hypot(p.x - c.x, p.z - c.z); if (d < best) best = d; if (d < SEE) { p.sees.add(c.pid); p.send((s ||= JSON.stringify(['s', c.pid, ...m.slice(1, 24)]))); } else if (d > SEE + 40 && p.sees.delete(c.pid)) p.send(JSON.stringify(['~', c.pid])); }
-    const hz = best < 60 ? 9 : best < 160 ? 5 : best < HERD ? 3 : best < SEE + 60 ? 1.5 : 0.5; if (hz !== c.hz) { c.hz = hz; c.send(JSON.stringify(['r', hz])); }
+    c.x = num(m[1], -EDGE, EDGE, c.x); c.y = num(m[2], -200, 900, c.y); c.z = num(m[3], -EDGE, EDGE, c.z); m[1] = c.x; m[2] = c.y; m[3] = c.z; c.last = m.slice(1, 24); let s = '', best = 1e9; for (const p of this.P.values()) if (p !== c) { const d = Math.hypot(p.x - c.x, p.z - c.z); if (d < best) best = d; if (d < SEE) { if (p.last && !c.sees.has(p.pid)) { c.sees.add(p.pid); c.send(JSON.stringify(['s', p.pid, ...p.last])); } /* whoever stands still says little: at first sight one is told how they stand */ p.sees.add(c.pid); p.send((s ||= JSON.stringify(['s', c.pid, ...c.last]))); const h = pace(d); if (h > p.hz) { p.hz = h; p.send(JSON.stringify(['r', h])); } } else if (d > SEE + 40 && p.sees.delete(c.pid)) p.send(JSON.stringify(['~', c.pid])); }
+    const hz = pace(best); if (hz !== c.hz) { c.hz = hz; c.send(JSON.stringify(['r', hz])); }
   }
   on_k(c, m) { this.near(c, HERD, ['k', c.pid, ...m.slice(1)]); }
   on_b(c, m) { if (typeof m[1] !== 'string' || m[1].length > BODY || this.B.get(c.uid) === m[1]) return; this.B.set(c.uid, m[1]); this.bd.add(c.uid); }

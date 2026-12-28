@@ -25,7 +25,7 @@ export class Other extends Player { // walks and acts like one's own player, but
   // ---- what is heard
   hear(m) { // x, y, z, clock, yaw, pitch, bits, speed x and z, what is held, blows so far, and what they ride
     const now = this.L.N.link.now(), t = now + ((((m[3] - (now % ROUND)) % ROUND) + ROUND * 1.5) % ROUND) - ROUND / 2, B = this.buf, l = B[B.length - 1], s = { p: [m[0], m[1], m[2]], t, yaw: m[4] || 0, pitch: m[5] || 0, bits: m[6] | 0, vx: m[7] || 0, vz: m[8] || 0, held: m[9] && ITEMS[m[9]] ? m[9] : null, did: m[10] | 0, ride: m[11] || null, more: m.slice(12) }, late = clamp(now - t, 0, 3000);
-    this.late = lerp(this.late, late, late > this.late ? 0.5 : 0.04); if (l) { if (t <= l.t) return; if (s.bits & STILL) B.push({ ...l, vx: 0, vz: 0, t: Math.max(l.t + 1, t - this.gap) }); else if (t - l.t < 2600) this.gap = lerp(this.gap, t - l.t, 0.25); } B.push(s); if (B.length > 30) B.shift(); if (!this.here) this.come();
+    if (this.here) this.late = lerp(this.late, late, late > this.late ? 0.5 : 0.04); /* the first word may be an old one */ if (l) { if (t <= l.t) return; if (s.bits & STILL) B.push({ ...l, vx: 0, vz: 0, t: Math.max(l.t + 1, t - this.gap) }); else if (t - l.t < 2600) this.gap = lerp(this.gap, t - l.t, 0.25); } B.push(s); if (B.length > 30) B.shift(); if (!this.here) this.come();
   }
   come() { this.here = true; this.fresh = true; this.G.mobs.push(this); }
   go() { // out of sight
