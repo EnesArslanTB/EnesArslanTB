@@ -1,0 +1,6 @@
+//# benches and fire
+const P = K.player, o = []; P.spawn(150, 556, 0); await run(0.3); const put = (id, dx, dz) => { const y = K.isl.height(P.pos[0] + dx, P.pos[2] + dz); return K.deploy.add(id, P.pos[0] + dx, y, P.pos[2] + dz, 0); }; for (const id of ['ates', 'firin', 'tezgah1', 'tezgah2', 'sandik', 'nobetci', 'ekim', 'telsiz', 'sokum', 'uyku']) { const D = put(id, 0, -2.1); look(D.use.x, D.use.y, D.use.z); await run(0.25); o.push(document.querySelector('#prompt').innerText.replace(/\n+/g, ' / ')); if (id !== 'ates') K.deploy.remove(D); else { K.deploy.remove(D); } } return o;
+//# dead deer
+const P = K.player; K.ai.spawn('deer', P.pos[0] + 12, P.pos[2] - 5); const m = [...K.mobs].filter((q) => q.kind === 'deer').sort((a, b) => Math.hypot(a.pos[0] - P.pos[0], a.pos[2] - P.pos[2]) - Math.hypot(b.pos[0] - P.pos[0], b.pos[2] - P.pos[2]))[0]; m.hurt(500, { kind: 'mermi', from: P.pos, src: 'player', p: m.pos }); await run(2.5); P.spawn(m.pos[0] + 1.3, m.pos[2] + 0.4, 0); K.inv.sel = 0; await run(0.4); look(m.pos[0], m.pos[1] + 0.25, m.pos[2]); await run(0.3); return { dead: m.dead, prompt: document.querySelector('#prompt').innerText };
+//# trade card
+const c = K.camp; const p = c.men?.[0] || [...K.mobs].find((m) => m.k?.trader); return Object.keys(c).slice(0, 40);

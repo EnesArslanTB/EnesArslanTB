@@ -1,0 +1,394 @@
+# game/notes.js
+{Sağ}: aim. {Sol}: fire. {R}: reload.
+Take it in hand and {solla}. You can also eat it from the inventory.
+Open the campfire, put it in a cooking slot, add wood underneath and light it.
+Right click it in the inventory to wear it.
+Look at a tree and {solla}. Keep hitting the same notch for more wood.
+Look at a rock and {solla}. Keep hitting the same crack for more stone.
+Fit it into the lamp mechanism of the lighthouse {fle}.
+Found in crates, abandoned vehicles and barrels.
+The main material of buildings, campfires and most tools. Also burns as fuel.
+Hit trees, logs and driftwood on the beach with an axe or shovel.
+For stone tools, the smelter and stone walls. With a stone on you, you can also strike sparks to light a torch.
+Hit rocks with a pick or shovel.
+For cloth and rope, and for your first tools.
+Look at tall grass and pick it {fle}.
+Becomes iron in a smelter.
+Open the smelter, put the ore in its slot, add wood as fuel and light it.
+Hit the reddish-brown rocks with a pick.
+Mixed with charcoal it becomes gunpowder.
+Hit the yellow rocks with a pick.
+For gunpowder and steel. Burns longer than wood in a fire.
+Left over from wood burned in a campfire or smelter.
+For iron tools, guns, ammo and iron walls. Also needed to repair trucks and autogyros.
+Smelt ore. Also found in crates, abandoned vehicles and barrels.
+The best rifles and the breaker machine are made of it.
+Made from iron and charcoal at a smith's bench.
+For ammo, bombs and powder kegs.
+Made from charcoal and sulfur at a workbench.
+Works as money in the Trading Camp. Ember charges and signal flares are made of it too.
+Falls from the sky when the mountain growls and glows at night. Break it with a pick and pick it up.
+For bandages, clothing, bedrolls and torches.
+Made from fiber. Also found in suitcases and crates.
+For crossbows, saddles, stake barriers and armor.
+Made from fiber. Also found in crates on the shore.
+For the Ember Hearth, flasks, iron tools and thick clothing.
+Keep hitting an animal you have hunted. A knife gets the most out of it.
+For the smelter, kerosene and first aid kits. Also used to repair trucks.
+Comes from animals you hunt and from barrels.
+Needed to make a bow.
+Comes from animals you hunt.
+For the smith's bench, flashlights and machines. Also used to repair trucks.
+Becomes the barrel of a gun. Also used to repair trucks.
+Becomes the trigger of a gun. Also needed for flashlights, crossbows and harpoon guns.
+Fuel for trucks and autogyros. In a hearth it burns six times longer than wood.
+Look at the vehicle and pour it into the tank {tle}.
+Made from grease and cloth at a workbench. Also found in vehicles and barrels.
+The tool you start with. It cuts trees, breaks rocks and defends you, but slowly. Make an axe and a pick first.
+You have it when you wake up.
+For cutting trees. Gives twice as much wood as a shovel.
+For breaking rocks. Gives stone, iron ore and sulfur.
+The fastest way to cut trees. Gives almost twice as much wood as a stone axe.
+The fastest way to break rocks. Gives almost twice as much stone and ore as a stone pick.
+For skinning animals. Gets the most meat, leather and grease.
+Look at a dead animal and {solla}.
+For building a house: foundations, walls, doors, stairs, roofs. Every part takes wood.
+{Sağ}: choose a part. {Sol}: place it. {R}: turn it.
+Strengthens and repairs your house. Turns wattle walls into log, stone or iron.
+{Sağ}: upgrade menu, and picking up things you placed. {Sol}: repair.
+Lights up the night, warms you a little and keeps wolves away. Also lights campfires.
+Next to a burning fire, or with a stone on you, {solla} to light it.
+Lights the dark far ahead of you. Also works while you drive.
+{Sol} or {T}: switch it on or off.
+Brings distant things six times closer. Look around a base before you go in.
+{Sol}: look, press again to lower.
+Selim offers it at the Trading Camp on some days.
+Goes on a horse that trusts you. The horse can then gallop and carry things in its saddlebag.
+Stand by the horse and put it on {tle}.
+Your first weapon against wolves, boars and bears. You can also throw it.
+{Sol}: stab. {Sağ} held and {sol}: throw.
+The hardest hitting weapon up close. Also good for skinning animals.
+For hunting silently from a distance. Needs arrows.
+Hold {Sol} to draw, let go to shoot. {X}: change the arrow type.
+A silent single-shot gun that hits hard. Needs harpoons, and you can pick up the ones you shot.
+A silent weapon that hits harder than a bow. Needs arrows.
+{X}: change the arrow type.
+A light and quick gun. Needs pistol ammo.
+Hits very hard up close, weaker at a distance. Needs shotgun shells.
+A submachine gun made of scrap. Fires very fast and eats ammo. Needs pistol ammo.
+A long-range rifle that keeps firing. Needs rifle ammo.
+Fire in short bursts, or the barrel climbs into the sky.
+The rifle that reaches furthest and hits hardest. You work the bolt after every shot. Needs rifle ammo.
+Against groups of enemies. Explodes after three and a half seconds and hurts everyone near it.
+{Sol}: throw it, then get away. Can also be dropped from an autogyro.
+For breaking walls and doors. Sticks to what it touches and explodes after seven seconds.
+{Sol}: throw it, then get away.
+For breaking locked doors. One keg for a log door, three for stone, five for iron.
+{Sol}: leave it at the foot of the door and get away within nine seconds.
+Calls the supply airship, which drops a load of guns and ammo. The Ashmen see its smoke too.
+{Sol}: throw it onto open ground.
+Ammo for bows and crossbows. You can pick up most of the arrows you shoot.
+Used on its own while you hold a bow or crossbow.
+Ammo for bows and crossbows. Sets fire to what it hits and lights cold campfires too.
+Choose it with {X} while you hold a bow or crossbow.
+Ammo for harpoon guns and auto harpoons.
+{R} with the gun in hand: load. For an auto harpoon, open it {fle} and put them in.
+Ammo for pistols and staplers.
+{R} with the gun in hand: reload.
+Ammo for automatic rifles and bolt rifles.
+Ammo for shotguns.
+Fills you up a little and quenches some thirst. Horses like them too.
+Look at bilberry bushes and pick them {fle}.
+Fills you up a little. Needed for first aid kits. Horses like them too.
+Look under trees and pick them {fle}.
+Very filling once cooked on a campfire. Horses like them too.
+Found in tall grass and in planter boxes.
+Fills you up and heals a little.
+Cook a wild root on a campfire.
+Cook it on a campfire. Eating it raw costs you health.
+Keep hitting an animal you have hunted.
+Very filling, and it heals you.
+Cook raw meat on a campfire.
+Comes from the nets with buoys out at sea.
+Fills you up and heals you.
+Cook a fish on a campfire.
+Eaten without cooking. Very filling and quenches some thirst.
+Found in crates and abandoned vehicles.
+For carrying water. Holds five drinks when full.
+Look at a lake, stream or rain barrel and fill it {tle}. Take it in hand and {solla} to drink. Sea water is not for drinking.
+Stops bleeding and heals a little.
+Take it in hand, {solla} and wait for it to be wrapped.
+Stops bleeding and restores almost all of your health.
+Sown in a planter box, grows into wild roots.
+Look at a planter box and sow them {fle}. It takes three.
+Come from tall grass and bilberry bushes.
+Keeps your head warm, so you get cold later at night.
+Filters the poison gas of the crater. Don't go down to the crater floor without a mask.
+Ashmen carry it. Selim also offers it at the Trading Camp on some days.
+The clothing that protects best: it takes a third of the damage.
+Headwear of the nomad set. Keeps your head warm and protects a little.
+Cloak of the nomad set and the warmest clothing. Keeps you warm even on the coldest night.
+Footwear of the nomad set. Keeps your feet warm.
+Helmet of the crater set. Filters poison gas and protects your head.
+Body of the crater set. Withstands the heat of lava and reduces damage.
+Boots of the crater set. Withstand the heat of lava and protect your feet.
+Opens the doors of an Ashmen base. Also opens the locked safes in the ruins, but is used up there.
+Look at the door or safe and open it {fle}.
+Defeat the chief who walks around the base and take it from the body.
+Unlocks master recipes.
+Open the Crafting tab near a workbench, pick a locked recipe and press “Learn recipe”.
+Found on tables and in crates among the ruins. Selim offers them too.
+One of the three parts needed to relight the lighthouse.
+Kept under the dome of the observatory.
+Lies on the crater floor. Don't go down without a gas mask.
+Kept in the steam plant, among the guards.
+Cooks food, warms you, lights up the night and keeps wolves away.
+{Sol}: place it. Open it {fle} and add wood and raw meat. Light it {tle}.
+The heart of your house. While it burns, your walls do not decay and nobody else can build around you.
+{Sol}: place it on a foundation. Open it {fle} and add wood.
+Stand near it to make iron tools, gunpowder, clothing and the smelter.
+{Sol}: place it. Near it, open the recipes with {Q}.
+Stand near it to make guns, ammo, armor and steel.
+Turns iron ore into iron.
+{Sol}: place it. Open it {fle} and add wood and ore. Light it {tle}.
+For storing things, 18 slots. What is inside stays even if you die.
+{Sol}: place it. Open it {fle} and drag things in.
+For storing many things, 36 slots. What is inside stays even if you die.
+You can wake up here if you die. Sleep through the night to bring the morning.
+{Sol}: place it. Sleep in it {fle}.
+A sturdier bedroll. You can wake up here if you die, and sleep through the night.
+Fills with fresh water over time. Drink without walking to the lake.
+{Sol}: place it. Drink {fle}, fill your flask {tle}.
+Grows wild roots at home. The harvest gives roots, fiber and new seeds.
+{Sol}: place it. Sow three seeds {fle}, harvest when grown.
+Guards your door: hurts and slows enemies and animals that step on it. Don't step on it yourself.
+{Sol}: place it. {R}: turn it.
+Guards your house: shoots enemies that come close, all by itself.
+{Sol}: place it. Open it {fle} and load harpoons.
+Takes spare tools, weapons and parts apart and returns half their materials.
+{Sol}: place it. Open it {fle} and put things in. Start it {tle}.
+Calls the supply airship once a day. The airship drops guns and ammo nearby.
+{Sol}: place it. Call the airship {fle}.
+Health
+You die when it reaches zero. It slowly recovers while you are fed and warm. Bandages and first aid kits restore it right away.
+Hunger
+Drops over time, faster while you run. At zero you start to lose health. Eat something.
+Drops over time. At zero you start to lose health. Drink from a lake, stream, well or flask. Sea water is not for drinking.
+Body heat
+Drops at night, in the mountains and when you are wet. At zero you lose health. Stay by a fire and dress warmly.
+Armor
+The damage your clothing takes for you. The higher it is, the less bullets and claws hurt.
+Warmth
+How warm your clothing keeps you. The higher it is, the less you freeze at night and in the mountains.
+Left click
+Hit button
+left click
+hit button
+left click
+press the hit button
+Right click
+Aim button
+Hand button
+With the hand button
+with the hand button
+second button
+With the second button
+with the second button
+Reload button
+Ammo button
+Crafting tab
+# game/player.js
+pain
+# game/quests.js
+Shipwreck
+Lighthouse Islet
+Silent Harbor
+Salt Works
+Observatory
+Steam Plant
+Basalt Quarry
+Fallen Airship
+Creek Camp
+Hillside Camp
+Rift Camp
+Ruined Chapel
+Radio Station
+Sulfur Spring
+North Cape
+Ember Crater
+Gull Rock
+Washed ashore
+Your ship sank and the waves threw you onto the black beach. First you have to make it through the night.
+Search the crates on the beach
+Look at a crate and press F. The compass at the top of the screen points to the nearest one.
+Search the vehicles on the old road
+The old road runs around the whole island. Look into the trunks, cabs and beds of abandoned vehicles with F. The compass points to the nearest one.
+Gather wood
+Hit a tree, a log or driftwood on the beach with your shovel. Keep hitting the same notch for more wood.
+Gather fiber from tall grass
+Look at tall grass and press F.
+Break some stone
+Hit the rocks on the ground with your shovel.
+Make a stone axe
+Open the inventory with E and click Stone axe under quick crafting on the right.
+Make a stone pick
+A pick breaks rock twice as fast as a shovel.
+Light a campfire
+Craft it, place it, put wood in and light it with T.
+Cook food on the fire
+Put a wild root, a fish or raw meat on the fire. Tall grass sometimes gives wild roots.
+Four walls
+Wolves and Ashmen roam at night. Build yourself a base.
+Make a builder's sketch
+Take the sketch in hand. Right click opens the list of parts, left click places, R turns.
+Lay a foundation
+Square and triangle foundations snap together edge to edge.
+Put up walls
+Don't forget a doorway on one side.
+Add a ceiling and a door
+Here a ceiling or roof keeps out wolves, not rain.
+Upgrade a part to log with the hammer
+Make a hammer, look at a wall and right click. With enough materials you can also choose stone or iron.
+Lay out a bedroll
+You wake up here if you die. You can also sleep through the night.
+Visit the Trading Camp and make a trade
+Travelers live behind the flagged gate by the road on the south coast. No weapons are drawn there, you trade materials for goods.
+Row to Gull Rock
+South of the island a rock stands in the open sea. Look at a rowboat on the shore, push it into the water with F, get in and row with W.
+Tame a wild horse
+Horses graze on the flats in the south and don't run from you. Give one roots, mushrooms or bilberries with F. Three or four bites win it over.
+Build and light an Ember Hearth
+It stands on a foundation. While it has fuel, your base does not decay.
+Iron and smoke
+Stone tools won't get you across this island. Find what the old expedition left behind.
+Build a workbench
+Standing near it opens new recipes.
+Smelt iron in a smelter
+Reddish-brown rocks give ore, put it into the smelter with fuel.
+Make an iron axe or an iron pick
+Iron tools work twice as fast.
+Discover three ruins
+Follow the distant buildings on the compass. Open the map with Tab.
+Capture an Ashmen base
+The buildings with flags. The chief walking around outside has the key to the doors. Defeat the guards, put out their hearth and the base is yours.
+Repair a broken truck
+Some trucks by the road have a toolbox beside them. Iron, gears, pipe and grease get them running again, and the tank takes kerosene.
+Get the expedition's autogyro into the air
+One stands at the Salt Works, one on Heather Flats, each beside a striped windsock. Repair it with steel, gears, rope, cloth and grease. Speed up on flat ground, then lift off with Space.
+Break something down in a breaker machine
+There is one in the village, the mine, the radio station and the steam plant. It turns spare tools and weapons into iron and parts, and its noise draws attention.
+Find an explorer's page
+On tables and in crates among the ruins. Pages unlock master recipes.
+Gather ember stones during the Mountain's Breath
+When the mountain growls, ember stones fall from the sky. Break them with a pick before they go cold.
+Build a smith's bench
+Rifles, armor and steel are made here.
+The dark lighthouse
+If the lighthouse burns, passing ships will see the island.
+Climb the lighthouse and look at the mechanism
+Lighthouse Islet lies off the southwest coast. The stairs go up inside.
+Take the lighthouse lens from the observatory
+The domed building in the northeast. Ashmen stand guard.
+Take the coil from the Steam Plant
+The guards at the plant are armored and armed.
+Bring down the Ash Ship
+Every two or three days the Ashmen's flying ship circles the island. It hunts you if you hold a weapon. Shoot the engines on its sides or drop bombs on it from an autogyro, and the crates in the wreck are yours.
+Take the ember core from the crater floor
+The crater is full of poison gas, don't go down without a gas mask.
+Fit the three parts into the lighthouse
+With the parts in your bag, press F at the lamp mechanism.
+Light the lamp in the evening and protect the generator
+Every Ashman who sees the light will come. Have ammo and bandages ready.
+Abandoned vehicle
+# game/save.js
+The browser is not keeping your game, your progress is lost when you close the page
+You woke up on the {0} {1} of the island
+shore
+side
+# game/trucks.js
+Truck bed
+Truck
+Broken truck
+Pull onto the road
+Repair
+Needed for repair:
+The truck runs. There is a little fuel in the tank.
+Needs iron to fix the bodywork
+The truck broke down and needs repair again
+The truck is back on the road
+Drive with the stick. The button at the lower right is the handbrake.
+W and S throttle and brake, A and D steer, Space handbrake, left click horn
+The truck is stuck
+The engine took on water
+# game/use.js
+Dead {0}
+Keep hitting it for meat, leather and grease
+Fresh water
+Tall grass
+No room in your bag
+# gfx/textures.js
+out uvec4 o;
+layout(location=0) out uvec4 o;
+# main.js
+(pointer: coarse)
+The graphics card dropped the picture. Close other tabs and reload the page.
+Korada
+The graphics card dropped the picture. Your game is saved and the page is reloading. If it doesn't, reload it yourself.
+Your browser could not start WebGL 2. Try an up-to-date Chrome, Edge or Firefox and turn on hardware acceleration.
+This game needs WebGL 2.
+Loading the island
+Raising mountains
+Growing forests
+Building ruins
+Waking the wolves
+You can't sleep with enemies nearby
+Graphics set to {0} to keep the game smooth
+Something went wrong:
+. Try reloading the page.
+# ui/cover.js
+Main menu
+Continue
+Day {0}, {1}
+Sure? Your old game is deleted
+New game
+Play
+Settings
+Controls and tips
+Credits
+Türkçe
+Quit
+Survive a volcanic island, build your base, relight the dead lighthouse.
+Rebuilding the island.
+# ui/hud.js
+Your condition
+hit dead
+Air {0}%
+Bleeding
+Poison gas
+Cold
+Soaked
+Warming up by the fire
+Your base is decaying, light an Ember Hearth
+Breath
+Horse health
+Fuel
+Hull
+Altitude
+{0} {1}px Jost, sans-serif
+500 13px Jost, sans-serif
+# ui/map.js
+Ember Mountain
+Mirror Lake
+Ember Birch Wood
+Heather Flats
+West Highland
+North Cliffs
+Old Road
+Map
+Zoom in
+Zoom out
+Back to me
+{0}, {1} / {2} places found
+Tap the map: set or remove a marker
+Click the map: set or remove a marker
+To do

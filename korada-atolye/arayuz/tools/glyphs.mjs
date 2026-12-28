@@ -1,0 +1,2 @@
+import fs from 'fs';
+let s = fs.readFileSync('/home/user/EnesArslanTB/korada/js/ui/glyphs.js', 'utf8'); const a = s.indexOf('const P = {'), b = s.indexOf('\n};', a); const P = new Function(s.slice(a, b + 3) + ' return P;')(); fs.writeFileSync('/tmp/claude-0/s/501060920150/scratchpad/dom/canv/glyphs.txt', Object.entries(P).map(([k, v]) => k + '\t' + v).join('\n')); console.log(Object.keys(P).length);

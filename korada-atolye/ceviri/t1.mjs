@@ -1,0 +1,1 @@
+import { load } from './load.mjs'; const p = load('main.js', [], new Set()); console.log(p.order.length, p.order.map((m) => m.rel).join(' ')); let b = 0, f = 0; for (const m of p.order) { b += m.binds.length; f += m.fns.length; } console.log(b, 'names', f, 'functions');

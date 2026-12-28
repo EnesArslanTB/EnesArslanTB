@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf8><style>body{margin:0;background:#000}i{position:absolute;display:block;background-size:1000% 100%;background-repeat:no-repeat}</style><body><script>
+const mk=f=>{const c=document.createElement('canvas');c.width=1440;c.height=144;const x=c.getContext('2d'),d=x.createImageData(1440,144);for(let j=0;j<144;j++)for(let i=0;i<1440;i++){const k=(j*1440+i)*4,q=f(i,j);d.data[k]=q[0];d.data[k+1]=q[1];d.data[k+2]=q[2];d.data[k+3]=255}x.putImageData(d,0,0);return new Promise(r=>c.toBlob(b=>r(URL.createObjectURL(b))))};
+// eight sheets with lines every 24 pixels; show(size, column): one element per sheet
+window.show=async(list)=>{document.body.innerHTML='';const U=[];for(let n=0;n<8;n++)U.push(await mk((i)=>[i%24==n*3?255:0,i%24==n*3+1?255:0,i%24==n*3+2?255:0]));await Promise.all(U.map(u=>{const m=new Image;m.src=u;return m.decode()}));
+let y=2;for(const [s,cx,dy=0] of list){let x=2;for(const u of U){const e=document.createElement('i');e.style.cssText=`left:${x}px;top:${y+dy}px;width:${s}px;height:${s}px;background-image:url("${u}");background-position:${(cx/9*100).toFixed(3)}% 0`;document.body.append(e);x+=s+2}y+=s+4}
+await new Promise(r=>setTimeout(r,400))};
+</script>

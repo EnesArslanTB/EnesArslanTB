@@ -1,0 +1,2 @@
+//# people and zones
+const S = K.sites; return { npcs: S.npcs.slice(0, 20).map((n) => [n.id || n.kind || n.name, n.a?.pos?.map?.((v) => +v.toFixed(1)) || n.pos || [n.x, n.y, n.z]]), zones: JSON.stringify(S.zones).slice(0, 700), crates: S.crates.slice(0, 12).map((c) => [c.kind || c.id, c.x, c.y, c.z]), fires: JSON.stringify(S.fires.slice(0, 6), (k, v) => (typeof v === 'object' && v && k.length > 0 && !Array.isArray(v) ? '{}' : v)).slice(0, 400) };

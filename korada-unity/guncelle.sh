@@ -1,6 +1,6 @@
 #!/bin/sh
 # Copies the current game into the Unity project and packs the project: sh guncelle.sh [out.zip]
-set -e; cd "$(dirname "$0")"; to=Assets/StreamingAssets/korada; rm -rf "$to"; mkdir -p "$to"; cp -R ../korada/index.html ../korada/js ../korada/lib ../korada/css ../korada/data ../korada/tex ../korada/snd ../korada/ui "$to/"
+set -e; cd "$(dirname "$0")"; to=Assets/StreamingAssets/korada; rm -rf "$to"; mkdir -p "$to"; cp -R ../korada/index.html ../korada/basla.js ../korada/js ../korada/js-en ../korada/lib ../korada/css ../korada/data ../korada/tex ../korada/snd ../korada/ui "$to/"
 [ -z "$1" ] || python3 - "$1" <<'P'
 import os, sys, zipfile
 skip = {'Library', 'Temp', 'Logs', 'Obj', 'Build', 'Builds', 'UserSettings'}; out = sys.argv[1]

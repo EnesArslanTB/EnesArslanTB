@@ -1,0 +1,470 @@
+# audio/audio.js
+Wolf howling
+Bear roaring
+Wolf growling
+A man shouting
+War horn
+Ship's whistle
+The mountain rumbles
+The mountain erupts
+A stone falls from the sky
+Radio static
+Explosion
+Rifle shot
+Shotgun blast
+Pistol shot
+Gunshot
+A tree comes down
+Wood breaking
+Stone wall collapsing
+sound could not be loaded
+# core/settings.js
+Low
+Medium
+High
+Very high
+# game/ai.js
+Wolf
+Bear
+Wild boar
+Deer
+Goat
+Ashman
+Exile
+Plant guard
+Ashman chief
+The chief is down and carries the key
+# game/ashship.js
+Ash Ship
+The Ashmen's flying ship is coming from the {0}. Put your weapon away and it will ignore you.
+The Ash Ship lost you
+The Ash Ship has seen you
+Get behind rocks or walls. The engines on its sides are its weak spot.
+One engine is out
+Two engines running
+One of its engines is out
+The Ash Ship is on fire
+It's coming down, get clear!
+The Ash Ship is down
+The crates in the wreck are red hot, let them cool. Ashmen will follow the smoke too.
+Ash Ship crate
+Too hot, wait {0} s
+Open
+The crate is still too hot
+Ash Ship wreck
+# game/boats.js
+Boat chest
+Rowboat
+Push into the water
+Get in
+Resting on the sand
+Fishing net
+Empty
+Haul the net
+Fills again tomorrow
+The net is empty, it fills again tomorrow
+Drifting crate
+Search
+Row with the stick. Push it all the way to go faster.
+W and S row, A and D turn, Shift rows faster
+Slow down first
+Get out
+Open the chest
+The current pushes the boat back to the island
+# game/build.js
+Square foundation
+Triangle foundation
+Wall
+Doorway
+Window wall
+Low wall
+Square ceiling
+Triangle ceiling
+Stairs
+Roof
+Door
+Needs {0} wood
+Too high above the ground
+The ground is too steep
+The water is too deep
+There is a foundation here
+Something is in the way
+No room here
+Step back a little
+There is a door already
+Nothing nearby to attach to
+Already stronger than that
+Not enough materials
+Needs 25 iron
+# game/camp.js
+Granny Zehra
+Food, remedies, wool
+Welcome. No weapons are drawn here, and nobody is sent away hungry.
+Hides, meat, fish: bring what you have, I pay what it is worth.
+Don't spend the night outside. There is a free mattress in the tent, lie down.
+Wolves fear fire. Keep your torch in hand after dark.
+Wild roots grow in the tall grass. Roast them on the embers, they fill you up.
+Ember stones keep my hands warm. That is old age for you, and why I collect them.
+No cold gets through a felt cloak. Heavy, but worth it.
+May it serve you well.
+Use it in good health.
+May it bring you plenty.
+Bless your hands.
+Kadir the Smith
+Tools, weapons, ammo
+Welcome to my anvil. If you have iron, we can talk.
+An Ashman chief wears the key around the neck. Find the chief before you break the door.
+The guards at the plant wear armor. Forget buckshot, take a rifle.
+Three powder kegs for a stone door, five for an iron one. Plan for that.
+Throw spare guns into a breaker machine and build new ones from the parts.
+Ember stones must be gathered before they cool. When the mountain growls, grab your pick and run.
+Log walls stop a wolf, not an Ashman. Move up to stone.
+You will get the feel of it.
+Solid work, don't you worry.
+Keep it dry.
+A fair price.
+Selim
+Vehicle parts, fuel, news
+Is the road clear? You are lucky if you met no Ashmen.
+Some trucks by the road have a toolbox beside them. Find iron, gears, pipe and grease, and they run.
+Don't drive up to the highland without a full tank. There is no kerosene up there.
+The north road is steep. Keep the handbrake ready on the way down.
+The crater is full of gas. Nobody who went in without a mask came back.
+They say the lighthouse lens is in the observatory, under the dome.
+Stay away from places with black flags. Or arm yourself well.
+Safe travels.
+That will come in handy.
+Come by again.
+Done deal.
+Trade
+Guest mattress
+Rest here to pass the night
+Sleep
+Gramophone
+Stop
+Wind up and play
+No weapons in the camp, you slung yours over your shoulder
+That's all for today
+Back tomorrow
+Not enough
+Marked on your map: {0}
+Trading Camp
+# game/combat.js
+Pine
+Broadleaf tree
+Dead tree
+Driftwood log
+Log
+Fallen tree
+Rock
+Basalt column
+Stone vein
+Iron vein
+Sulfur vein
+This belongs to the Ashmen, take the base first
+Look at a building part or an object
+Hit it with an axe or shovel for wood
+Hit it with a pick or shovel for stone
+Hit it with a pick for {0}
+Needs an axe or shovel
+Needs a pick or shovel
+No arrows
+The flask is empty. Fill it at a lake, stream or barrel
+You are not hurt
+Touch it to a fire, or find a stone to strike
+The torch has burned out
+# game/deploy.js
+Needs level ground
+Not in the water
+Not enough room
+Must stand on a foundation
+There is a hearth nearby already
+Pouch
+Ashmen hearth
+Ashmen bed
+Auto harpoon
+It is aiming at you
+Harpoons: {0}
+Campfire
+Put out
+Light
+Warms, cooks, keeps wolves away
+Put wood in and light it
+Smelter
+Turns iron ore into iron
+Ember Hearth
+Add fuel
+Fuel for {0}
+Out of fuel, the base is decaying
+Crafting
+Make iron tools, gunpowder and clothing
+Make guns, ammo, armor and steel
+{0} / {1} slots used
+Rest
+You wake up here if you die
+Rain barrel
+Drink
+The barrel is empty
+No empty flask
+Fill the flask
+Planter box
+Plant seeds
+Harvest
+Growing
+Takes three seeds, gives wild roots
+The roots are ready
+Load
+Harpoons: {0}. Shoots enemies that come close
+Empty, load harpoons
+Start
+Running
+There are parts inside
+Takes items apart and returns half their materials
+Radio
+Call the airship
+Already called today
+Ready. The airship brings guns and ammo
+Add fuel first: wood or charcoal
+Needs 3 seeds
+The Ember Hearth went out, your base has started to decay
+Put in something to take apart first
+The output slots are full, the machine stopped
+Fixed to the ground, cannot be moved
+Empty it first
+# game/events.js
+The light went out when you fell. Try again in the evening.
+New place discovered
+The ember stones are cooling
+The Mountain's Breath
+Ember Mountain is growling. Ember stones will fall soon, get your pick ready.
+Ember stone
+Break it with a pick
+Hit it with a pick, it is too hot to touch
+Raid beaten back
+Don't forget to search the Ashmen's bags.
+The Ashmen have retreated
+Ashmen horn
+{1} raiders are coming for your base from the {0}.
+The airship has already come today, call again tomorrow
+The airship is already on its way
+Airship on its way
+The cargo will land near your base. The Ashmen will see it too.
+They saw the smoke of your flare. The cargo will land here.
+Cargo dropped, follow the orange parachute
+Supply cargo
+The lighthouse is lit
+Warming up
+fit in
+Light the lamp
+Wait for evening
+Examine
+fits into place
+Missing parts:
+The light can only be seen in the dark, wait for evening
+Generator
+Repair (20 iron)
+Condition {0}%
+The lamp is warming up
+Everyone who saw the light is coming. Protect the generator by the door.
+The generator was destroyed. Repairs take a day, try again tomorrow evening.
+{1} Ashmen are coming from the {0}
+Generator {0}%
+The lamp went out
+The lighthouse burned again, for the first time in eleven years.
+Its light was seen forty miles out at sea.
+Toward morning, a ship's whistle sounded on the horizon.
+The island is no longer a dark spot on the charts.
+You can go on living on the island while you wait for the ship.
+Your bag
+Your base
+Marker
+south
+southeast
+east
+northeast
+northwest
+west
+southwest
+# game/flyer.js
+Autogyro luggage
+Autogyro
+Broken autogyro
+Repair
+Fuel {0}%, hull {1}%
+Needed for repair:
+The autogyro is ready to fly. There is a little fuel in the tank.
+Tank {0}% full
+Needs cloth to patch the tears
+Hull {0}%
+Engine out! The rotor lets you down slowly, pick a flat spot
+The autogyro broke down and needs repair again
+The tank is empty, add kerosene
+Speed up and turn with the stick. The up arrow climbs, the down arrow descends.
+W faster, S slower, A and D turn, Space climbs, Shift descends
+Once the propeller spins, speed up on flat ground and lift off with Space
+Fuel {0}%
+Needs repair
+Land first
+Stop first
+Out of fuel! The rotor lets you down slowly
+Out of fuel
+Fuel is low, pick a place to land
+Carry grenades to drop them with left click
+No bombs over the camp
+The wind of the open sea turns you back to the island
+The autogyro fell into the sea. The waves carried it to the nearest shore, it needs repair.
+# game/forts.js
+Heather Post
+Coast Post
+Forest Redoubt
+Steam Redoubt
+East Fort
+Highland Fort
+This is Ashmen ground, take their base first
+Ashmen base. The doors are locked, the chief has the key.
+Locked door
+Close
+Open with the key
+Try it
+The chief has the key. Otherwise use an axe or explosives
+Locked. The chief has the key
+The Ashmen are coming back
+{0} of them are coming to retake the base.
+Ashmen to defeat first: {0}
+Put out the hearth and take the base
+Ashmen nearby: {0}. Defeat them first
+The base is yours
+Doors, chests, walls: all of it. Keep fuel in the hearth so it does not decay.
+# game/horses.js
+Mistral
+Boreas
+Smoke
+Sable
+Cinder
+Squall
+gray
+black
+Wild horse
+Saddlebag
+Saddle up
+Hurt, health {0}%
+No saddle, it only trots
+Trust {0}%
+Give it roots, mushrooms or bilberries to win its trust, then ride it
+{0} horse is yours now
+If your horse is far away, call it with the whistle button
+If your horse is far away, whistle with Z and it comes to you
+{0} is saddled. Hold Shift to gallop.
+You have no horse to call
+{0} is too far away to hear the whistle
+Saddle
+{0} has died
+Ride with the stick, push it all the way to gallop
+Ride with W, it turns where you look. Shift gallops, Space jumps, S stops.
+You need a saddle to gallop
+# game/inventory.js
+Belt
+Bag
+Clothing
+broke
+Needs a workbench nearby
+Needs a smith's bench nearby
+Recipe locked: {0} explorer's pages
+# game/items.js
+Wood
+Stone
+Fiber
+Iron ore
+Sulfur
+Charcoal
+Iron
+Steel
+Gunpowder
+Cloth
+Rope
+Leather
+Grease
+Bone
+Gear
+Pipe
+Steel spring
+Kerosene
+Rusty shovel
+Stone axe
+Stone pick
+Iron axe
+Iron pick
+Sailor's knife
+Builder's sketch
+Hammer
+Torch
+Flashlight
+Binoculars
+Spear
+Machete
+Bow
+Harpoon gun
+Crossbow
+Pistol
+Shotgun
+Stapler
+Automatic rifle
+Bolt rifle
+Grenade
+Ember charge
+Powder keg
+Signal flare
+Ember arrow
+Harpoon
+Pistol ammo
+Rifle ammo
+Shotgun shell
+Bilberries
+Mushroom
+Wild root
+Roasted root
+Raw meat
+Grilled meat
+Fish
+Grilled fish
+Tinned food
+Flask
+Bandage
+First aid kit
+Seeds
+Fisher's beanie
+Gas mask
+Plate armor
+Headscarf and goggles
+Felt cloak
+Wool leg wraps
+Copper helmet
+Crater suit
+Crater boots
+Base key
+Explorer's page
+Lighthouse lens
+Ember core
+Generator coil
+Workbench
+Smith's bench
+Chest
+Large chest
+Bedroll
+Bed
+Stake barrier
+Breaker machine
+Raw material
+Part
+Tool
+Weapon
+Ammo
+Food
+Healing
+Quest
+Placeable
+Wattle
+Quick to build, a kick brings it down.
+Stands up to animals and arrows.
+Basalt masonry. Bullets don't hurt it.
+Riveted iron plate. Only explosives get through.

@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf8><style>body{margin:0;background:#000}i{position:absolute;display:block;background-image:var(--s);background-size:1000% 1600%;background-repeat:no-repeat}</style><body><script>
+// ramp: red = place in x inside the cell, green = place in y; second sheet: single lines
+const mk=f=>{const c=document.createElement('canvas');c.width=1440;c.height=2304;const x=c.getContext('2d'),d=x.createImageData(1440,2304);for(let j=0;j<2304;j++)for(let i=0;i<1440;i++){const k=(j*1440+i)*4,q=f(i,j);d.data[k]=q[0];d.data[k+1]=q[1];d.data[k+2]=q[2];d.data[k+3]=255}x.putImageData(d,0,0);return new Promise(r=>c.toBlob(b=>r(URL.createObjectURL(b))))};
+(async()=>{const a=await mk((i,j)=>[i%144+50,j%144+50,Math.floor(i/144)*20]);const b=await mk((i,j)=>[i%144==71||i%144==20?255:0,j%144==71?255:0,0]);
+document.documentElement.style.setProperty('--a',`url("${a}")`);document.documentElement.style.setProperty('--b',`url("${b}")`);
+let y=4;for(const v of ['--a','--b'])for(const s of [36,58,68,24]){let x=4;for(const [cx,cy] of [[0,0],[1,0],[2,0],[3,0],[4,2],[5,3],[8,7],[9,15]]){const e=document.createElement('i');e.style.cssText=`left:${x}px;top:${y}px;width:${s}px;height:${s}px;background-image:var(${v});background-position:${(cx/9*100).toFixed(3)}% ${(cy/15*100).toFixed(3)}%`;document.body.append(e);x+=s+4}y+=s+4}
+document.title='ok'})()
+</script>

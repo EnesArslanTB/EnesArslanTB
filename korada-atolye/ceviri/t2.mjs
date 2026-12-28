@@ -1,0 +1,4 @@
+import { load } from './load.mjs'; import * as I from './infer.mjs'; import * as Y from './types.mjs'; import { PATCHES, EXTERN, MACROS, HINTS } from './patches.mjs';
+const p = load('main.js', PATCHES, new Set(Object.keys(EXTERN)), MACROS); let t0 = Date.now(); const S = I.infer(p, EXTERN, HINTS); console.log('inferred in', Date.now() - t0, 'ms', S.classes.length, 'classes', S.fns.length, 'functions', Y.stats.unify, 'unify');
+const l = Y.log.filter((x) => !x.note); console.log(l.length, 'clashes'); const by = {}; for (const x of l) { const w = I.W2(x.why); const f = w.split(':')[0]; (by[f] ||= []).push(w + '  ' + x.text.slice(0, 230)); }
+const only = process.argv[2]; for (const f in by) { console.log('==', f, by[f].length); if (!only || f.includes(only)) for (const s of by[f].slice(0, +(process.argv[3] || 6))) console.log('   ', s); }

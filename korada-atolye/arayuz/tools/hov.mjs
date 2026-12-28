@@ -1,0 +1,11 @@
+import http from 'http'; import fs from 'fs'; const D = '/tmp/claude-0/s/501060920150/scratchpad/dom/';
+const post = (p, body) => new Promise((ok, no) => { const r = http.request({ host: '127.0.0.1', port: 7801, path: p, method: 'POST' }, (s) => { let t = ''; s.on('data', (c) => t += c); s.on('end', () => ok(t.trim())); }); r.on('error', no); r.end(body || ''); });
+const at = async (sel, n = 0) => JSON.parse((await post('/eval', `const e=document.querySelectorAll(${JSON.stringify(sel)})[${n}], r=e.getBoundingClientRect(); return [Math.round(r.left+r.width/2), Math.round(r.top+r.height/2)];`)).replace(/ \(\d+ ms\)$/, ''));
+const mv = (p) => post(`/mouse?x=${p[0]}&y=${p[1]}`); const snap = async (n, p) => { await post(`/snap?n=${n}`); if (p) { const f = D + 'snap/' + n + '.json', o = JSON.parse(fs.readFileSync(f, 'utf8')); o.mouse = p; fs.writeFileSync(f, JSON.stringify(o)); } console.log(n, p); };
+const w8 = (ms) => new Promise((r) => setTimeout(r, ms));
+let p = await at('.bag .pk', 3); await mv(p); await w8(400); await snap('1920_hov_slot', p);
+p = await at('.acts button, .roll header button', 0); await mv(p); await w8(400); await snap('1920_hov_btn', p);
+p = await at('.x'); await mv(p); await w8(400); await snap('1920_hov_x', p);
+p = await at('.bag .pk', 1); await mv(p); await post('/mouse?down=left'); let q = await at('.bag .pk', 20); await mv([p[0] + 20, p[1] + 9]); await mv(q); await w8(300); await snap('1920_drag', q); await mv([900, 60]); await w8(300); await snap('1920_drag_out', [900, 60]); await mv(p); await post('/mouse?up=left');
+await post('/eval', `K.ui.shut(); K.ui.show(K.ui.menus); return 1`); await w8(500); p = await at('.menu nav button', 2); await mv(p); await w8(300); await snap('1920_hov_menu', p);
+await post('/eval', `K.ui.shut(); K.ui.openCraft(); return 1`); await w8(500); p = await at('.recs button', 4); await mv(p); await w8(300); await snap('1920_hov_rec', p); p = await at('.recipe .acts .pri'); await mv(p); await w8(300); await snap('1920_hov_pri', p); await post('/key?k=Tab'); await post('/key?k=Tab'); await w8(100); await snap('1920_focus', [5, 5]);

@@ -1,0 +1,7 @@
+export default async ({ key, say, wait, xd, p, shot }) => {
+  const at = async (sel) => { const r = await p.evaluate((s) => { const b = document.querySelector(s).getBoundingClientRect(); return [b.x + b.width / 2 + (window.outerWidth - innerWidth) / 2, b.y + b.height / 2 + (window.outerHeight - innerHeight)]; }, sel); return r.map(Math.round); };
+  const click = async (sel) => { const [x, y] = await at(sel); xd('mousemove', String(x), String(y)); await wait(120); xd('mousedown', '1'); await wait(80); xd('mouseup', '1'); };
+  await say('first page', 100); await click('.cover [data-a=yeni]'); await say('after Oyna', 2500); await key('Escape'); await say('Esc in the game', 2500); console.log('pos', JSON.stringify(await p.evaluate(() => KORADA.player.pos.map(Math.round))));
+  await click('[data-p=kapak]'); await say('Ana menü', 1200); console.log(await p.evaluate(() => document.querySelector('.cover').innerText.replace(/\n+/g, ' / '))); await key('Escape'); await say('Esc on the first page', 900); await click('.cover [data-a=ayar]'); await say('Ayarlar', 900); await key('Escape'); await say('Esc in settings', 900);
+  await click('.cover [data-a=devam]'); await say('Devam et', 2500); console.log('pos', JSON.stringify(await p.evaluate(() => [KORADA.player.pos.map(Math.round), KORADA.title, KORADA.wx.hour.toFixed(2)]))); await key('e'); await say('E', 900); await key('Escape'); await say('Esc in the bag', 1200);
+};

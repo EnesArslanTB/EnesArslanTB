@@ -1,0 +1,2 @@
+//# idle
+const n0 = { ...GLREC.frame }, u0 = GLREC.up; const c0 = { ...GLREC.calls }; for (let i = 0; i < 4; i++) { K.frame(1 / 60); await new Promise((r) => setTimeout(r)); } const c = {}; for (const k in GLREC.calls) { const d = (GLREC.calls[k] - (c0[k] || 0)) / 4; if (d) c[k] = +d.toFixed(1); } return { draws: (GLREC.frame.draws - n0.draws) / 4, unis: (GLREC.frame.unis - n0.unis) / 4, upKB: ((GLREC.up - u0) / 4 / 1024) | 0, progs: GLREC.progs.length, c };

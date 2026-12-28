@@ -1,0 +1,6 @@
+import { load } from './load.mjs'; import * as I from './infer.mjs'; import * as Y from './types.mjs'; import { PATCHES, EXTERN, MACROS, HINTS } from './patches.mjs';
+const p = load('main.js', PATCHES, new Set(Object.keys(EXTERN)), MACROS); const S = I.infer(p, EXTERN, HINTS); const { find, slot, show } = Y; const out = [];
+const walk = (n, m) => { if (!n || typeof n !== 'object') return; if (Array.isArray(n)) { n.forEach((x) => walk(x, m)); return; } if (!n.type) return;
+  if (/Call|New/.test(n.type) && n.arguments.some((a) => a.type === 'SpreadElement')) { const src = m.src, c = src.slice(n.callee.start, n.callee.end); if (!/\.push$/.test(c) && !/^Math/.test(c)) out.push(c.slice(-24) + '(' + n.arguments.map((a) => (a.type === 'SpreadElement' ? '…' + show(a.argument.t || new Y.T()).slice(0, 40) : '·')).join(',') + ')  ' + (n.cf ? show(n.cf).slice(0, 80) : n.lib ? n.lib.ps.join(',') : '-') + '  ' + m.rel + ':' + n.loc.start.line); }
+  for (const k in n) if (!['loc', 'b', 'sc', 'scope', 'mod', 'type', 'info', 'ft', 't', 'ms', 'cf', 'r', 'o', 'rt', 'lib', 'hold', 'fret', 'cls', 'ta', 'tb'].includes(k)) walk(n[k], m); };
+for (const m of p.order) if (!m.extern) walk(m.ast, m); console.log(out.join('\n'));

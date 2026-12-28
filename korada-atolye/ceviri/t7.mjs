@@ -1,0 +1,6 @@
+// what is still open after the inference: how many places have no type
+import { load } from './load.mjs'; import * as I from './infer.mjs'; import * as Y from './types.mjs'; import { PATCHES, EXTERN, MACROS, HINTS } from './patches.mjs';
+const p = load('main.js', PATCHES, new Set(Object.keys(EXTERN)), MACROS); const S = I.infer(p, EXTERN, HINTS); const { find, slot, show } = Y;
+let n = 0, u = 0, a = 0; const l = []; for (const m of p.order) if (!m.extern) for (const b of m.binds) { if (b.kind === 'import' || b.kind === 'class') continue; n++; const t = find(slot(b.slot).t); if (!t.k) { u++; if (b.refs) l.push(`${m.rel}:${b.node.loc.start.line} ${b.name} (${b.kind}) ${show(t)}`); } if (t.k === 'any') { a++; l.push(`ANY ${m.rel}:${b.node.loc.start.line} ${b.name} (${b.kind})`); } }
+for (const c of S.classes) for (const [k, e] of c.mem) { if (e.kind === 'method') continue; n++; const t = find(slot(e.slot).t); if (!t.k || t.k === 'any') { u++; l.push(`${c.name}.${k} ${show(t)}`); } }
+console.log(n, 'places', u, 'open', a, 'any'); console.log(l.slice(0, +(process.argv[2] || 200)).join('\n')); console.log([...S.classes].filter((c) => c.synth && !c.gone).map((c) => c.name + ': ' + c.kids.map((k) => k.name) + ' | ' + [...c.mem.keys()]).join('\n'));

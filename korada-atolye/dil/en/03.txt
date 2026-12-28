@@ -1,0 +1,366 @@
+# ui/menus.js
+Walk
+Mouse
+Look
+Hit, shoot, place
+Aim, open the menu
+Take, open, use, get in
+Second action, flashlight
+Inventory
+Run
+Space
+Jump, swim up
+Crouch, dive
+Reload, turn a part
+Change the ammo type
+Choose from the belt
+Journal, quests
+See yourself from outside
+In a truck: W A S D
+Throttle, brake, steering
+In a truck: Space
+Handbrake
+In a truck: left click
+Horn
+In an autogyro: Space, Shift
+Climb, descend
+In an autogyro: left click
+Drop a grenade
+Whistle for your horse
+On a horse: Shift
+Gallop
+On a horse: Space
+Jump over obstacles
+Drop what you hold
+Esc
+Close the open window, pause the game
+Hit the same notch again and again and trees and rocks give more material.
+With the builder's sketch in hand, right click opens the list of parts. With the hammer in hand, right click a part to upgrade it to log, stone or iron.
+There are still supplies in the trunks, cabs and beds of the vehicles on the old road. Hit them with a pick, an axe or a hammer and you also get iron from the bodywork.
+Trucks with a toolbox beside them can be repaired. 80 iron, 5 gears, 2 pipes and 10 grease are enough. The bed behind the tailgate carries your things.
+Buildings with flags are Ashmen bases. The chief walks around outside and carries the key. Without the key, leave a powder keg at the foot of the door.
+Put out the hearth of an Ashmen base and the whole building is yours. If you empty its chests and leave, they settle there again after a while.
+Throw spare weapons and tools into a breaker machine: half of their materials come back. There is one in the village, the mine, the radio station and the steam plant.
+The Trading Camp on the south coast road is safe. No weapons are drawn there, and animals and Ashmen stay away. Turn spare goods into ember stones, and ember stones into guns, medicine or news that is marked on your map.
+The traders renew their goods every morning. Bring what they want most and they pay almost double.
+Deer, goats and horses don't run when you come close. Hit one and the whole herd runs, so try to bring your prey down with the first strike.
+Wild horses graze on the flats. Walk up to one and give it roots, mushrooms or bilberries. After three or four bites it trusts you.
+You can ride without a saddle, but the horse only trots. Make a saddle at a workbench and it gallops and carries things in its saddlebag.
+Every time you start or die, you wake up in another corner of the island. Lay out a bedroll or a bed and you can choose to wake up there instead.
+Light a fire at night: it cooks, warms you and lights up the surroundings. You can light your torch from it.
+The Ember Hearth is the heart of your base. While it has fuel, your walls do not decay.
+If you are outside when the mountain growls, look up. Ember stones go cold within a few minutes.
+Rowboats lie on the shores. Push one into the water with F, get in and row with W. The nets with buoys hold new fish every day, and crates drift further out.
+The expedition's autogyros stand beside striped windsocks. Once repaired, they fly you over the island. Even if the engine dies, the rotor lets you down slowly.
+The Ash Ship comes after the third day. It ignores you if you hold no gun or bow. If it sees you, get behind walls. Silence the engines on its sides and it falls, leaving three crates in its wreck.
+Click the map to set a marker. The compass shows its direction and distance too. Click it again to remove it.
+The automatic rifle is made at a smith's bench, but only the third explorer's page unlocks its recipe. The chiefs of the iron forts carry the same rifle. Hold the trigger and the barrel climbs, so fire in short bursts.
+We came by airship. The sand here is warm to the touch. The smoke over the mountain swells and sinks as if it were breathing. We call it the Mountain's Breath.
+May 3
+The stones that fall from the sky stay hot for hours. A piece no bigger than a palm keeps a lamp burning all night. We call them ember stones.
+The plant is finished, steam hums in the pipes. This evening we lit the lighthouse with an ember core for the first time. They saw it from forty miles away.
+August 9
+According to the observatory's log, the breaths are coming more often. Before each one the ground trembles for some twenty seconds. The wolves hear it before we do.
+When the wages stopped coming, half of the quarry workers went up the mountain. They paint their faces with ash. They call themselves the Ashmen.
+The Ashmen want the lighthouse dark. They believe that if a ship comes, the ember stones will be taken from them. I can't quite be angry with them.
+November 4
+Tonight I took out the lens and hid it in the observatory. The coil is in the plant, right under the eyes of the guards. The core they carried back to where it came from, the crater.
+November 11
+The air is heavy on the crater floor. Nobody without a mask lasted longer than three minutes. Don't go straight down the slope, walk across it.
+November 30
+The airship that came to fetch us was caught in a breath and did not even make it to the lake. Those who are left moved into the empty houses at the harbor.
+December 8
+If the lighthouse burns, they will all run to the light. The generator has to stand by the door, the cable reaches no further. Whoever lights it should have ammo and bandages ready.
+December 14
+The paper from the tide gauge on Gull Rock came today. An hour before every breath the sea draws back by a hand's width, then returns. The island breathes not only through the mountain but through the sea floor too.
+Undated
+To whoever finds this book: the island is not a bad place, it only sleeps lightly. Don't let your fire go out.
+The game
+KORADA is an original game. Its island, story, rules, interface, music and sounds were made for it.
+Vehicles on the road
+“Burnt Car” robertmasiboda, “Car Old” Jeferson Porto Bergmam, “Rusted alfa romeo old car” mimekiru, “1938 Vairogs V8 flatbed truck (Ford based)” Libau Media, “Ford Model B Pickup” Batuhan13, “M725 Military Ambulance” Renafox, “Old Military Truck” Akbar.Shariff: Sketchfab, CC BY 4.0. “Old Car Wreck” Renafox: Sketchfab, CC BY-NC 4.0, non-commercial use only. The models were simplified and their paint aged.
+Animals and trees
+“bear anim” blam, “animated low poly deer game ready” creosine, “лошадь horse” Paleo Modelist, “Pine tree” Andriy Shekh, “Tree Animate” Node_λrt: Sketchfab, CC BY 4.0. “Wolf with Animations” 3DHaupt: Sketchfab, CC BY-NC-SA 4.0, non-commercial use only. All were adapted to the game.
+Main character
+A model provided by the owner of the game. Its license must be checked before publishing elsewhere.
+Poly Haven
+Source of the textures and some of the object models, CC0.
+MakeHuman community
+Bodies of the Ashmen and the guards, CC0.
+Quaternius
+Human movements, CC0.
+Mesh2Motion
+Walk and gallop of the horse, CC0.
+Sound recordings
+CC0 recordings from OpenGameArt: Tabasco, kurt, TinyWorlds, qubodup, Independent.nu, Fantozzi, jasinski, transitking, kheetor, jordan4ibanez, AntumDeluge, pauliuw, PagDev, isaiah658, Wolfgang_, Luke.RUSTLTD, thebardofblasphemy, Nocturnal_Vanguard, rubberduck, SpringySpringo, zer0_sol, artisticdude, NenadSimic. The music was made for this game.
+Jost typeface
+Owen Earl, SIL Open Font License 1.1.
+three.js and meshoptimizer
+MIT license.
+A bullet stopped you.
+You took too many blows.
+The teeth caught up with you.
+You fell from a height.
+You breathed in too much poison gas.
+You ran out of air and drowned.
+Hunger used up your strength.
+You collapsed from thirst.
+The cold put you to sleep.
+You lost too much blood.
+Lava does not forgive.
+You were caught in the explosion.
+You ran into the stakes.
+You were caught under a falling tree.
+What you ate was no good.
+{0} h {1} min
+Paused
+Back to the game
+What does it do?
+Quit the game
+Controls
+Tips
+Graphics
+Shadow and texture detail change when the page is reloaded.
+Right now {0} frames per second.
+Difficulty
+Easy
+Normal
+Hard
+Field of view
+Mouse speed
+Main volume
+Music
+Effects
+Adjust the resolution to stay smooth
+Camera sways while walking
+Invert vertical look
+Show the character from outside
+Show important sounds as text
+Time played
+Distance walked
+Places found
+Ashmen and animals defeated
+Deaths
+The game is saved every forty seconds {8}.
+evening
+day
+in this browser
+Journal
+side quest
+The expedition's notebook
+Pages of the old expedition lie on tables among the ruins. The ones you find can be read here.
+You died
+You didn't make it.
+Day {0}. Your things are in a bag where you fell, you can get them back within 40 minutes.
+Wake up somewhere else
+In a random corner of the island, with a rusty shovel
+Days: {0}, {1}, {2} km traveled, deaths: {3}
+Keep playing
+on big
+Hit
+Aim
+Jump
+Crouch
+Use
+Menu
+Second action
+Change the view
+Call your horse
+translate({0}px,{1}px)
+Drop a bomb
+Climb
+Descend
+# ui/panels.js
+Head
+Face
+Feet
+To cook
+Ready
+Ore
+Output
+Harpoons
+To break down
+All
+Food and healing
+Materials
+Guide
+Sort
+.tabs button
+Heat
+Tap: select. Hold and drag: move. Double tap: quick transfer.
+Hover: what it does
+Right click: quick transfer
+Drag: move
+Drag outside: drop
+Wear
+Take off
+Split
+Drop
+Breaks into
+nothing
+Yields:
+You can put in tools, weapons, ammo, clothing and machine parts.
+Take the output
+Take all
+Put in what fits
+Breaking down: {0}, {1}%
+Stopped. Its noise can be heard when it runs.
+Empty. Put in what you want to take apart.
+Out. It lights by itself when you add fuel.
+Out. Add fuel and light it.
+Burning, fuel for {0}
+Burning
+{1}, cancel
+Quick crafting
+All recipes
+Tap one to make it.
+Click one to make it right away.
+You have no materials yet. Gather wood, stone and fiber.
+In progress
+You are at a smith's bench
+You are at a workbench
+No workbench nearby
+Needs
+You have
+Learn recipe ({1} pages, you have {2})
+Less
+More
+Max
+Craft, {0} s
+Nothing in the queue
+Click an item to read what it does.
+You have {0}.
+You have none.
+Show in crafting
+The queue is full
+The flask is empty
+# ui/sheets.js
+Every building stands on it.
+A triangle with equal sides, for towers and corners.
+Closes one side.
+Holds a door.
+Lets you see out and shoot arrows.
+Cover and railing.
+Also the floor of the next story.
+The ceiling of triangular rooms.
+Leads one story up.
+A sloped roof, nothing can be built on it.
+Goes into a doorway, opens with F.
+You carry {0} wood. R turns the part while you place it.
+Minus
+Digit
+{0} wood, you have {1}
+Upgrade
+That didn't work
+Parts upgraded: {0}
+This part can't be turned
+{2}, {3}% intact
+Current
+Weaker
+You have {0}
+.all span
+Upgrade all connected parts of this kind ({0})
+{4}Break down
+Repair, {0} {1}
+Undamaged
+{0}Bars, 25 iron
+{0}Turn
+# ui/tip.js
+Made by hand
+Made at a workbench
+Made at a smith's bench
+all building parts
+stone walls
+iron walls
+truck repair
+{0} and {1} more
+Damage
+On trees
+On rock
+Magazine
+Warmth
+Gas
+filtered
+Lava heat
+withstands
+Burns
+Condition
+How to use it
+Needed for
+, makes {0}
+Where to find it
+# ui/trade.js
+Most wanted today
+Today only
+On offer
+Bought for ember stones
+Trade
+I marked it on your map. Don't go alone.
+News of a place
+Marked on your map
+You have {1} ember stones
+New goods every morning.{0}
+Shift and click makes five trades at once.
+# ui/ui.js
+Click the screen to play
+W A S D walks, F takes and opens, E inventory, Tab map. Esc pauses.
+(any-pointer: fine)
+Your ship sank and the sea threw you onto the {0} shore of the island. Start with the crates on the beach.
+Day {0}
+Press C to crouch. Ctrl and W together close the tab
+# world/camp.js
+TRADING CAMP
+Your flask is full
+You carry no flask
+# world/cars.js
+Burnt car
+Search the trunk
+Search inside
+Rusty car
+Old convertible
+Look under the seats
+Wrecked car
+Abandoned truck
+Search the cab
+Old pickup
+Field ambulance
+Open the back door
+Army truck
+No iron left to strip here
+Vehicle stripped
+# world/island.js
+Open Sea
+Black Beach
+Pine Forest
+Ash Slopes
+East Highland
+# world/marti.js
+Keeper's bed
+# world/sites.js
+Washed-up crate
+Old crate
+Ammunition crate
+Tool chest
+Medicine cabinet
+Roadside crate
+Suitcase
+Trunk
+Car interior
+Cab
+Locked safe
+You can't build inside the camp
+You can't build inside these ruins
+You can't build on the road
+Locked. The keys that Ashmen chiefs carry fit it
+Lamp mechanism
+Old workbench
+Well
+# world/village.js
+Vegetable patch
+Dig up roots
+Freshly dug
+Dug up not long ago, wait for it to sprout
+# world/weather.js
+Night
+Evening
+Day

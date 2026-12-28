@@ -1,0 +1,20 @@
+// Runs the C# game without Unity. play.dll [gpu=null|gles] [size=1280x720] [frames=n] …
+using System; using System.Collections.Generic; using System.Diagnostics; using System.IO; using System.Linq; using System.Threading; using Korada; using Korada.Dom; using Korada.Three; using Korada.Three.Host;
+static class P {
+  const string A = "/home/user/EnesArslanTB/korada-unity/Assets/Korada/", W = "/home/user/EnesArslanTB/korada/", B = "/tmp/claude-0/s/501060920150/scratchpad/port/";
+  static readonly Dictionary<string, int> seen = new Dictionary<string, int>(); static int faults;
+  static void Fault(string where, Exception e) { while (e is AggregateException a && a.InnerException != null) e = a.InnerException; if (e is System.Reflection.TargetInvocationException t && t.InnerException != null) e = t.InnerException; faults++; string at = string.Join("\n", (e.StackTrace ?? "").Split('\n').Where(l => !l.Contains("System.")).Take(9)); string k = e.GetType().Name + at; seen.TryGetValue(k, out int n); seen[k] = n + 1; if (n == 0 && seen.Count < 14) Console.WriteLine($"!! {where}: {e.GetType().Name}: {e.Message}\n{at.Replace("/home/user/EnesArslanTB/korada-unity/Assets/Korada/", "").Replace(B + "out/", "")}"); }
+  static int Main(string[] args) {
+    Thread.CurrentThread.CurrentCulture = System.Globalization.CultureInfo.GetCultureInfo("tr-TR"); // as on the player's computer
+    var o = args.Select(a => a.Split('=', 2)).ToDictionary(a => a[0], a => a.Length > 1 ? a[1] : "1"); string O(string k, string d) => o.TryGetValue(k, out var v) ? v : d; var z = O("size", "1280x720").Split('x').Select(int.Parse).ToArray(); int w = z[0], h = z[1];
+    Files.From(W, B + "cache"); Store.folder = O("store", B + "store"); Host.soundFile = f => File.ReadAllBytes(A + "Resources/ses/" + f + ".bytes"); Host.onLog = s => Console.WriteLine("   " + s); Host.args.Set("test").Set("log"); foreach (var kv in o) Host.args.Set(kv.Key, kv.Value); if (O("test", "1") == "0") { Host.args = new Args().Set("log"); }
+    double clock = 0; Host.clock = () => clock; var doc = new Document(); doc.Resize(w, h); doc.Load(File.ReadAllText(W + "index.html")); doc.AddCss(File.ReadAllText(W + "css/ui.css")); foreach (var f in Directory.GetFiles(A + "Resources/yazi", "*.bytes")) doc.LoadFonts(File.ReadAllBytes(f)); if (Directory.GetFiles(A + "Resources/yazi", "*.bytes").Length == 0) doc.LoadFonts(File.ReadAllBytes("/tmp/claude-0/s/501060920150/scratchpad/dom/fnt/jost.bytes")); Host.document = doc; Web.Use(doc);
+    IGpu gpu; if (O("gpu", "null") == "gles") gpu = new GpuGles(w, h) { Strict = false }; else gpu = new NullGpu(); Host.gpu = gpu; var sw = Stopwatch.StartNew(); long T() => sw.ElapsedMilliseconds;
+    try { foreach (var f in Modules.All) { try { f(); } catch (Exception e) { Fault("init " + f.Method.DeclaringType.Name, e); } } } catch (Exception e) { Fault("init", e); return 1; } Console.WriteLine($"{T()} ms: modules"); var boot = GameMain.boot(); int N = int.Parse(O("frames", "300")), ready = -1; double dt = 1 / 60.0; long worst = 0, sum = 0; int n = 0;
+    for (int i = 0; i < 100000; i++) {
+      long a = T(); clock += dt * 1000; try { Host.Tick(); } catch (Exception e) { Fault("host", e); } gpu.BeginFrame(); try { doc.Tick(dt); } catch (Exception e) { Fault("tick", e); } gpu.EndFrame(); try { doc.Render(); } catch (Exception e) { Fault("ui", e); } long b = T() - a;
+      if (boot.IsFaulted) { Fault("boot", boot.Exception); break; } if (boot.IsCompleted && ready < 0) { ready = i; Console.WriteLine($"{T()} ms: ready, picture {i}"); } if (ready >= 0) { n++; sum += b; worst = Math.Max(worst, b); if (n >= N) break; } else { if (T() > 60000) { Console.WriteLine("too slow"); break; } Thread.Sleep(1); }
+    }
+    Console.WriteLine($"{T()} ms: {n} pictures, {(n > 0 ? sum / (double)n : 0):0.00} ms each, worst {worst}, {faults} faults of {seen.Count} kinds"); foreach (var s in seen.OrderByDescending(s => s.Value).Take(14)) Console.WriteLine(s.Value + " x " + s.Key.Split('\n')[0]); return faults > 0 ? 2 : 0;
+  }
+}

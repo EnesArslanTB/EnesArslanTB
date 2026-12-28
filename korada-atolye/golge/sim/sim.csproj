@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><LangVersion>latest</LangVersion><Nullable>disable</Nullable><AllowUnsafeBlocks>true</AllowUnsafeBlocks><DefineConstants>UNITY_EDITOR</DefineConstants><InvariantGlobalization>true</InvariantGlobalization><EnableDefaultCompileItems>false</EnableDefaultCompileItems><SatelliteResourceLanguages>en</SatelliteResourceLanguages><NoWarn>CS1718;CS0649;CS0169;CS0067;CS0660;CS0661</NoWarn></PropertyGroup>
+  <ItemGroup><PackageReference Include="Silk.NET.Direct3D11" Version="2.22.0" /><PackageReference Include="Silk.NET.DXGI" Version="2.22.0" /></ItemGroup>
+  <ItemGroup>
+    <Compile Include="/home/user/EnesArslanTB/korada-unity/Assets/Korada/Core/*.cs;/home/user/EnesArslanTB/korada-unity/Assets/Korada/Engine/Data/Json.cs;/home/user/EnesArslanTB/korada-unity/Assets/Korada/Engine/Three.cs;/home/user/EnesArslanTB/korada-unity/Assets/Korada/Engine/Renderer.cs;/home/user/EnesArslanTB/korada-unity/Assets/Korada/Engine/Unity/*.cs;/home/user/EnesArslanTB/korada-unity/Assets/Korada/Engine/Unity/Editor/*.cs;../gles/*.cs;../replay/Replay.cs;Main.cs;Synth.cs;Unity.cs;Editor.cs;Dx.cs;Enums.cs" />
+  </ItemGroup>
+</Project>

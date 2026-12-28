@@ -1,0 +1,4 @@
+const { ITEMS, RECIPES } = await import('/home/user/EnesArslanTB/korada/js/game/items.js'); const { NOTES, words } = await import('/home/user/EnesArslanTB/korada/js/game/notes.js');
+const a = Object.keys(ITEMS), b = Object.keys(NOTES); console.log(a.length, b.length, 'without note', a.filter((x) => !NOTES[x]), 'note without item', b.filter((x) => !ITEMS[x]));
+for (const id of a) { const t = ITEMS[id]; if (!t.d || t.d.length < 12) console.log('short', id); for (const pad of [0, 1]) for (const x of [t.d, t.u, t.w]) if (/[{}]/.test(words(x, pad))) console.log('brace', id, x); if (!t.w && !RECIPES.some((r) => r.id === id)) console.log('nowhere', id); if (/—/.test(t.d + t.u + t.w)) console.log('dash', id); }
+console.log(words(ITEMS.ates.u, 0), '|', words(ITEMS.ates.u, 1)); console.log(words(ITEMS.mizrak.u, 0), '|', words(ITEMS.mizrak.u, 1));

@@ -1,0 +1,1231 @@
+# audio/audio.js
+Kurt uluması
+Ayı kükremesi
+Kurt hırlaması
+Bir adam bağırıyor
+Savaş borusu
+Gemi düdüğü
+Dağ gürlüyor
+Dağ patladı
+Gökten bir taş düşüyor
+Telsiz cızırtısı
+Patlama
+Tüfek sesi
+Çifte sesi
+Tabanca sesi
+Silah sesi
+Ağaç devrildi
+Tahta kırıldı
+Taş duvar yıkıldı
+ses yüklenemedi
+# core/settings.js
+Düşük
+Orta
+Yüksek
+Çok yüksek
+# game/ai.js
+Kurt
+Ayı
+Yaban domuzu
+Geyik
+Keçi
+Külcü
+Sürgün
+Santral nöbetçisi
+Külcü reisi
+Reis düştü, anahtar üstünde
+# game/ashship.js
+Kül Gemisi
+Külcülerin uçan gemisi {0} tarafından geliyor. Silahını elinden bırakırsan seni umursamaz.   ## yon(a)
+Kül Gemisi izini kaybetti
+Kül Gemisi seni gördü
+Kayaların ya da duvarların ardına geç. İki yandaki motorları zayıf yeridir.
+Bir motoru sustu
+İki motoru çalışıyor
+Motorlarından biri sustu
+Kül Gemisi tutuştu
+Düşüyor, altından çekil!
+Kül Gemisi düştü
+Enkazdaki sandıklar kızgın, soğumalarını bekle. Dumanı gören Külcüler de gelir.
+Kül Gemisi sandığı
+Kızgın, {0} sn bekle   ## Math.ceil(HOT - w.t)
+Aç
+Sandık daha soğumadı
+Kül Gemisi enkazı
+# game/boats.js
+Kayık sandığı
+Kayık
+Suya it
+Bin
+Kumda duruyor
+Balık ağı
+Boş
+Ağı çek
+Yarın yine dolar
+Ağ boş, yarın yine dolar
+Sürüklenen sandık
+Ara
+Çubukla kürek çek. Sonuna kadar itersen hızlanırsın.
+W ve S kürek, A ve D dönüş, Shift hızlı çeker
+Önce yavaşla
+İn
+Sandığı aç
+Akıntı kayığı adaya geri itiyor
+# game/build.js
+Kare temel
+Üçgen temel
+Duvar
+Kapı boşluğu
+Pencereli duvar
+Alçak duvar
+Kare tavan
+Üçgen tavan
+Merdiven
+Çatı
+Kapı
+{0} odun gerek   ## PIECE_COST[type]
+Zemin fazla yüksek
+Zemin fazla eğimli
+Su fazla derin
+Burada temel var
+Bir şey engelliyor
+Yer dolu
+Biraz geri çekil
+Kapı zaten var
+Yakında bağlanacak bir yer yok
+Zaten daha sağlam
+Malzeme eksik
+25 demir gerek
+# game/camp.js
+Zehra Nine
+Yiyecek, şifa, yün
+Hoş geldin. Burada silah çekilmez, aç gelen de boş çevrilmez.
+Deri, et, balık, ne getirirsen değerini veririm.
+Geceyi dışarıda geçirme. Çadırda boş bir döşek var, uzan.
+Kurt ateşten çekinir. Hava kararınca meşaleni elinden bırakma.
+Uzun otların arasında yumru çıkar. Közde pişir, tok tutar.
+Kor taşı elimi ısıtıyor. Yaşlılık işte, ondan topluyorum.
+Kepeneğin içine soğuk işlemez. Ağırdır ama değer.
+Hayrını gör.
+Güle güle kullan.
+Bereketli olsun.
+Eline sağlık.
+Kadir Usta
+Alet, silah, cephane
+Örsümün başına hoş geldin. Demirin varsa konuşuruz.
+Külcü reisinin boynunda anahtar olur. Kapıyı kırmadan önce onu bul.
+Santralin nöbetçileri zırhlı. Saçmayla uğraşma, tüfek götür.
+Taş kapıya üç fıçı barut gider, demir kapıya beş. Hesabını ona göre yap.
+Fazla silahını söküm makinesine at, parçasından yenisini yaparsın.
+Kor taşı soğumadan toplanır. Dağ homurdandı mı kazmanı kap, koş.
+Kütük duvar kurda yeter, Külcüye yetmez. Taşa geç.
+Elin alışsın.
+Sağlam maldır, merak etme.
+Kuru yerde sakla.
+Hakkını verdin.
+Selim
+Araç parçası, yakıt, haber
+Yol temiz mi? Külcülere denk gelmediysen şanslısın.
+Yol kenarında alet çantası duran kamyonlar var. Demir, dişli, boru ve yağ bul, yürür.
+Depoyu doldurmadan yaylaya çıkma. Orada gaz bulamazsın.
+Kuzey yolu dik. İnişte el frenini hazır tut.
+Krater gaz dolu. Maskesiz inen geri çıkmadı.
+Fenerin merceği rasathanede diyorlar, kubbenin altında.
+Kara bayraklı yerlerden uzak dur. Ya da iyi silahlan.
+Yolun açık olsun.
+İşine yarar.
+Yine uğra.
+Tamamdır.
+Takas et
+Misafir döşeği
+Dinlenip geceyi geçirebilirsin
+Uyu
+Gramofon
+Durdur
+Kur ve çal
+Kampta silah çekilmez, elindekini omzuna astın
+Bugünlük tamam
+Yarın yine gelir
+Yetmiyor
+Haritana işlendi: {0}   ## PLACES[s]
+Takas Kampı
+# game/combat.js
+Çam
+Yapraklı ağaç
+Kuru ağaç
+Sahil tomruğu
+Kütük
+Devrik ağaç
+Kaya
+Bazalt sütun
+Taş damarı
+Demir damarı
+Kükürt damarı
+Bu Külcülerin, önce üssü al
+Bir yapı parçasına ya da eşyaya bak
+Balta ya da kürekle vur, odun çıkar
+Kazma ya da kürekle vur, taş çıkar
+Kazmayla vur, {0} çıkar   ## ITEMS[id].name.toLocaleLowerCase('tr')
+Balta ya da kürek gerek
+Kazma ya da kürek gerek
+Ok yok
+Matara boş. Göl, dere ya da fıçıdan doldur
+Yaran yok
+Yanan bir ateşe dokundur ya da çakmak için taş bul
+Meşale yanıp bitti
+# game/deploy.js
+Düz bir yer gerek
+Suyun içine olmaz
+Yer dar
+Temelin üstüne kurulur
+Yakında bir ocak zaten var
+Kese
+Külcü ocağı
+Külcülerin yatağı
+Otomatik zıpkın
+Seni hedef alıyor
+{0} şiş   ## D.box.count('sis')
+Kamp ateşi
+Söndür
+Yak
+Isıtır, pişirir, kurtları uzak tutar
+İçine odun koy ve yak
+Eritme ocağı
+Demir cevherini demire çevirir
+Kor Ocağı
+Yakıt koy
+{0} yakıt var   ## this.hours(D)
+Yakıtı bitti, üs çürüyor
+Üretim
+Demir alet, barut ve giysi yapılır
+Silah, mermi, zırh ve çelik yapılır
+{0} / {1} göz dolu   ## D.box.s.filter(Boolean).length ¦ D.box.s.length
+Dinlen
+Ölürsen burada uyanırsın
+Su fıçısı
+İç
+Fıçı boş
+Boş matara yok
+Matarayı doldur
+Ekim kutusu
+Tohum ek
+Topla
+Büyüyor
+Üç tohum ister, yumru verir
+Yumrular hazır
+Doldur
+{0} şiş, yaklaşan düşmanı vurur   ## D.box.count('sis')
+Boş, zıpkın şişi koy
+Çalıştır
+Çalışıyor
+İçinde parça var
+Eşyayı söker, malzemesinin yarısını verir
+Telsiz
+Zeplini çağır
+Bugünkü çağrı yapıldı
+Hazır, zeplin silah ve cephane getirir
+Önce yakıt koy: odun ya da kömür
+3 tohum gerek
+Kor Ocağı söndü, üssün çürümeye başladı
+Önce sökülecek eşya koy
+Çıkan gözler dolu, makine durdu
+Yere sabitlenmiş, taşınmaz
+Önce içini boşalt
+# game/events.js
+Sen düşünce fener söndü. Akşam yeniden dene.
+Yeni yer keşfedildi
+Kor taşları soğuyor
+Dağın Nefesi
+Kor Dağı homurdanıyor. Birazdan kor taşları düşecek, kazmanı hazırla.
+Kor taşı
+Kazmayla kır
+Kazmayla vurman gerek, çıplak elle tutulmaz
+Baskın püskürtüldü
+Külcülerin çantalarını yoklamayı unutma.
+Külcüler geri çekildi
+Külcü borusu
+Üssüne {0} tarafından {1} kişi geliyor.   ## yon(this.squad.from) ¦ this.squad.m.length
+Zeplin bugün bir kez uğradı, yarın yine çağır
+Zeplin zaten yolda
+Zeplin yolda
+Yük üssünün yakınına inecek. Külcüler de görecek.
+Fişeğin dumanını gördüler. Yük buraya inecek.
+Yük bırakıldı, turuncu paraşütü izle
+İkmal yükü
+Fener yanıyor
+Isınıyor
+yerleştir
+Feneri yak
+Akşamı bekle
+İncele
+yerine oturdu
+Eksik parçalar:
+Işık ancak karanlıkta görülür, akşamı bekle
+Jeneratör
+Onar (20 demir)
+Sağlamlık % {0}   ## Math.ceil((D.hp / D.max) * 100)
+Fener ısınıyor
+Işığı görenler geliyor. Kapının yanındaki jeneratörü koru.
+Jeneratör parçalandı. Onarmak bir gün sürer, yarın akşam yeniden dene.
+{0} tarafından {1} Külcü geliyor   ## yon(sq.from) ¦ sq.m.length
+Jeneratör % {0}   ## Math.ceil((D.hp / D.max) * 100)
+Fener söndü
+Fener on bir yıl sonra ilk kez yandı.
+Işık, denizin üstünde kırk mil öteden görüldü.
+Sabaha karşı ufukta bir düdük duyuldu.
+Ada artık haritalarda karanlık bir leke değil.
+İstersen gemiyi beklerken adada yaşamaya devam et.
+Çantan
+Üssün
+İşaret
+güney
+güneydoğu
+doğu
+kuzeydoğu
+kuzeybatı
+batı
+güneybatı
+# game/flyer.js
+Otojir bagajı
+Otojir
+Bozuk otojir
+Onar
+Yakıt % {0}, gövde % {1}   ## Math.round(V.gas) ¦ Math.round(V.hp)
+Onarım için gerekli:
+Otojir uçmaya hazır. Depoda biraz yakıt var.
+Depo % {0} dolu   ## Math.round(V.gas)
+Yırtıkları kapatmak için bez gerek
+Gövde % {0}   ## Math.round(V.hp)
+Motor sustu! Rotor seni yavaşça indirir, düz bir yer seç
+Otojir bozuldu, yeniden onarım gerek
+Depo boş, gaz yağı koy
+Çubukla hızlan ve dön. Yukarı ok yükseltir, aşağı ok alçaltır.
+W hızlan, S yavaşla, A ve D dön, Boşluk yüksel, Shift alçal
+Pervane döndükten sonra düz yerde hızlan ve Boşluk ile kalk
+Yakıt % {0}   ## Math.round(V.gas)
+Onarım gerek
+Önce yere in
+Önce dur
+Yakıt bitti! Rotor seni yavaşça indirir
+Yakıt bitti
+Yakıt azalıyor, inecek bir yer seç
+El bombası taşırsan sol tıkla aşağı bırakırsın
+Kampın üstüne bomba bırakılmaz
+Açık denizin rüzgârı seni adaya geri çeviriyor
+Otojir suya düştü. Dalgalar onu en yakın kıyıya taşıdı, onarım gerek.
+# game/forts.js
+Funda Karakolu
+Kıyı Karakolu
+Orman Tabyası
+Buhar Tabyası
+Doğu Kalesi
+Yayla Kalesi
+Burası Külcülerin, önce üslerini al
+Külcü üssü. Kapılar kilitli, anahtar reisin üstünde.
+Kilitli kapı
+Kapat
+Anahtarla aç
+Zorla
+Anahtar reiste. Olmazsa balta ya da patlayıcı
+Kilitli. Anahtar reisin üstünde
+Külcüler geri dönüyor
+{0} kişi üssünü geri almaya geliyor.   ## S.m.length
+Önce {0} Külcüyü yen   ## n
+Ocağı söndür, üssü al
+Yakında {0} Külcü var, önce onları yen   ## n
+Üs artık senin
+Kapılar, sandıklar, duvarlar: hepsi. Ocağa yakıt koy, çürümesin.
+# game/horses.js
+Karayel
+Poyraz
+Duman
+Yağız
+Köz
+Bora
+kır
+yağız
+Yılkı atı
+Eyer çantası
+Eyerle
+Yaralı, can % {0}   ## Math.round((m.hp / m.max) * 100)
+Eyersiz, yalnızca tırıs gider
+Güven % {0}   ## Math.round(r.trust)
+Kök, mantar ya da mersin verirsen alışır, sonra binersin
+{0} at artık seninle geliyor   ## LOOKS[r.coat][0].toLocaleUpperCase('tr') + LOOKS[r.coat].sli
+Atın uzaktaysa ıslık düğmesiyle çağır
+Atın uzaktaysa Z ile ıslık çal, yanına gelir
+{0} eyerlendi. Koşarken Shift ile dörtnala kalkar.   ## r.name
+Çağıracak atın yok
+{0} ıslığı duyamayacak kadar uzakta   ## b.name
+Eyer takımı
+{0} öldü   ## r.name
+Çubukla sür, sonuna kadar it: dörtnal
+W ile sür, baktığın yöne döner. Shift dörtnal, Boşluk atlar, S durdurur.
+Dörtnala kalkmak için eyer gerekir
+# game/inventory.js
+Kemer
+Çanta
+Giysi
+kırıldı
+Tezgâh yanında yapılır
+Demirci tezgâhı yanında yapılır
+Tarif kapalı: {0} kâşif sayfası   ## r.page
+# game/items.js
+Odun
+Taş
+Lif
+Demir cevheri
+Kükürt
+Odun kömürü
+Demir
+Çelik
+Barut
+Bez
+Halat
+Deri
+Yağ
+Kemik
+Dişli
+Boru
+Çelik yay
+Gaz yağı
+Paslı kürek
+Taş balta
+Taş kazma
+Demir balta
+Demir kazma
+Denizci çakısı
+Yapı planı
+Çekiç
+Meşale
+El feneri
+Dürbün
+Mızrak
+Pala
+Yay
+Zıpkın tüfeği
+Arbalet
+Tabanca
+Çifte
+Zımba
+Taramalı tüfek
+Mavzer
+El bombası
+Kor bombası
+Barut fıçısı
+İşaret fişeği
+Kor ok
+Zıpkın şişi
+Tabanca mermisi
+Tüfek mermisi
+Av fişeği
+Yaban mersini
+Mantar
+Yumru
+Közde yumru
+Çiğ et
+Közde et
+Balık
+Közde balık
+Konserve
+Matara
+Sargı bezi
+İlk yardım kutusu
+Tohum
+Balıkçı beresi
+Gaz maskesi
+Levha zırh
+Poşu ve gözlük
+Keçe kepenek
+Yün dolak
+Bakır başlık
+Krater tulumu
+Krater çizmesi
+Üs anahtarı
+Kâşif sayfası
+Fener merceği
+Kor çekirdeği
+Jeneratör bobini
+Tezgâh
+Demirci tezgâhı
+Sandık
+Büyük sandık
+Uyku tulumu
+Yatak
+Kazık engel
+Söküm makinesi
+Hammadde
+Parça
+Alet
+Silah
+Cephane
+Yiyecek
+Sağlık
+Görev
+Kurulum
+Dal örgü
+Hızlı kurulur, tekmeyle yıkılır.
+Hayvanlara ve oklara dayanır.
+Bazalt örgü. Mermi işlemez.
+Perçinli demir levha. Yalnız patlayıcı deler.
+# game/notes.js
+{Sağ}: nişan al. {Sol}: ateş et. {R}: doldur.
+Eline al, {solla}. Envanterden de yenir.
+Kamp ateşini aç, pişecek gözüne koy, altına odun at ve yak.
+Giymek için envanterde üstüne sağ tıkla.
+Ağaca bakıp {solla}. Aynı çentiğe vurdukça daha çok odun çıkar.
+Kayaya bakıp {solla}. Aynı çatlağa vurdukça daha çok taş çıkar.
+Fener kulesindeki düzeneğe {fle} yerleştir.
+Sandıklardan, terk edilmiş araçlardan ve varillerden çıkar.
+Yapıların, kamp ateşinin ve çoğu aletin ana malzemesi. Ateşte yakıt olarak da yanar.
+Ağaca, kütüğe ve sahildeki tomruklara balta ya da kürekle vur.
+Taş alet, ocak ve taş duvar yapılır. Üstünde taş varsa meşaleyi çakarak da yakarsın.
+Kayalara kazma ya da kürekle vur.
+Bez ve halat yapılır, ilk aletlere de gerekir.
+Uzun otlara bakıp {fle} topla.
+Eritme ocağında demire dönüşür.
+Eritme ocağını aç, cevher gözüne koy, yakıt gözüne odun at ve yak.
+Pas renkli kayalara kazmayla vur.
+Odun kömürüyle karışınca barut olur.
+Sarı kayalara kazmayla vur.
+Barut ve çelik yapılır. Ocakta odundan daha uzun yanar.
+Kamp ateşinde ve eritme ocağında yanan odundan kalır.
+Demir alet, silah, mermi ve demir duvar yapılır. Kamyon ve otojir tamirinde de gerekir.
+Cevheri erit. Sandıklardan, terk edilmiş araçlardan ve varillerden de çıkar.
+En güçlü tüfekler ve söküm makinesi bundan yapılır.
+Demirci tezgâhında demir ve odun kömüründen yapılır.
+Mermi, bomba ve barut fıçısı yapılır.
+Tezgâhta odun kömürü ve kükürtten yapılır.
+Takas Kampı’nda para yerine geçer. Kor bombası ve işaret fişeği de bundan yapılır.
+Dağ homurdanınca gökten düşer, gece parlar. Kazmayla kırıp topla.
+Sargı bezi, giysi, uyku tulumu ve meşale yapılır.
+Liften yapılır. Bavullardan ve sandıklardan da çıkar.
+Arbalet, eyer takımı, kazık engel ve zırh için gerekir.
+Liften yapılır. Kıyıdaki sandıklardan da çıkar.
+Kor Ocağı, matara, demir alet ve kalın giysi için gerekir.
+Avladığın hayvana vurmaya devam et. En çoğunu çakı çıkarır.
+Eritme ocağı, gaz yağı ve ilk yardım kutusu için gerekir. Kamyon tamirinde de kullanılır.
+Avladığın hayvanlardan ve varillerden çıkar.
+Yay yapmak için gerekir.
+Avladığın hayvanlardan çıkar.
+Demirci tezgâhı, el feneri ve makineler için gerekir. Kamyon tamirinde de kullanılır.
+Ateşli silahların namlusu olur. Kamyon tamirinde de kullanılır.
+Ateşli silahların tetiği olur. El feneri, arbalet ve zıpkın tüfeğine de gerekir.
+Kamyonun ve otojirin yakıtı. Ocakta da odundan altı kat uzun yanar.
+Araca bakıp {tle} deposuna koy.
+Tezgâhta yağ ve bezden yapılır. Araçlardan ve varillerden de çıkar.
+Başlangıç aletin. Ağaç keser, kaya kırar, seni korur ama hepsinde yavaştır. Önce balta ve kazma yap.
+Uyandığında yanında olur.
+Ağaç kesmek için. Kürekten iki kat çok odun çıkarır.
+Kaya kırmak için. Taş, demir cevheri ve kükürt bununla çıkar.
+Ağaç kesmenin en hızlı yolu. Taş baltanın iki katına yakın odun çıkarır.
+Kaya kırmanın en hızlı yolu. Taş kazmanın iki katına yakın taş ve cevher çıkarır.
+Avladığın hayvanı yüzmek için. En çok et, deri ve yağı bu çıkarır.
+Ölü hayvana bakıp {solla}.
+Ev kurmak için: temel, duvar, kapı, merdiven, çatı. Her parça odun harcar.
+{Sağ}: parça seç. {Sol}: yerleştir. {R}: döndür.
+Evini güçlendirir ve onarır. Dal duvarı kütüğe, taşa, demire çevirirsin.
+{Sağ}: geliştirme menüsü, koyduğun eşyayı geri alma. {Sol}: onar.
+Geceyi aydınlatır, biraz ısıtır, kurtları uzak tutar. Kamp ateşini de yakar.
+Yanan ateşin yanında ya da üstünde taş varken {solla}, yanar.
+Karanlıkta önünü uzağa kadar aydınlatır. Araçtayken de yanar.
+{Sol} ya da {T}: aç, kapat.
+Uzağı altı kat yakın gösterir. Bir üsse gitmeden önce çevresine bak.
+{Sol}: bak, yeniden basınca indir.
+Takas Kampı’nda Selim bazı günler verir.
+Sana alışmış ata takılır. At dörtnala koşar ve heybesinde eşya taşır.
+Atın yanında {tle} vur.
+Kurda, domuza ve ayıya karşı ilk silahın. Uzaktan fırlatabilirsin de.
+{Sol}: sapla. {Sağ} basılıyken {sol}: fırlat.
+Yakın dövüşte en sert vuran silah. Avladığın hayvanı da iyi yüzer.
+Uzaktan ve sessizce avlanmak için. Ok ister.
+{Sol} basılı: ger, bırakınca atar. {X}: ok türünü değiştir.
+Sessiz, tek atışlık, sert vuran tüfek. Zıpkın şişi ister, attığın şişi geri alabilirsin.
+Yaydan sert vuran sessiz silah. Ok ister.
+{X}: ok türünü değiştir.
+Hafif ve hızlı ateşli silah. Tabanca mermisi ister.
+Yakından çok sert vuran av tüfeği, uzakta etkisi azalır. Av fişeği ister.
+Hurdadan makineli. Çok hızlı ateş eder, çok mermi yakar. Tabanca mermisi ister.
+Uzun menzilli, durmadan ateş eden tüfek. Tüfek mermisi ister.
+Kısa kısa bas, yoksa namlu göğe kalkar.
+En uzağa giden, en sert vuran tüfek. Her atıştan sonra kolu kurulur. Tüfek mermisi ister.
+Kalabalık düşmana karşı. Üç buçuk saniye sonra patlar, çevresindeki herkesi yaralar.
+{Sol}: fırlat, sonra uzaklaş. Otojirden aşağı da bırakılır.
+Duvar ve kapı kırmak için. Değdiği yere yapışır, yedi saniye sonra patlar.
+{Sol}: fırlat, sonra uzaklaş.
+Kilitli kapıyı kırmak için. Kütük kapıya bir, taş kapıya üç, demir kapıya beş fıçı gider.
+{Sol}: kapının dibine bırak, dokuz saniye içinde uzaklaş.
+İkmal zeplinini çağırır, silah ve cephane dolu bir yük bırakır. Dumanını Külcüler de görür.
+{Sol}: açık bir yere fırlat.
+Yay ve arbalet cephanesi. Attığın okların çoğunu yerden geri alırsın.
+Yay ya da arbalet elindeyken kendiliğinden kullanılır.
+Yay ve arbalet cephanesi. Değdiği yeri tutuşturur, sönük kamp ateşini de yakar.
+Yay ya da arbalet elindeyken {X} ile seç.
+Zıpkın tüfeğinin ve otomatik zıpkının cephanesi.
+Tüfek elindeyken {R}: doldur. Otomatik zıpkına {fle} açıp koy.
+Tabanca ve zımba cephanesi.
+Silah elindeyken {R}: doldur.
+Taramalı tüfek ve mavzer cephanesi.
+Çifte cephanesi.
+Biraz doyurur, biraz da susuzluğunu giderir. Atlar da sever.
+Mersin çalılarına bakıp {fle} topla.
+Biraz doyurur. İlk yardım kutusu için gerekir. Atlar da sever.
+Ağaçların altına bak, {fle} topla.
+Kamp ateşinde pişince çok doyurur. Atlar da sever.
+Uzun otların arasından ve ekim kutusundan çıkar.
+Doyurur, biraz da can verir.
+Kamp ateşinde yumru pişir.
+Kamp ateşinde pişir. Çiğ yersen canın azalır.
+Avladığın hayvana vurmaya devam et.
+Çok doyurur, can da verir.
+Kamp ateşinde çiğ et pişir.
+Denizdeki şamandıralı ağlardan çıkar.
+Doyurur, can da verir.
+Kamp ateşinde balık pişir.
+Pişirmeden yenir. Çok doyurur, biraz da susuzluğunu giderir.
+Sandıklardan ve terk edilmiş araçlardan çıkar.
+Yanında su taşımak için. Dolunca beş yudum alır.
+Göle, dereye ya da su fıçısına bakıp {tle} doldur. Eline alıp {solla}, iç. Deniz suyu içilmez.
+Kanamayı durdurur, biraz can verir.
+Eline al, {solla} ve sarılmasını bekle.
+Kanamayı durdurur, canının neredeyse tamamını geri verir.
+Ekim kutusuna ekilir, büyüyünce yumru verir.
+Ekim kutusuna bakıp {fle} ek. Üç tohum ister.
+Uzun otlardan ve mersin çalılarından çıkar.
+Başını sıcak tutar, gece daha geç üşürsün.
+Kraterin zehirli gazını süzer. Krater tabanına maskesiz inilmez.
+Külcülerden çıkar. Takas Kampı’nda Selim de bazı günler verir.
+Hasarı en çok azaltan giysi: gelen hasarın üçte birini tutar.
+Yörük takımının başlığı. Başını sıcak tutar, biraz da korur.
+Yörük takımının pelerini, en sıcak giysi. En soğuk gecede bile ısıtır.
+Yörük takımının ayaklığı. Ayaklarını sıcak tutar.
+Krater takımının başlığı. Zehirli gazı süzer, başını korur.
+Krater takımının gövdesi. Lavın sıcağına dayanır, hasarı azaltır.
+Krater takımının çizmesi. Lavın sıcağına dayanır, ayağını korur.
+Külcü üssünün kapılarını açar. Harabelerdeki kilitli kasaları da açar ama orada harcanır.
+Kapıya ya da kasaya bakıp {fle} aç.
+Üssün çevresinde dolaşan reisi yen, üstünden çıkar.
+Kilitli usta tariflerini açar.
+Tezgâhın yanında Üretim sekmesini aç, kilitli tarifi seç, “Tarifi öğren”e bas.
+Harabelerdeki masalardan ve sandıklardan çıkar. Selim de verir.
+Deniz fenerini yeniden yakmak için gereken üç parçadan biri.
+Rasathanenin kubbesi altında durur.
+Kraterin tabanında durur. Gaz maskesiz inme.
+Buhar santralinde, nöbetçilerin arasında durur.
+Yemek pişirir, ısıtır, geceyi aydınlatır ve kurtları uzak tutar.
+{Sol}: yere koy. {Fle} aç, odun ve çiğ et koy. {Tle} yak.
+Evinin kalbi. Yandığı sürece duvarların çürümez, çevrende yalnız sen inşa edersin.
+{Sol}: temelin üstüne koy. {Fle} açıp odun at.
+Yanındayken demir alet, barut, giysi ve eritme ocağı yapılır.
+{Sol}: yere koy. Yanındayken {Q} ile tarifleri aç.
+Yanındayken ateşli silah, mermi, zırh ve çelik yapılır.
+Demir cevherini demire çevirir.
+{Sol}: yere koy. {Fle} aç, odun ve cevher koy. {Tle} yak.
+Eşya saklamak için, 18 göz. Ölsen de içindekiler kalır.
+{Sol}: yere koy. {Fle} aç, eşyayı sürükle.
+Çok eşya saklamak için, 36 göz. Ölsen de içindekiler kalır.
+Ölürsen burada uyanabilirsin. Gece uyuyup sabahı getirirsin.
+{Sol}: yere koy. {Fle} uyu.
+Uyku tulumunun sağlamı. Ölürsen burada uyanabilirsin, gece uyuyup sabahı getirirsin.
+Zamanla tatlı suyla dolar. Göle gitmeden su içersin.
+{Sol}: yere koy. {Fle} iç, {tle} mataranı doldur.
+Evinde yumru yetiştirir. Toplayınca yumru, lif ve yeni tohum çıkar.
+{Sol}: yere koy. {Fle} üç tohum ek, büyüyünce topla.
+Kapının önünü korur: üstüne gelen düşmanı ve hayvanı yaralar, yavaşlatır. Sen de basma.
+{Sol}: yere koy. {R}: döndür.
+Evini korur: yaklaşan düşmanı kendisi vurur.
+{Sol}: yere koy. {Fle} aç, zıpkın şişi doldur.
+Fazla alet, silah ve parçaları söker, malzemesinin yarısını geri verir.
+{Sol}: yere koy. {Fle} aç, eşyayı koy. {Tle} çalıştır.
+Günde bir kez ikmal zeplinini çağırır. Zeplin yakına silah ve cephane bırakır.
+{Sol}: yere koy. {Fle} çağır.
+Can
+Sıfıra inerse ölürsün. Tok ve sıcaktaysan yavaşça kendi artar, sargı bezi ve ilk yardım kutusu hemen artırır.
+Tokluk
+Zamanla azalır, koşarken daha hızlı. Sıfıra inerse canın azalmaya başlar. Yemek ye.
+Zamanla azalır. Sıfıra inerse canın azalmaya başlar. Göl, dere, kuyu ya da matara suyu iç, deniz suyu içilmez.
+Vücut ısısı
+Gece, dağda ve ıslakken düşer. Sıfıra inerse canın azalır. Ateşin yanında dur, kalın giyin.
+Zırh
+Giysilerinin tuttuğu hasar. Yüksek olursa mermi ve pençe daha az can götürür.
+Giysi sıcaklığı
+Giysilerinin seni ne kadar ısıttığı. Yüksek olursa gece ve dağda üşümezsin.
+Sol tık
+Vur düğmesi
+sol tık
+vur düğmesi
+sol tıkla
+vur düğmesine bas
+Sağ tık
+Nişan düğmesi
+El düğmesi
+El düğmesiyle
+el düğmesiyle
+ikinci düğme
+İkinci düğmeyle
+ikinci düğmeyle
+Doldur düğmesi
+Cephane düğmesi
+Üretim sekmesi
+# game/player.js
+acı
+# game/quests.js
+Batık
+Fener Adacığı
+Sessiz Liman
+Tuzla
+Rasathane
+Buhar Santrali
+Bazalt Ocağı
+Düşen Zeplin
+Dere Kampı
+Yamaç Kampı
+Yarık Kampı
+Yıkık Şapel
+Telsiz İstasyonu
+Kükürt Kaynağı
+Kuzey Burnu
+Kor Krateri
+Martı Kayası
+Kıyıya vuran
+Gemin battı, dalgalar seni kara kumsala attı. Önce geceyi çıkarman gerek.
+Kumsaldaki sandıkları ara
+Sandığa bak ve F tuşuna bas. En yakın sandığın yönü ekranın üstündeki pusulada yazar.
+Eski yoldaki araçları ara
+Eski yol bütün adayı dolaşır. Terk edilmiş araçların bagajına, kabinine ve kasasına F ile bak. En yakını pusulada yazar.
+Odun topla
+Ağaca, kütüğe ya da sahildeki tomruğa kürekle vur. Aynı çentiğe vurdukça daha çok odun çıkar.
+Sazlık otlardan lif topla
+Uzun otlara bak ve F tuşuna bas.
+Taş kır
+Yerdeki kayalara kürekle vur.
+Taş balta yap
+E tuşuyla envanteri aç, sağdaki hızlı üretimden Taş baltaya tıkla.
+Taş kazma yap
+Kazma kayayı kürekten iki kat hızlı kırar.
+Kamp ateşi yak
+Ateşi üret, yere koy, içine odun at ve T ile yak.
+Ateşte yemek pişir
+Yumru, balık ya da çiğ eti ateşin tavasına koy. Otlar bazen yumru verir.
+Dört duvar
+Geceleri kurtlar ve Külcüler dolaşır. Kendine bir üs kur.
+Yapı planı yap
+Planı eline al. Sağ tık parça menüsünü açar, sol tık yerleştirir, R döndürür.
+Temel at
+Kare ve üçgen temeller birbirine kenarından yapışır.
+Duvarları dik
+Bir kenara kapı boşluğu koymayı unutma.
+Tavanı ört ve kapıyı tak
+Tavan ya da çatı yağmur yerine kurdu dışarıda tutar.
+Çekiçle bir parçayı kütüğe geliştir
+Çekiç yap, duvara bak ve sağ tıkla. Yeterli malzemen varsa taş ve demir de seçebilirsin.
+Uyku tulumu ser
+Ölürsen burada uyanırsın. Gece uyuyup sabahı getirebilirsin.
+Takas Kampına uğra ve bir takas yap
+Adanın güney kıyısında, yolun kenarındaki bayraklı kapının ardında gezginler var. Orada silah çekilmez, malzeme verip eşya alırsın.
+Martı Kayasına kürek çek
+Adanın güneyinde, denizin ortasında bir kaya var. Kıyıda duran bir kayığa bakıp F ile suya it, sonra bin ve W ile kürek çek.
+Bir yılkı atını kendine alıştır
+Adanın güneyindeki düzlükte atlar otlar, yanına gidince kaçmazlar. F ile kök, mantar ya da mersin ver. Üç dört lokmada alışır.
+Kor Ocağı kur ve yak
+Temelin üstüne kurulur. İçinde yakıt oldukça üssün çürümez.
+Demir ve duman
+Taş aletle bu ada geçilmez. Eski keşif heyetinin bıraktıklarını bul.
+Tezgâh kur
+Yanındayken yeni tarifler açılır.
+Eritme ocağında demir erit
+Pas renkli kayalardan cevher çıkar, ocağa yakıtla birlikte koy.
+Demir balta ya da demir kazma yap
+Demir alet iki kat hızlı çalışır.
+Üç harabe keşfet
+Pusulada uzaktaki yapıları izle. Haritayı Tab ile aç.
+Bir Külcü üssünü ele geçir
+Bayraklı yapılar. Dışarıda dolaşan reisin üstünde kapıların anahtarı var. Nöbetçileri yen, ocaklarını söndür, üs senin olsun.
+Bozuk bir kamyonu tamir et
+Yol kenarında, yanında alet çantası duran kamyonlar vardır. Demir, dişli, boru ve yağla yeniden çalışırlar, depoya gaz yağı konur.
+Keşif heyetinin otojirini havalandır
+Biri Tuzlada, biri Funda Düzlüğünde, çizgili rüzgâr tulumunun yanında durur. Çelik, dişli, halat, bez ve yağla onarılır. Düz yerde hızlan, sonra Boşluk ile kalk.
+Söküm makinesinde eşya parçala
+Köyde, madende, telsiz istasyonunda ve buhar santralinde birer tane durur. Fazla alet ve silahlardan demir ve parça çıkarır, gürültüsü etraftakileri çeker.
+Kâşif sayfası bul
+Harabelerdeki masalarda ve sandıklarda. Sayfalar usta tariflerini açar.
+Dağın Nefesi sırasında kor taşı topla
+Dağ homurdandığında gökten kor taşları düşer. Kazmayla kır, sönmeden yetiş.
+Demirci tezgâhı kur
+Tüfek, zırh ve çelik burada yapılır.
+Sönen fener
+Fener yanarsa açıktan geçen gemiler adayı görür.
+Fenerin tepesine çık ve düzeneğe bak
+Fener Adacığı güneybatı kıyısında. Merdiven içeriden yukarı çıkar.
+Rasathaneden fener merceğini al
+Kuzeydoğudaki kubbeli yapı. Külcüler nöbet tutuyor.
+Buhar Santralinden bobini al
+Santralin nöbetçileri zırhlı ve silahlı.
+Kül Gemisini düşür
+Külcülerin uçan gemisi iki üç günde bir adanın üstünde dolaşır. Silahın elindeyse seni avlar. İki yandaki motorlarını vur ya da otojirle üstüne bomba bırak, enkazındaki sandıklar senin olsun.
+Kraterin tabanından kor çekirdeğini al
+Kraterin içi zehirli gaz dolu, gaz maskesi olmadan inme.
+Üç parçayı fenere yerleştir
+Parçalar çantandayken fener düzeneğine F ile bas.
+Akşam feneri yak ve jeneratörü koru
+Işığı gören bütün Külcüler gelecek. Cephane ve sargı hazırla.
+Terk edilmiş araç
+# game/save.js
+Tarayıcı kayıt tutmuyor, sayfayı kapatırsan ilerlemen silinir
+Adanın {0} {1} uyandın   ## yon(Math.atan2(b[0], b[1])) ¦ b[3] ? 'kıyısında' : 'tarafında'
+kıyısında
+tarafında
+# game/trucks.js
+Kamyon kasası
+Kamyon
+Bozuk kamyon
+Yola çek
+Tamir et
+Tamir için gerekli:
+Kamyon çalışıyor. Depoda biraz yakıt var.
+Kaportayı düzeltmek için demir gerek
+Kamyon bozuldu, yeniden tamir gerek
+Kamyon yola çekildi
+Çubukla sür. Sağ alttaki düğme el freni.
+W ve S gaz ve fren, A ve D direksiyon, Boşluk el freni, sol tık korna
+Kamyon sıkıştı
+Motor su aldı
+# game/use.js
+Ölü {0}   ## B.m.k.name.toLocaleLowerCase('tr')
+Vurdukça et, deri ve yağ çıkar
+Tatlı su
+Sazlık ot
+Çantanda yer yok
+# gfx/textures.js
+out uvec4 o;
+layout(location=0) out uvec4 o;
+# main.js
+(pointer: coarse)
+Ekran kartı görüntüyü bıraktı. Öbür sekmeleri kapatıp sayfayı yenile.
+Korada
+Ekran kartı görüntüyü bıraktı. Oyunun kaydedildi, sayfa yeniden açılıyor. Açılmazsa sayfayı yenile.
+Tarayıcın WebGL 2 açamadı. Güncel Chrome, Edge ya da Firefox ile dene ve donanım hızlandırmayı aç.
+Bu oyun için WebGL 2 gerekiyor.
+Ada yükleniyor
+Dağlar yükseliyor
+Ormanlar büyüyor
+Harabeler kuruluyor
+Kurtlar uyanıyor
+Yakında düşman varken uyuyamazsın
+Akıcı kalsın diye görüntü ayarı {0} oldu   ## PRESETS[n].name.toLowerCase()
+Bir şey ters gitti:
+. Sayfayı yenilemeyi dene.
+# ui/cover.js
+Ana menü
+Devam et
+{0}. gün, {1}   ## d ¦ G.isl.region(k.x, k.z)
+Emin misin? Eski oyunun silinir
+Yeni oyun
+Oyna
+Ayarlar
+Tuşlar ve ipuçları
+Emeği geçenler
+English
+Çık
+Volkanik bir adada hayatta kal, üssünü kur, sönmüş feneri yeniden yak.
+Ada yeniden kuruluyor.
+# ui/hud.js
+Durumun
+hit dead
+Nefes % {0}   ## Math.ceil(P.air)
+Kanıyorsun
+Zehirli gaz
+Üşüyorsun
+Sırılsıklam
+Ateşin yanında ısınıyorsun
+Üssün çürüyor, Kor Ocağı yak
+Soluk
+Atın canı
+Yakıt
+Gövde
+Yükseklik
+{0} {1}px Jost, sans-serif   ## i % 18 ? 500 : 600 ¦ i % 18 ? 13 : 17
+500 13px Jost, sans-serif
+# ui/map.js
+Kor Dağı
+Ayna Gölü
+Kor Huşu Ormanı
+Funda Düzlüğü
+Batı Yaylası
+Kuzey Falezleri
+Eski Yol
+Harita
+Yaklaştır
+Uzaklaştır
+Bana dön
+{0}, {1} / {2} yer bulundu   ## G.isl.region(p.pos[0], p.pos[2]) ¦ E.found.size ¦ SITES.length
+Haritaya dokun: işaret koy ya da kaldır
+Haritaya tıkla: işaret koy ya da kaldır
+Yapılacaklar
+# ui/menus.js
+Yürü
+Fare
+Bak
+Vur, ateş et, yerleştir
+Nişan al, menü aç
+Al, aç, kullan, bin
+İkinci işlem, feneri aç
+Envanter
+Koş
+Boşluk
+Zıpla, suda yüksel
+Eğil, suda dal
+Doldur, parçayı döndür
+Cephane türünü değiştir
+Kemerden seç
+Günlük, görevler
+Dışarıdan bak
+Kamyonda W A S D
+Gaz, fren, direksiyon
+Kamyonda Boşluk
+El freni
+Kamyonda sol tık
+Korna
+Otojirde Boşluk, Shift
+Yüksel, alçal
+Otojirde sol tık
+El bombası bırak
+Islık, atını çağır
+Atta Shift
+Dörtnal
+Atta Boşluk
+Engelin üstünden atla
+Elindekini bırak
+Esc
+Açık pencereyi kapat, oyun ekranında duraklat
+Aynı çentiğe arka arkaya vurursan ağaç ve kaya daha çok malzeme verir.
+Yapı planı elindeyken sağ tık parça menüsünü açar. Çekiç elindeyken bir parçaya sağ tıklarsan onu kütüğe, taşa ya da demire geliştirirsin.
+Eski yoldaki araçların bagajında, kabininde ve kasasında malzeme kalmış. Kazma, balta ya da çekiçle vurursan gövdesinden demir de sökülür.
+Yol kenarında alet çantası duran kamyonlar tamir edilebilir. 80 demir, 5 dişli, 2 boru ve 10 yağ yeter. Arka kapağından kasasına eşya koyarsın.
+Bayraklı yapılar Külcülerin üssüdür. Reis dışarıda dolaşır, anahtar onun üstündedir. Anahtarın yoksa kapının dibine barut fıçısı bırak.
+Bir Külcü üssünün ocağını söndürürsen bütün yapı senin olur. Sandıklarını boşaltıp bırakırsan bir süre sonra yeniden yerleşirler.
+Elinde kalan fazla silah ve aletleri söküm makinesine at: malzemesinin yarısı geri çıkar. Köyde, madende, telsiz istasyonunda ve buhar santralinde birer tane durur.
+Güney kıyısındaki yolun üstünde duran Takas Kampı güvenlidir. Orada silah çekilmez, hayvanlar ve Külcüler de yaklaşmaz. Fazla malını kor taşına, kor taşını silaha, ilaca ya da haritana işlenen bir habere çevirirsin.
+Takasçılar her sabah tezgâhlarını yeniler. En çok aradıkları malı götürürsen iki katına yakın öderler.
+Geyikler, keçiler ve atlar sen yaklaşınca kaçmaz. Birine vurursan bütün sürü kaçar, bu yüzden avı ilk vuruşta düşürmeye çalış.
+Düzlüklerde yılkı atları otlar. Yanlarına git, kök, mantar ya da mersin ver. Üç dört lokmadan sonra at sana alışır.
+Ata eyersiz de binilir ama yalnızca tırıs gider. Tezgâhta eyer takımı yaparsan dörtnala kalkar, heybesinde de eşya taşır.
+Her doğuşunda adanın başka bir köşesinde uyanırsın. Uyku tulumu ya da yatak koyarsan ölünce orada uyanmayı da seçebilirsin.
+Geceleri ateş yak: yemek pişirir, ısıtır ve çevreyi aydınlatır. Meşaleni yanan ateşten tutuşturabilirsin.
+Kor Ocağı üssünün kalbidir. İçinde yakıt oldukça duvarların çürümez.
+Dağ homurdandığında dışarıdaysan gökyüzüne bak. Kor taşları birkaç dakika içinde soğur.
+Kıyılarda kürekli kayıklar durur. F ile suya it, bin, W ile kürek çek. Şamandıralı ağlarda her gün yeni balık olur, açıkta da sandıklar sürüklenir.
+Çizgili rüzgâr tulumlarının dibinde keşif heyetinin otojirleri durur. Onarılınca adanın üstünden uçarsın. Motor sussa bile rotor seni yavaşça yere indirir.
+Kül Gemisi üçüncü günden sonra gelir. Elinde ateşli silah ya da yay yoksa seni umursamaz. Görürse duvarların ardına geç. İki yandaki motorlarını susturursan düşer, enkazında üç sandık kalır.
+Haritaya tıklayınca işaret dikilir. İşaretin yönünü ve uzaklığını pusulada da görürsün, yeniden tıklayınca kalkar.
+Taramalı tüfek demirci tezgâhında yapılır ama tarifi ancak üçüncü Kâşif sayfasıyla açılır. Demir kalelerin reisleri de aynı tüfeği taşır. Uzun basarsan namlu yükselir, kısa kısa ateş et.
+Zeplinle geldik. Kumsal gündüz bile ılık. Dağın tepesindeki duman nefes alır gibi kabarıp sönüyor. Biz de buna Dağın Nefesi dedik.
+3 Mayıs
+Gökten düşen taşlar saatlerce sıcak kalıyor. Avuç içi kadar bir parça, bir lambayı bütün gece yakıyor. Kor taşı diyoruz.
+Santral tamam, buhar borularda uğulduyor. Akşam feneri ilk kez kor çekirdeğiyle yaktık. Işığı kırk mil öteden görmüşler.
+9 Ağustos
+Rasathanenin defterine göre nefesler sıklaşıyor. Her birinden önce yer yirmi saniye kadar titriyor. Kurtlar bunu bizden önce duyuyor.
+Ücretler gelmeyince ocak işçilerinin yarısı dağa çekildi. Yüzlerini külle boyuyorlar. Kendilerine Külcüler diyorlar.
+Külcüler fenerin sönmesini istiyor. Bir gemi gelirse kor taşlarının ellerinden alınacağına inanıyorlar. Onlara tam olarak kızamıyorum.
+4 Kasım
+Merceği bu gece söküp rasathaneye sakladım. Bobin santralde, nöbetçilerin gözü önünde. Çekirdeği ise çıktığı yere, kratere geri götürmüşler.
+11 Kasım
+Krater tabanında hava ağır. Maskesi olmayan üç dakikadan fazla dayanamadı. Yamacı dik inmek yerine yan yan yürümek gerek.
+30 Kasım
+Bizi almaya gelen zeplin bir nefese yakalandı, göle kadar bile dayanamadı. Kalanlar limandaki boş evlere yerleşti.
+8 Aralık
+Fener yanarsa hepsi ışığa koşacak. Jeneratör kapının yanında durmalı, kablo daha uzağa yetmiyor. Yakacak kişi cephanesini ve sargısını önceden hazırlasın.
+14 Aralık
+Martı Kayasındaki gelgit ölçerin kâğıdı bugün geldi. Her nefesten bir saat önce deniz bir karış çekiliyor, sonra geri geliyor. Ada yalnız dağdan değil, dipten de soluk alıyor.
+Tarihsiz
+Bu defteri bulan: ada kötü bir yer değil, sadece uykusu hafif. Ateşini söndürme.
+Oyun
+KORADA özgün bir oyundur. Adası, hikâyesi, kuralları, arayüzü, müziği ve sesleri bu oyun için yapıldı.
+Yoldaki araçlar
+“Burnt Car” robertmasiboda, “Car Old” Jeferson Porto Bergmam, “Rusted alfa romeo old car” mimekiru, “1938 Vairogs V8 flatbed truck (Ford based)” Libau Media, “Ford Model B Pickup” Batuhan13, “M725 Military Ambulance” Renafox, “Old Military Truck” Akbar.Shariff: Sketchfab, CC BY 4.0. “Old Car Wreck” Renafox: Sketchfab, CC BY-NC 4.0, yalnızca ticari olmayan kullanım. Modeller sadeleştirildi, boyaları eskitildi.
+Hayvanlar ve ağaçlar
+“bear anim” blam, “animated low poly deer game ready” creosine, “лошадь horse” Paleo Modelist, “Pine tree” Andriy Shekh, “Tree Animate” Node_λrt: Sketchfab, CC BY 4.0. “Wolf with Animations” 3DHaupt: Sketchfab, CC BY-NC-SA 4.0, yalnızca ticari olmayan kullanım. Hepsi oyuna uyarlandı.
+Ana karakter
+Oyunun sahibinin verdiği model. Başka yerde yayımlamadan önce lisansına bakılmalı.
+Poly Haven
+Dokuların ve bazı eşya modellerinin kaynağı, CC0.
+MakeHuman topluluğu
+Külcü ve nöbetçi bedenleri, CC0.
+Quaternius
+İnsan hareketleri, CC0.
+Mesh2Motion
+Atın yürüyüş ve koşu hareketleri, CC0.
+Ses kayıtları
+OpenGameArt üzerinden CC0 kayıtlar: Tabasco, kurt, TinyWorlds, qubodup, Independent.nu, Fantozzi, jasinski, transitking, kheetor, jordan4ibanez, AntumDeluge, pauliuw, PagDev, isaiah658, Wolfgang_, Luke.RUSTLTD, thebardofblasphemy, Nocturnal_Vanguard, rubberduck, SpringySpringo, zer0_sol, artisticdude, NenadSimic. Müzik bu oyun için üretildi.
+Jost yazı tipi
+Owen Earl, SIL Open Font License 1.1.
+three.js ve meshoptimizer
+MIT lisansı.
+Bir kurşun seni durdurdu.
+Aldığın darbeler ağır geldi.
+Dişler sana yetişti.
+Yüksekten düştün.
+Zehirli gazı çok soludun.
+Nefesin yetmedi, boğuldun.
+Açlıktan gücün tükendi.
+Susuzluktan yığıldın.
+Soğuk seni uyuttu.
+Kan kaybettin.
+Lav affetmedi.
+Patlamanın içinde kaldın.
+Kazıklara takıldın.
+Devrilen ağacın altında kaldın.
+Yediğin şey iyi değildi.
+{0} sa {1} dk   ## h ¦ m
+Duraklatıldı
+Oyuna dön
+Ne işe yarar?
+Oyundan çık
+Tuşlar
+İpuçları
+Görüntü
+Gölge ve doku ayrıntısı sayfayı yenileyince değişir.
+Şu an saniyede {0} kare.   ## Math.round(G.fps || 60)
+Zorluk
+Kolay
+Normal
+Zor
+Görüş açısı
+Fare hızı
+Ana ses
+Müzik
+Efektler
+Akıcı kalmak için çözünürlüğü ayarla
+Yürürken kamera sallansın
+Dikey bakışı ters çevir
+Karakteri dışarıdan göster
+Önemli sesleri yazıyla da göster
+Geçen süre
+Yürünen yol
+Bulunan yer
+Yenilen Külcü ve hayvan
+Ölüm
+Oyun her kırk saniyede bir bu {8} kaydedilir.   ## host ? 'bilgisayara' : 'tarayıcıya'
+akşam
+gündüz
+tarayıcıya
+Günlük
+yan görev
+Heyetin defteri
+Harabelerdeki masalarda eski keşif heyetinin sayfaları duruyor. Bulduklarını burada okuyabilirsin.
+Öldün
+Dayanamadın.
+{0}. gün. Eşyaların düştüğün yerde bir çantada duruyor, 40 dakika içinde geri alabilirsin.   ## G.wx.day + 1
+Başka bir yerde uyan
+Adanın rastgele bir köşesinde, paslı bir kürekle
+{0} gün, {1}, {2} km yol, {3} ölüm   ## G.wx.day + 1 ¦ time(G.time) ¦ ((st.dist || 0) / 1000).toFixed(1) ¦ st.deaths || 0
+Oynamaya devam et
+on big
+Vur
+Nişan
+Zıpla
+Eğil
+Kullan
+Menü
+İkinci işlem
+Görüşü değiştir
+Atını çağır
+translate({0}px,{1}px)   ## x * a ¦ y * a
+Bomba bırak
+Yüksel
+Alçal
+# ui/panels.js
+Baş
+Yüz
+Ayak
+Pişecek
+Hazır
+Cevher
+Çıkan
+Şiş
+Sökülecek
+Hepsi
+Yiyecek ve sağlık
+Malzeme
+Rehber
+Sırala
+.tabs button
+Isı
+Dokun: seç. Basılı sürükle: taşı. İki kez dokun: hızlı aktar.
+Üstüne gel: ne işe yarar
+Sağ tık: hızlı aktar
+Sürükle: taşı
+Dışarı bırak: yere at
+Giy
+Çıkar
+Böl
+Yere at
+Sökünce
+bir şey çıkmaz
+Bunlardan çıkar:
+Alet, silah, cephane, giysi ve makine parçası koyabilirsin.
+Çıkanları al
+Hepsini al
+Uygun olanları koy
+Parçalanıyor: {0}, %{1}   ## ITEMS[s.id].name ¦ Math.floor((D.cook[0] / 2.4) * 100)
+Duruyor. Çalıştırınca gürültüsü duyulur.
+Boş. Sökmek istediğin eşyayı koy.
+Sönük. Yakıt koyunca kendiliğinden yanar.
+Sönük. Yakıt koy ve yak.
+Yanıyor, {0} yakıt var   ## G.deploy.hours(D)
+Yanıyor
+{1}, iptal et   ## ITEMS[q.id].name
+Hızlı üretim
+Tüm tarifler
+Yapmak için dokun.
+Üstüne tıkla, hemen yapılsın.
+Şu an malzemen yok. Odun, taş ve lif topla.
+Yapılıyor
+Demirci tezgâhının yanındasın
+Tezgâhın yanındasın
+Yakında tezgâh yok
+Gerek
+Sende
+Tarifi öğren ({1} sayfa, sende {2})   ## r.page ¦ I.count('sayfa')
+Azalt
+Arttır
+En çok
+Üret, {0} sn   ## Math.round(r.t * this.qty)
+Sırada iş yok
+Bir eşyaya tıkla, ne işe yaradığı yazsın.
+Sende {0} tane var.   ## n
+Sende yok.
+Üretimde göster
+Sıra dolu
+Matara boş
+# ui/sheets.js
+Her yapı bunun üstünde durur.
+Kenarları eşit üçgen, kule ve köşe için.
+Bir kenarı kapatır.
+İçine kapı takılır.
+Dışarıyı görür, ok atarsın.
+Siper ve korkuluk.
+Üst katın zemini de olur.
+Üçgen odaların tavanı.
+Bir kat yukarı çıkar.
+Eğimli çatı, üstüne inşa edilmez.
+Kapı boşluğuna takılır, F ile açılır.
+Çantanda {0} odun var. Yerleştirirken R döndürür.   ## n
+Minus
+Digit
+{0} odun, sende {1}   ## PIECE_COST[t] ¦ this.G.inv.count('odun')
+Geliştir
+Olmadı
+{0} parça geliştirildi   ## n
+Bu parça döndürülmez
+{2}, % {3} sağlam   ## TIERS[p.tier].name ¦ h
+Şu anki
+Daha zayıf
+Sende {0}   ## have
+.all span
+Bağlı aynı parçaların hepsini geliştir ({0})   ## L.length
+{4}Sök   ## glyph('sok')
+Onar, {0} {1}   ## rc[k] ¦ ITEMS[k].name.toLowerCase()
+Sapasağlam
+{0}Parmaklık, 25 demir   ## glyph('parmak')
+{0}Döndür   ## glyph('dondur')
+# ui/tip.js
+Elde üretilir
+Tezgâhın yanında üretilir
+Demirci tezgâhının yanında üretilir
+bütün yapı parçaları
+taş duvarlar
+demir duvarlar
+kamyon tamiri
+{0} ve {1} eşya daha   ## l.slice(0, max).join(', ') ¦ n
+Hasar
+Ağaçta
+Kayada
+Şarjör
+Sıcaklık
+Gaz
+geçirmez
+Lav ısısı
+dayanır
+Yanar
+Sağlamlık
+Kullanımı
+Gerektiği yerler
+, {0} tane çıkar   ## r.n
+Nereden
+# ui/trade.js
+Bugün en çok aradığı
+Yalnız bugün
+Verdikleri
+Kor taşıyla aldıkları
+Takas
+Haritana işaretledim. Tek başına gitme.
+Bir yerin haberi
+Haritana işlenir
+{1} kor taşın var   ## I.count('kor')
+Mallar her sabah yenilenir.{0}   ## this.ui.pad ? '' : ' Shift ile tıklarsan beş takas birden ya
+Shift ile tıklarsan beş takas birden yapılır.
+# ui/ui.js
+Oynamak için ekrana tıkla
+W A S D yürür, F alır ve açar, E envanter, Tab harita. Esc duraklatır.
+(any-pointer: fine)
+Gemin battı, deniz seni adanın {0} kıyısına attı. Kumsaldaki sandıklardan başla.   ## yon(Math.atan2(p[0], p[2]))
+{0}. gün   ## G.wx.day + 1
+Eğilmek için C tuşuna bas. Ctrl ile W birlikte sekmeyi kapatır
+# world/camp.js
+TAKAS KAMPI
+Mataran dolu
+Yanında matara yok
+# world/cars.js
+Yanık araba
+Bagajı ara
+İçini ara
+Paslı araba
+Üstü açık eski araba
+Koltuklara bak
+Hurda araba
+Terk edilmiş kamyon
+Kabini ara
+Eski kamyonet
+Sahra ambulansı
+Arka kapıyı aç
+Askerî kamyon
+Bu araçta sökülecek demir kalmadı
+Araç söküldü
+# world/island.js
+Açık Deniz
+Kara Kumsal
+Çam Ormanı
+Kül Yamaçları
+Doğu Yaylası
+# world/marti.js
+Nöbetçinin yatağı
+# world/sites.js
+Sahile vurmuş sandık
+Eski sandık
+Mühimmat sandığı
+Alet sandığı
+Sağlık dolabı
+Yol sandığı
+Bavul
+Bagaj
+Araç içi
+Kabin
+Kilitli kasa
+Kampın içine kurulmaz
+Bu harabelerin içine kurulmaz
+Yolun üstüne kurulmaz
+Kilitli. Külcü reislerinin taşıdığı anahtar uyar
+Fener düzeneği
+Eski tezgâh
+Kuyu
+# world/village.js
+Bostan
+Kök sök
+Yeni sökülmüş
+Buradan yeni söküldü, filizlenmesini bekle
+# world/weather.js
+Gece
+Akşam
+Gündüz
+## 1191 texts, 35175 signs
