@@ -1,6 +1,6 @@
 // KORADA – an open world survival game. This file starts everything and runs one frame after the other.
 import * as THREE from 'three';
-import { Gfx, U } from './gfx/gfx.js';
+import { Gfx, U, early } from './gfx/gfx.js';
 import { initUniforms } from './gfx/uniforms.js';
 import { PRESETS, settings, saveSettings, store } from './core/settings.js';
 import { Input } from './core/input.js';
@@ -50,8 +50,8 @@ function preset(g) { const q = P.get('q') || settings.preset; if (PRESETS[q]) re
 
 async function boot() {
   const cv = document.getElementById('view'); let g; try { g = new Gfx(cv); } catch { fail('Tarayıcın WebGL 2 açamadı. Güncel Chrome, Edge ya da Firefox ile dene ve donanım hızlandırmayı aç.'); return; } if (!g.gl.createVertexArray) { fail('Bu oyun için WebGL 2 gerekiyor.'); return; }
-  initUniforms(); const name = preset(g), q = { ...PRESETS[name] }; if (P.has('tex')) q.tex = +P.get('tex'); Object.assign(G, { gfx: g, q, preset: name }); log('gpu', g.gpu, name); step(0.02, 'Ada yükleniyor'); const A = await loadAll(g, q, (f) => step(0.02 + f * 0.8)); G.packs = A.packs; G.tex = A.tex; log('assets', (A.texBytes / 1e6 | 0) + 'MB'); step(0.84, 'Dağlar yükseliyor'); await breathe();
-  const isl = G.isl = new Island(A.packs.world, A.m1, A.m2); setLayers(A.packs.props.head.layers); setModels(A.packs.props); const sky = G.sky = new Sky(g, q); const sh = G.sh = new Shadows(g, q); G.ter = new Terrain(g, isl, A.tex.t); G.wat = new Water(g, isl, q); G.pipe = new Pipeline(g, q); sky.update(true); step(0.88, 'Ormanlar büyüyor'); await breathe();
+  initUniforms(); const name = preset(g), q = { ...PRESETS[name] }; if (P.has('tex')) q.tex = +P.get('tex'); Object.assign(G, { gfx: g, q, preset: name }); log('gpu', g.gpu, name); step(0.02, 'Ada yükleniyor'); const load = loadAll(g, q, (f) => step(0.02 + f * 0.8)); g.r.resetState(); for (const f of early) g.warm([f()].flat()); const sky = G.sky = new Sky(g, q), sh = G.sh = new Shadows(g, q); G.pipe = new Pipeline(g, q); const A = await load; G.packs = A.packs; G.tex = A.tex; log('assets', (A.texBytes / 1e6 | 0) + 'MB'); step(0.84, 'Dağlar yükseliyor'); await breathe();
+  const isl = G.isl = new Island(A.packs.world, A.m1, A.m2); setLayers(A.packs.props.head.layers); setModels(A.packs.props); G.ter = new Terrain(g, isl, A.tex.t); G.wat = new Water(g, isl, q); sky.update(true); step(0.88, 'Ormanlar büyüyor'); await breathe();
   const inst = G.inst = new Instances(sh); G.flora = new Flora(g, inst, A.tex, q, A.packs.trees); G.nat = new Nature(inst, isl, A.packs, A.tex, g, q); log('nature', G.nat.nodes.length); step(0.92, 'Harabeler kuruluyor'); await breathe(); G.phys = new Physics(isl); G.phys.nature = G.nat; G.wx = new Weather(sky, G.wat, isl); G.fx = new Fx(g, q); G.chars = new Chars(g, sh, A.packs, A.tex, q);
   const sc = G.scene = new THREE.Scene(); sc.matrixWorldAutoUpdate = false; sc.add(G.ter.mesh, sky.mesh, inst.scene, G.flora.grass.scene, G.chars.scene); G.cam = new THREE.PerspectiveCamera(settings.fov, 1, 0.06, 6000); G.fr = new THREE.Frustum(); G.m4 = new THREE.Matrix4();
   G.input = new Input(cv); G.audio = new Audio(G); G.use = new Usables(G); G.drops = new Drops(G); G.inv = new Inventory(G); G.ghost = new Ghost(G); G.build = new Build(G); G.deploy = new Deploy(G); G.sites = new Sites(G); G.trucks = new Trucks(G); G.forts = new Forts(G); G.camp = new Camp(G); G.boats = new Boats(G); step(0.96, 'Kurtlar uyanıyor'); await breathe(); G.player = new Player(G); G.vm = new ViewModel(g, G.chars, A.packs, A.tex); G.combat = new Combat(G); G.ai = new Mobs(G); G.horses = new Horses(G); G.events = new Events(G); G.ui = new UI(G); G.save = new Save(G);

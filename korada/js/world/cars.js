@@ -1,6 +1,6 @@
 // Abandoned vehicles on the old road: how they stand, what blocks the way and what has been left in and around them.
 import { defineProps } from './nature.js';
-import { makeMat } from '../gfx/materials.js';
+import { makeMat, LOOK } from '../gfx/materials.js';
 import { mkBox } from './physics.js';
 import { T } from '../gfx/fx.js';
 import { TAU, qbetween, qeuler, qmul, qrot, rng } from '../core/util.js';
@@ -35,7 +35,7 @@ const SCENES = [
 const LOOSE = { drum: 1, tyre: 1, jerrycan: 1 }, LYING = { pitch: Math.PI / 2, dy: 0.08 };
 
 export function strew(S, P) { // P: a Place whose origin is the middle of the map
-  const G = S.G, I = G.isl, R = rng(5077), tex = G.tex.v, all = Object.keys(KINDS), mat = makeMat({ a: tex.a, n: tex.n, inst: true, defines: { PROP: 1, TWOSIDE: 1 }, side: 2 }); if (!G.inst.byName.kamyon) defineProps(G.inst, G.packs.cars, G.tex, all, { mat }); const cars = S.cars = [];
+  const G = S.G, I = G.isl, R = rng(5077), tex = G.tex.v, all = Object.keys(KINDS), mat = makeMat({ a: tex.a, n: tex.n, ...LOOK.two }); if (!G.inst.byName.kamyon) defineProps(G.inst, G.packs.cars, G.tex, all, { mat }); const cars = S.cars = [];
   const at = (r, s) => { const L = r.p; s = r.loop ? ((s % r.len) + r.len) % r.len : Math.max(0, Math.min(r.len - 0.01, s)); let i = 0; while (i < L.length - 2 && L[i + 1][3] <= s) i++; const a = L[i], b = L[i + 1], l = b[3] - a[3] || 1, t = (s - a[3]) / l; return { x: a[0] + (b[0] - a[0]) * t, z: a[1] + (b[1] - a[1]) * t, dx: (b[0] - a[0]) / l, dz: (b[1] - a[1]) / l }; };
   const free = (x, z, r) => !cars.some((c) => (c.x - x) ** 2 + (c.z - z) ** 2 < (r + c.k.l) ** 2) && !S.crates.some((c) => (c.x - x) ** 2 + (c.z - z) ** 2 < r * r) && I.water(x, z) < -99;
   function park(kind, x, z, yaw, bare) { // stands on its four wheels, whatever the ground does; bare: somebody's own, nothing to search or strip

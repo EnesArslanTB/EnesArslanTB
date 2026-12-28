@@ -1,6 +1,6 @@
 // Ground: distance based quadtree patches in one instanced draw, material blended from twelve ground textures, long range sun shadow map.
 import * as THREE from 'three';
-import { U } from './gfx.js';
+import { early, U } from './gfx.js';
 import { lit } from './uniforms.js';
 import { HEAD, WORLD, LIGHT } from './glsl.js';
 import { SIZE, HALF } from '../world/island.js';
@@ -43,6 +43,7 @@ void main(){ vec3 P=vP; vec2 p=P.xz; vec2 uw=(p+1024.)/2048.; vec4 wn=texture(uW
  vec3 Nn=normalize(N+nn*mix(.95,.45,smoothstep(20.,160.,vd))); Surf s; s.P=P; s.N=Nn; s.V=normalize(uCam-P); s.alb=al; s.rough=ru; s.metal=0.; s.ao=sat(.86+cav*.9)*(1.-.46*(1.-asph)*grassDen(p,g,m1,m2,h,N.y)*grassMask(p)*smoothstep(80.,20.,vd)); s.trans=0.; s.vd=vd; s.sky=1.; s.spec=mix(.16,1.,sat(wet+uWet*.8))*smoothstep(-.30,.02,P.y); s.emis=em; weather(s.alb,s.rough,s.metal,P,N,1.); if(uWet>.3){ float pd=smoothstep(.52,.44,fbm(p*.5))*smoothstep(.06,.0,sl)*smoothstep(.3,1.,uWet); s.rough=mix(s.rough,.05,pd); s.N=normalize(mix(s.N,vec3(0.,1.,0.),pd*.9)); s.alb*=1.-.35*pd; }
  o=shade(s); }`;
 
+const SRC = { glslVersion: THREE.GLSL3, vertexShader: HEAD + VS, fragmentShader: HEAD + WORLD + LIGHT + GROUND + FS }; early.push(() => new THREE.RawShaderMaterial(SRC));
 export class Terrain {
   constructor(gfx, island, tex) {
     this.g = gfx; this.i = island; const hm = new THREE.DataTexture(island.H, SIZE, SIZE, THREE.RedFormat, THREE.FloatType); hm.minFilter = hm.magFilter = THREE.NearestFilter; hm.needsUpdate = true; U.uHm.value = hm; this.hm = hm;
@@ -51,7 +52,7 @@ export class Terrain {
     const rd = new THREE.DataTexture(island.RD, 1024, 1024, THREE.RGBAFormat); rd.minFilter = THREE.LinearMipmapLinearFilter; rd.magFilter = THREE.LinearFilter; rd.generateMipmaps = true; rd.needsUpdate = true;
     const n = 33, pos = new Float32Array(n * n * 2), idx = []; for (let z = 0; z < n; z++) for (let x = 0; x < n; x++) { pos[(z * n + x) * 2] = x; pos[(z * n + x) * 2 + 1] = z; if (x < 32 && z < 32) { const a = z * n + x; if ((x + z) & 1) idx.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); else idx.push(a, a + n, a + n + 1, a, a + n + 1, a + 1); } }
     const geo = this.geo = new THREE.InstancedBufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 2)); geo.setIndex(new THREE.BufferAttribute(new Uint16Array(idx), 1)); this.patches = new THREE.InstancedBufferAttribute(new Float32Array(4 * 700), 4); this.patches.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('iPatch', this.patches); this.range = 4; geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 3000);
-    this.mat = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: HEAD + VS, fragmentShader: HEAD + WORLD + LIGHT + GROUND + FS, uniforms: lit({ uTA: { value: tex.a }, uTN: { value: tex.n }, uRd: { value: rd }, uRange: { value: 4 }, uGm: U.uGm, uGmP: U.uGmP }) }); this.mesh = new THREE.Mesh(geo, this.mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = 50;
+    this.mat = new THREE.RawShaderMaterial({ ...SRC, uniforms: lit({ uTA: { value: tex.a }, uTN: { value: tex.n }, uRd: { value: rd }, uRange: { value: 4 }, uGm: U.uGm, uGmP: U.uGmP }) }); this.mesh = new THREE.Mesh(geo, this.mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = 50;
     // node bounds for culling, level 0 = 32 m
     this.mm = []; let m = SIZE / 32, lo = new Float32Array(m * m).fill(1e9), hi = new Float32Array(m * m).fill(-1e9); for (let z = 0; z < SIZE; z += 2) for (let x = 0; x < SIZE; x += 2) { const h = island.H[z * SIZE + x], k = (z >> 5) * m + (x >> 5); if (h < lo[k]) lo[k] = h; if (h > hi[k]) hi[k] = h; } this.mm.push({ m, lo, hi });
     while (m > 2) { const p = this.mm[this.mm.length - 1], c = m / 2, l2 = new Float32Array(c * c), h2 = new Float32Array(c * c); for (let z = 0; z < c; z++) for (let x = 0; x < c; x++) { const k = [0, 1, m, m + 1].map((q) => z * 2 * m + x * 2 + q); l2[z * c + x] = Math.min(...k.map((q) => p.lo[q])); h2[z * c + x] = Math.max(...k.map((q) => p.hi[q])); } this.mm.push({ m: c, lo: l2, hi: h2 }); m = c; }

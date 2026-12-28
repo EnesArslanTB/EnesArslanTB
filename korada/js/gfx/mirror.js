@@ -1,7 +1,7 @@
 // The figure on the inventory screen: the castaway as they look right now, drawn straight onto the picture of the game where the page leaves room for it.
 import * as THREE from 'three';
 import { U } from './gfx.js';
-import { makeMat } from './materials.js';
+import { makeMat, LOOK } from './materials.js';
 import { itemGeo, hasModel } from '../game/models.js';
 import { ITEMS } from '../game/items.js';
 import { studio } from './icons.js';
@@ -9,7 +9,7 @@ import { studio } from './icons.js';
 export class Mirror {
   constructor(G, el) {
     this.G = G; this.el = el; const g = G.gfx; this.scene = new THREE.Scene(); this.scene.matrixWorldAutoUpdate = false; this.cam = new THREE.PerspectiveCamera(25, 0.7, 0.1, 30); this.turn = 0; this.wait = 0; this.look = 0; this.at = [0, 0, 0, 0]; this.rt = null;
-    const a = this.a = G.chars.spawn('hero'); G.chars.actors.delete(a); for (const [m, s] of a.meshes) s.remove(m); this.scene.add(a.main); a.main.visible = true; a.pos = [0, 600, 0]; a.play('idle', { loop: true }); this.mat = makeMat({ a: G.tex.p.a, n: G.tex.p.n, defines: { PROP: 1, TWOSIDE: 1 }, side: THREE.DoubleSide }); this.item = new THREE.Mesh(itemGeo('odun'), this.mat); this.item.frustumCulled = false; this.item.matrixAutoUpdate = false; this.item.visible = false; this.scene.add(this.item);
+    const a = this.a = G.chars.spawn('hero'); G.chars.actors.delete(a); for (const [m, s] of a.meshes) s.remove(m); this.scene.add(a.main); a.main.visible = true; a.pos = [0, 600, 0]; a.play('idle', { loop: true }); this.mat = makeMat({ a: G.tex.p.a, n: G.tex.p.n, ...LOOK.one }); this.item = new THREE.Mesh(itemGeo('odun'), this.mat); this.item.frustumCulled = false; this.item.matrixAutoUpdate = false; this.item.visible = false; this.scene.add(this.item);
     this.fin = g.pass(`uniform sampler2D t; uniform vec2 p; uniform float uIn; void main(){ vec4 c=vec4(0.); for(int y=0;y<2;y++)for(int x=0;x<2;x++){ vec4 s=texture(t,vUv+(vec2(x,y)-.5)*p); float a=s.a>0.||dot(s.rgb,vec3(1.))>0.?1.:0.; c+=vec4(min(s.rgb,vec3(20.))*a,a); } c/=4.; vec3 k=c.a>0.?c.rgb/c.a:vec3(0.); k*=.56; k=k*(2.51*k+.03)/(k*(2.43*k+.59)+.14); k=pow(k,vec3(1./2.2)); vec2 e=(vUv-vec2(.5,.052))/vec2(.40,.034); float sh=.62*exp(-dot(e,e)*1.6)*(1.-c.a); o=vec4(k*c.a,c.a+sh)*uIn; }`, { t: { value: null }, p: { value: new THREE.Vector2() }, uIn: { value: 0 } }, { blending: THREE.CustomBlending, extra: { blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendEquation: THREE.AddEquation } });
   }
   place() { // the rectangle of the page element in pixels of the canvas, measured from the lower left

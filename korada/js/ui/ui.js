@@ -8,7 +8,7 @@ import { Menus, Journal, Death, Touch, story } from './menus.js';
 import { ITEMS } from '../game/items.js';
 import { PRESETS } from '../core/settings.js';
 import { makeIcons } from '../gfx/icons.js';
-import { makeMat } from '../gfx/materials.js';
+import { makeMat, LOOK } from '../gfx/materials.js';
 import { Mirror } from '../gfx/mirror.js';
 import { PIECES, pieceGeo } from '../gfx/pieces.js';
 import { itemGeo, hasModel, iconView } from '../game/models.js';
@@ -43,7 +43,7 @@ export class UI {
   pieceIcon(t, k, c = '') { const p = this.pos['#' + t + k]; return p ? `<i class="ic ${c}" style="background-position:${p}"></i>` : `<i class="ic none ${c}"></i>`; }
   slot(s) { const d = ITEMS[s.id]; return `${d.dur ? `<u style="--v:${clamp(s.hp / d.dur).toFixed(2)}" class="${s.hp < d.dur * 0.25 ? 'low' : ''}"></u>` : d.water ? `<u class="w" style="--v:${(s.w / 100).toFixed(2)}"></u>` : ''}${this.icon(s.id)}${s.n > 1 ? `<b>×${s.n}</b>` : d.held === 'gun' ? `<b>${s.mag}</b>` : ''}`; }
   async icons() {
-    const G = this.G, mat = makeMat({ a: G.tex.p.a, n: G.tex.p.n, defines: { PROP: 1, TWOSIDE: 1 }, side: 2 }), list = []; for (const id in ITEMS) if (hasModel(id) && !OUTFIT[id]) list.push({ id, geo: itemGeo(id === 'yay' ? 'yayli' : id), q: iconView(id, ITEMS[id].held) }); const q = qeuler([], 0.42, 0.62, 0); for (const t of PIECES) for (let k = 0; k < 4; k++) { const geo = pieceGeo(t, k, 0); if (geo) list.push({ id: '#' + t + k, geo, q }); } const cm = makeMat({ a: G.tex.w.a, n: G.tex.w.n, defines: { PROP: 1, TWOSIDE: 1 }, side: 2 }); const hung = G.chars.stand(Object.keys(OUTFIT)); for (const id in hung) list.push({ id, geo: hung[id], q: qeuler([], 0.06, -0.42, 0), mat: cm, z: 1.06 }); const s = await makeIcons(G.gfx, mat, list, 144); for (const id in s.pos) this.pos[id] = `${((s.pos[id][0] / (s.cols - 1)) * 100).toFixed(3)}% ${((s.pos[id][1] / (s.rows - 1)) * 100).toFixed(3)}%`; const r = document.documentElement.style; r.setProperty('--sheet', `url(${s.url})`); r.setProperty('--sheet-size', `${s.cols * 100}% ${s.rows * 100}%`); for (const e of list) if (e.id[0] === '#' || hung[e.id]) e.geo.dispose(); this.sheetV++; this.roll.dirty = true;
+    const G = this.G, mat = makeMat({ a: G.tex.p.a, n: G.tex.p.n, ...LOOK.one }), list = []; for (const id in ITEMS) if (hasModel(id) && !OUTFIT[id]) list.push({ id, geo: itemGeo(id === 'yay' ? 'yayli' : id), q: iconView(id, ITEMS[id].held) }); const q = qeuler([], 0.42, 0.62, 0); for (const t of PIECES) for (let k = 0; k < 4; k++) { const geo = pieceGeo(t, k, 0); if (geo) list.push({ id: '#' + t + k, geo, q }); } const cm = makeMat({ a: G.tex.w.a, n: G.tex.w.n, defines: { PROP: 1, TWOSIDE: 1 }, side: 2 }); const hung = G.chars.stand(Object.keys(OUTFIT)); for (const id in hung) list.push({ id, geo: hung[id], q: qeuler([], 0.06, -0.42, 0), mat: cm, z: 1.06 }); const s = await makeIcons(G.gfx, mat, list, 144); for (const id in s.pos) this.pos[id] = `${((s.pos[id][0] / (s.cols - 1)) * 100).toFixed(3)}% ${((s.pos[id][1] / (s.rows - 1)) * 100).toFixed(3)}%`; const r = document.documentElement.style; r.setProperty('--sheet', `url(${s.url})`); r.setProperty('--sheet-size', `${s.cols * 100}% ${s.rows * 100}%`); for (const e of list) if (e.id[0] === '#' || hung[e.id]) e.geo.dispose(); this.sheetV++; this.roll.dirty = true;
   }
   preset(n) { const G = this.G, q = PRESETS[n]; for (const k of ['scale', 'maxPix', 'veg', 'ao', 'ssr', 'fur', 'parts', 'bloom']) G.q[k] = q[k]; G.q.grass = q.grass; G.pipe.scale = q.scale; G.pipe.resize(innerWidth, innerHeight); G.preset = n; }
   // ---- start

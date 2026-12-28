@@ -1,6 +1,6 @@
 // First person arms and whatever they hold. The hands are placed on the item, the arms follow by two-bone inverse kinematics.
 import * as THREE from 'three';
-import { makeMat, shared } from '../gfx/materials.js';
+import { makeMat, LOOK, shared } from '../gfx/materials.js';
 import { itemGeo } from './models.js';
 import { ITEMS } from './items.js';
 import { LAYER } from '../gfx/kit.js';
@@ -61,7 +61,7 @@ function girth(g, y) {
 }
 export class ViewModel {
   constructor(gfx, chars, packs, tex) {
-    this.scene = new THREE.Scene(); this.scene.matrixWorldAutoUpdate = false; this.chars = chars; this.tex = tex; const mk = (skin, hi) => { const t = hi ? tex.h : tex.p, m = makeMat({ a: t.a, n: t.n, skin, side: THREE.DoubleSide, noDepth: true, defines: { VIEWMODEL: 1, TWOSIDE: 1, ...(skin ? {} : { PROP: 1 }) } }); return m; }; const am = mk(true, true); this.arms = [new Arm(chars, packs.hero, am, this.scene, false), new Arm(chars, packs.hero, am, this.scene, true)];
+    this.scene = new THREE.Scene(); this.scene.matrixWorldAutoUpdate = false; this.chars = chars; this.tex = tex; const mk = (skin, hi) => { const t = hi ? tex.h : tex.p, m = makeMat({ a: t.a, n: t.n, ...(skin ? LOOK.arm : LOOK.held) }); return m; }; const am = mk(true, true); this.arms = [new Arm(chars, packs.hero, am, this.scene, false), new Arm(chars, packs.hero, am, this.scene, true)];
     this.slots = Array.from({ length: 4 }, (_, i) => { const lo = mk(false, false), hi = mk(false, true), m = new THREE.Mesh(new THREE.BufferGeometry(), lo); m.frustumCulled = false; m.renderOrder = -10 + i * 0.1; m.visible = false; m.matrixAutoUpdate = false; this.scene.add(m); return { m, lo, hi }; }); this.held = packs.props.head.held; this.names = packs.props.head.layers; this.fov = 54; this.id = null; this.kind = 'none'; this.raise = 0; this.next = undefined; this.bob = 0; this.sway = [0, 0]; this.rec = [0, 0, 0]; this.recV = [0, 0, 0]; this.ads = 0; this.run = 0; this.move = null; this.draw = 0; this.off = [0, 0, 0, 0, 0, 0]; this.base = [...HOLD.tool]; this.pose = { p: [0, 0, 0], q: [0, 0, 0, 1] }; this.visible = true; this.loaded = true; this.hi = {}; this.string = this.makeString(); this.crouch = 0; this.land = 0;
   }
   makeString() { const g = new THREE.BufferGeometry(); this.sp = new Float32Array(5 * 4 * 3); g.setAttribute('position', new THREE.BufferAttribute(this.sp, 3)); const n = new Int8Array(80); for (let i = 0; i < 80; i += 4) n[i + 2] = -127; g.setAttribute('normal', new THREE.BufferAttribute(n, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(40), 2)); g.setAttribute('layer', new THREE.BufferAttribute(new Uint8Array(20).fill(LAYER.rough_linen ?? 35), 1)); g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(80).fill(0).map((_, i) => (i % 4 === 3 ? 12 : 0)), 4, true)); const ix = []; for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) { const a = r * 4 + k, b = r * 4 + ((k + 1) % 4); ix.push(a, b, a + 4, b, b + 4, a + 4); } g.setIndex(ix); return g; }
@@ -72,7 +72,7 @@ export class ViewModel {
     this.gir = {}; const ig = itemGeo(id); if (ig && (h === 'tool' || h === 'torch' || h === 'bow' || h === 'gun')) { const v = typeof it.two === 'number' ? it.two : 0.3; this.gir.r = girth(ig, 0); this.gir.l = girth(ig, this.kind === 'thrust' ? 0.42 : -v * 0.72); }
     if (id === 'cifte') { this.setMesh(0, 'cifte_a'); this.setMesh(1, 'cifte_b'); } else this.setMesh(0, id); if (id === 'zimba') this.setMesh(1, 'zimba_mag'); if (id === 'yay') { const s = this.slots[2]; s.m.geometry = this.string; s.m.material = s.lo; s.on = true; } this.fling = 0;
   }
-  dress(inv) { if (this.wv === inv.ver) return; this.wv = inv.ver; const id = inv.wear.s.map((q) => q?.id).find((q) => OUTFIT[q]?.arm), o = id && OUTFIT[id]; if (this.armed === id) return; this.armed = id; this.mw ||= makeMat({ a: this.tex.w.a, n: this.tex.w.n, skin: true, side: THREE.DoubleSide, noDepth: true, defines: { VIEWMODEL: 1, TWOSIDE: 1 } }); for (const a of this.arms) a.sleeve(o?.arm, this.mw, o?.bare); }
+  dress(inv) { if (this.wv === inv.ver) return; this.wv = inv.ver; const id = inv.wear.s.map((q) => q?.id).find((q) => OUTFIT[q]?.arm), o = id && OUTFIT[id]; if (this.armed === id) return; this.armed = id; this.mw ||= makeMat({ a: this.tex.w.a, n: this.tex.w.n, ...LOOK.arm }); for (const a of this.arms) a.sleeve(o?.arm, this.mw, o?.bare); }
   play(name, dur, o = {}) { this.move = { name, keys: MOVES[name], dur, t: 0, hit: o.hit, at: o.at ?? 0.5, end: o.end, flip: o.flip }; }
   get busy() { return !!this.move; }
   kick(k) { this.recV[2] += 1.5 * k * 0.55; this.recV[0] += (0.9 + Math.random() * 0.3) * k; this.recV[1] += (Math.random() - 0.5) * 0.9 * k; }

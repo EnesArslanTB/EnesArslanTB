@@ -2,7 +2,7 @@
 import { TAU, hash2, rng, qeuler, qmul, qbetween, clamp, noise2, smooth, norm } from '../core/util.js';
 import { propArrays, propGeo, Kit } from '../gfx/kit.js';
 import { TREE_INFO } from '../gfx/flora.js';
-import { makeMat, PAL } from '../gfx/materials.js';
+import { makeMat, LOOK, PAL } from '../gfx/materials.js';
 
 const ROCKS = ['rk_b', 'rk_c', 'rk_d', 'rk_e', 'rk_f', 'rk_g', 'rk_h', 'rk_i', 'rk_j', 'rk_k', 'rk_l', 'rk_m'];
 export function defineProps(inst, pack, tex, names, extra = {}) { // register packed props as instanced kinds
@@ -24,7 +24,7 @@ function trunkKit(seed, lod) { // a tree that came down long ago: broken top, st
 
 export class Nature {
   constructor(inst, isl, packs, tex, gfx, quality) {
-    this.inst = inst; this.isl = isl; this.q = quality; const pk = packs.props, base = { a: tex.p.a, n: tex.p.n }; this.mat = makeMat({ ...base, inst: true, defines: { PROP: 1 } }); this.matTwo = makeMat({ ...base, inst: true, defines: { PROP: 1, TWOSIDE: 1 }, side: 2 });
+    this.inst = inst; this.isl = isl; this.q = quality; const pk = packs.props, base = { a: tex.p.a, n: tex.p.n }; this.mat = makeMat({ ...base, ...LOOK.prop }); this.matTwo = makeMat({ ...base, ...LOOK.two });
     defineProps(inst, pk, tex, ROCKS, { mat: this.mat }); defineProps(inst, pk, tex, ['log1', 'log2', 'stump1', 'stump2', 'stick1', 'stick2', 'stick3'], { mat: this.mat }); for (let i = 0; i < 3; i++) inst.define('col' + i, { lods: [{ geo: columnKit(40 + i, 0), mat: this.mat, to: 90 }, { geo: columnKit(40 + i, 1), mat: this.mat, to: 420 }], order: 10, shadow: 3, fade: true }); for (let i = 0; i < 3; i++) inst.define('trunk' + i, { lods: [{ geo: trunkKit(70 + i, 0), mat: this.mat, to: 38 }, { geo: trunkKit(70 + i, 1), mat: this.mat, to: 150 }], order: 10, shadow: 2, fade: true }); inst.define('mush', { lods: [{ geo: mushKit(), mat: this.matTwo, to: 46 }], order: 12, shadow: 1, top: false });
     this.small = ['rk_e', 'rk_h', 'rk_j', 'rk_k', 'rk_l', 'rk_f'].map((n) => { const i = pk.head.info[n]; inst.define('s_' + n, { lods: [{ geo: propGeo(propArrays(pk, n, 1)), mat: this.mat, to: 20 }, { geo: propGeo(propArrays(pk, n, 2)), mat: this.mat, to: 74 }], order: 10, shadow: 1, shLod: 1, top: false, fade: true, scaleFar: false }); return ['s_' + n, Math.max(i.b[0] - i.a[0], i.b[2] - i.a[2]), i.a[1]]; });
     this.info = pk.head.info; this.rockInfo = Object.fromEntries(ROCKS.map((n) => [n, pk.head.info[n]])); this.nodes = []; this.byId = new Map(); this.grid = new Map(); this.place(packs.world, pk);

@@ -1,6 +1,6 @@
 // Particles, flames, tracers and the pool of point lights.
 import * as THREE from 'three';
-import { U } from './gfx.js';
+import { early, U } from './gfx.js';
 import { lit } from './uniforms.js';
 import { HEAD, WORLD, LIGHT } from './glsl.js';
 import { rng, TAU, clamp } from '../core/util.js';
@@ -28,12 +28,13 @@ void main(){ int ty=int(vK.x+.5); float se=vK.y,age=vK.z; float r=length(vU); fl
  else if(ty==10){ float n=vnoise(vU*7.+se*40.); float d=smoothstep(.95,.35,r+(n-.5)*.5); a*=d; c*=.35; }
  a*=soft; if(a<=.003)discard; float Tr; vec3 q=c; if(ad<.5)q=fogApply(c,vP,Tr); else { fogApply(vec3(0.),vP,Tr); q*=Tr; } o=vec4(q*a,a*(1.-ad)); }`;
 const BED = [[0, 0, 0.215], [0.15, -0.05, 0.165], [-0.13, 0.1, 0.16], [0.04, 0.16, 0.14], [-0.07, -0.15, 0.16], [-0.18, -0.05, 0.12], [0.13, 0.11, 0.13]]; // tongues of a wood fire: where in the pit and how tall
+const SRC = { glslVersion: THREE.GLSL3, vertexShader: HEAD + '#define VERT\n' + WORLD + LIGHT + VS, fragmentShader: HEAD + WORLD + LIGHT + FS }; early.push(() => new THREE.RawShaderMaterial(SRC));
 export class Fx {
   constructor(gfx, q) {
     this.g = gfx; this.q = q; const n = this.max = Math.round(1800 * q.parts); this.scene = new THREE.Scene(); this.scene.matrixWorldAutoUpdate = false; this.buf = new Float32Array(n * 16); this.list = []; this.stat = []; this.lights = []; this.pulse = []; this.wind = [0, 0]; this.marks = [];
     const g = this.geo = new THREE.InstancedBufferGeometry(); g.setAttribute('q', new THREE.Float32BufferAttribute([-1, -1, 1, -1, 1, 1, -1, 1], 2)); g.setIndex([0, 1, 2, 0, 2, 3]); this.ib = new THREE.InstancedInterleavedBuffer(this.buf, 16, 1); this.ib.setUsage(THREE.DynamicDrawUsage); for (let i = 0; i < 4; i++) g.setAttribute('a' + i, new THREE.InterleavedBufferAttribute(this.ib, 4, i * 4)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6);
     this.res = { uDep: { value: null }, uRes: { value: new THREE.Vector2() }, uNF: { value: new THREE.Vector4(0.06, 4000, 0, 0) } }; const blend = { transparent: true, depthWrite: false, depthTest: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendEquation: THREE.AddEquation, side: THREE.DoubleSide };
-    const mk = (vs, fs, u) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: HEAD + '#define VERT\n' + WORLD + LIGHT + vs, fragmentShader: HEAD + WORLD + LIGHT + fs, uniforms: lit(u), ...blend }); this.mesh = new THREE.Mesh(g, mk(VS, FS, this.res)); this.mesh.frustumCulled = false; this.mesh.renderOrder = 5; this.scene.add(this.mesh);
+    const mk = (vs, fs, u) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vs, fragmentShader: fs, uniforms: lit(u), ...blend }); this.mesh = new THREE.Mesh(g, mk(SRC.vertexShader, SRC.fragmentShader, this.res)); this.mesh.frustumCulled = false; this.mesh.renderOrder = 5; this.scene.add(this.mesh);
   }
   // one simulated particle: p position, v velocity, o: {t type, s size, g growth, l life, c colour, a alpha, d drag, grav, soft, bounce}
   add(p, v, o) { if (this.list.length > this.max * 0.8) this.list.shift(); this.list.push({ x: p[0], y: p[1], z: p[2], vx: v[0], vy: v[1], vz: v[2], t: o.t ?? 0, s: o.s ?? 0.1, g: o.g ?? 0, l: o.l ?? 1, L: o.l ?? 1, c: o.c || [1, 1, 1], a: o.a ?? 1, d: o.d ?? 0, gr: o.grav ?? 0, soft: o.soft ?? 0.2, w: R() * TAU, vw: (R() - 0.5) * (o.spin ?? 1), se: R(), fl: o.floor ?? -1e9, wi: o.wind ?? 0, inn: o.inn ?? 0.08 }); }

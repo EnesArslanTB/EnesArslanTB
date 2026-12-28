@@ -1,6 +1,6 @@
 // Lit materials for everything that is not ground, sky or water. One shader source, switched by defines.
 import * as THREE from 'three';
-import { U } from './gfx.js';
+import { early, U } from './gfx.js';
 import { lit } from './uniforms.js';
 import { HEAD, WORLD, LIGHT } from './glsl.js';
 import { GROUND, HM } from './terrain.js';
@@ -191,6 +191,14 @@ void main(){
 export const PAL = { ore: 1, sulphur: 2, ember: 3, raw: 4, cooked: 5, berry: 6, leaf: 7, straw: 8, cloth: 9, leather: 10, fat: 11, bone: 12, coal: 13, powder: 14, steel: 15, brass: 16, red: 17, green: 18, paper: 19, ink: 20, copper: 21, orange: 22, glass: 23, white: 24, fish: 25, root: 26, herb: 27, dark: 28, cel: 29, wood: 30, soil: 31 }; // recolours for plain materials
 const PALC = [[1, 1, 1], [0.30, 0.13, 0.065], [0.72, 0.52, 0.06], [0.95, 0.2, 0.03], [0.42, 0.05, 0.045], [0.16, 0.062, 0.026], [0.05, 0.06, 0.24], [0.1, 0.2, 0.04], [0.42, 0.33, 0.15], [0.44, 0.39, 0.29], [0.19, 0.095, 0.045], [0.7, 0.64, 0.48], [0.6, 0.54, 0.4], [0.014, 0.014, 0.016], [0.05, 0.05, 0.055], [0.33, 0.35, 0.38], [0.55, 0.38, 0.12], [0.36, 0.03, 0.02], [0.05, 0.125, 0.065], [0.6, 0.54, 0.4], [0.12, 0.27, 0.28], [0.6, 0.26, 0.13], [0.82, 0.25, 0.05], [0.28, 0.5, 0.5], [0.74, 0.74, 0.7], [0.33, 0.4, 0.43], [0.44, 0.29, 0.13], [0.12, 0.27, 0.1], [0.04, 0.042, 0.045], [0.16, 0.2, 0.26], [0.24, 0.115, 0.045], [0.06, 0.042, 0.028]];
 export const shared = { uPal: { value: PALC.map((c) => new THREE.Vector3(...c)) }, uVmProj: { value: new THREE.Matrix4() }, uBones: { value: null } };
+export const LOOK = { // every kind of surface in the game
+  prop: { inst: true, defines: { PROP: 1 } }, two: { inst: true, defines: { PROP: 1, TWOSIDE: 1 }, side: 2 }, one: { defines: { PROP: 1, TWOSIDE: 1 }, side: 2 }, ghost: { defines: { PROP: 1, GHOST: 1, TWOSIDE: 1 }, side: 2, ghost: true, noDepth: true },
+  tree: { inst: true, defines: { WIND: 1, TREE: 1 }, side: 2 }, bake: { defines: { TREE: 1, BAKE: 1 }, side: 2, noDepth: true },
+  hero: { skin: true, side: 2, defines: { CUT: 1, CUTL: '(vL>1.5)', TWOSIDE: 1, HIDE: 1 } }, folk: { skin: true, side: 2, defines: { CUT: 1, CUTL: '(vL>1.5)', TWOSIDE: 1 } }, man: { skin: true }, cloth: { skin: true, side: 2, defines: { TWOSIDE: 1 } },
+  beast: { skin: true, side: 2, defines: { BEAST: 1, CUT: 1, CUTL: '(abs(vL-1.)<.5||abs(vL-5.)<.5)', TWOSIDE: 1 } }, fur: { skin: true, noDepth: true, defines: { BEAST: 1, FUR: 1 } },
+  arm: { skin: true, side: 2, noDepth: true, defines: { VIEWMODEL: 1, TWOSIDE: 1 } }, held: { side: 2, noDepth: true, defines: { VIEWMODEL: 1, TWOSIDE: 1, PROP: 1 } },
+};
+early.push(() => Object.values(LOOK).flatMap((k) => { const m = makeMat(k); return [m, m.userData.depth]; }));
 export function makeMat(o) { // {a,n, fa,fn, inst, skin, defines:{}, side}
   const d = { ...(o.defines || {}) }; if (o.inst) d.INST = 1; if (o.skin) d.SKIN = 1; const u = { uA: { value: o.a }, uB: { value: o.n }, uFA: { value: o.fa || null }, uFB: { value: o.fn || null }, uGlow: { value: o.glow || new THREE.Vector3(1, 0.62, 0.28) }, uObjA: { value: new THREE.Vector4(0, 0, 0, 1) }, uObjQ: { value: new THREE.Vector4(0, 0, 0, 1) }, uRow: { value: 0 }, uShells: { value: 10 }, uBones: shared.uBones, uVmProj: shared.uVmProj, uPal: shared.uPal };
   const vs = HEAD + VS.replace('uniform float uTime; uniform vec3 uWind,uCam;', 'uniform float uTime; uniform vec3 uWind,uCam;'), side = o.side ?? THREE.FrontSide; const m = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vs, fragmentShader: HEAD + WORLD + LIGHT + AUTUMN + FS, uniforms: lit(u), defines: d, side, ...(o.ghost ? { transparent: true, depthWrite: false } : {}) });

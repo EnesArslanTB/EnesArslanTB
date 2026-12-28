@@ -1,7 +1,7 @@
 // Bases: pieces snap to the edges of what already stands, get stronger material, wear down and fall when nothing holds them.
 import * as THREE from 'three';
 import { mkBox } from '../world/physics.js';
-import { makeMat } from '../gfx/materials.js';
+import { makeMat, LOOK } from '../gfx/materials.js';
 import { pieceGeo, pieceBoxes, POLY, EDGES, IN3, IN4, HIGH, ROOF, DROP } from '../gfx/pieces.js';
 import { TIERS, PIECE_COST, ITEMS } from './items.js';
 import { TAU, clamp, qaxis, qmul, qrot, wrapAngle, damp } from '../core/util.js';
@@ -10,7 +10,7 @@ export const PIECE_NAMES = { temel: 'Kare temel', ucgen: 'Üçgen temel', duvar:
 const FLOORS = { temel: 1, ucgen: 1, tavan: 1, tavanu: 1 }, WALLS = { duvar: 1, kapi: 1, pencere: 1, yarim: 1 }, TOUGH = { temel: 1.6, ucgen: 1.6, duvar: 1, kapi: 0.9, pencere: 0.9, yarim: 0.7, tavan: 1, tavanu: 0.9, merdiven: 0.8, cati: 0.8, kapik: 0.75 }, MAT = ['wood', 'wood', 'stone', 'metal'], REACH = 6.2, GRID = 6;
 const yq = (a) => qaxis([], 0, 1, 0, a);
 export class Ghost { // see-through preview of whatever is about to be put down
-  constructor(G) { this.G = G; const mk = (c) => makeMat({ a: G.tex.p.a, n: G.tex.p.n, defines: { PROP: 1, GHOST: 1, TWOSIDE: 1 }, side: THREE.DoubleSide, ghost: true, noDepth: true, glow: new THREE.Vector3(...c) }); this.ok = mk([0.35, 0.8, 0.72]); this.no = mk([1, 0.16, 0.08]); this.m = new THREE.Mesh(new THREE.BufferGeometry(), this.ok); this.m.frustumCulled = false; this.m.matrixAutoUpdate = false; this.m.renderOrder = 60; this.m.visible = false; G.scene.add(this.m); }
+  constructor(G) { this.G = G; const mk = (c) => makeMat({ a: G.tex.p.a, n: G.tex.p.n, ...LOOK.ghost, glow: new THREE.Vector3(...c) }); this.ok = mk([0.35, 0.8, 0.72]); this.no = mk([1, 0.16, 0.08]); this.m = new THREE.Mesh(new THREE.BufferGeometry(), this.ok); this.m.frustumCulled = false; this.m.matrixAutoUpdate = false; this.m.renderOrder = 60; this.m.visible = false; G.scene.add(this.m); }
   show(geo, x, y, z, q, ok) { const m = this.m; m.geometry = geo; m.material = ok ? this.ok : this.no; m.material.uniforms.uObjA.value.set(x, y, z, 1); m.material.uniforms.uObjQ.value.set(q[0], q[1], q[2], q[3]); m.material.uniformsNeedUpdate = true; m.visible = true; }
   hide() { this.m.visible = false; }
 }

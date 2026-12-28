@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { HEAD, FULL_VS } from './glsl.js';
 
 export const U = {}; // name -> {value}; the same objects go into every material
+export const early = []; // functions that return materials whose programs can be built before any file has arrived
 export const uni = (o) => { for (const k in o) U[k] = { value: o[k] }; };
 export class Gfx {
   constructor(canvas) {
@@ -16,7 +17,11 @@ export class Gfx {
     this.mesh = new THREE.Mesh(this.tri); this.mesh.frustumCulled = false; this.fsScene = new THREE.Scene(); this.fsScene.add(this.mesh); this.fsScene.matrixWorldAutoUpdate = false;
   }
   rt(w, h, o = {}) { return new THREE.WebGLRenderTarget(w, h, { type: o.type ?? this.hdr, format: o.format ?? THREE.RGBAFormat, minFilter: o.min ?? THREE.LinearFilter, magFilter: o.mag ?? THREE.LinearFilter, wrapS: o.wrap ?? THREE.ClampToEdgeWrapping, wrapT: o.wrap ?? THREE.ClampToEdgeWrapping, depthBuffer: !!o.depth, generateMipmaps: !!o.mips, count: o.count ?? 1, depthTexture: o.depthTexture ?? null, colorSpace: THREE.NoColorSpace }); }
-  pass(fs, uniforms = {}, o = {}) { return new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: HEAD + FULL_VS, fragmentShader: HEAD + 'in vec2 vUv; ' + (o.noOut ? '' : 'layout(location=0) out vec4 o; ') + fs, uniforms, defines: o.defines || {}, depthTest: false, depthWrite: false, blending: o.blending ?? THREE.NoBlending, ...(o.blending ? { transparent: true } : {}), ...(o.extra || {}) }); }
+  // Starts to build the programs of these materials without waiting for them: the browser works on several at once while the files are on their way.
+  // three.js finds a finished program again by its source, as long as one of its materials is alive: that is why they are kept.
+  warm(list) { if (!this.wm) { this.ws = new THREE.Scene(); this.wm = new THREE.Mesh(this.tri); this.ws.add(this.wm); this.kept = []; } for (const m of list) if (m) { this.wm.material = m; this.r.compile(this.ws, this.cam); this.kept.push(m); } return list[0]; }
+  pass(fs, uniforms = {}, o = {}) { return this.warm([new THREE.RawShaderMaterial(this.source(fs, uniforms, o))]); }
+  source(fs, uniforms = {}, o = {}) { return { glslVersion: THREE.GLSL3, vertexShader: HEAD + FULL_VS, fragmentShader: HEAD + 'in vec2 vUv; ' + (o.noOut ? '' : 'layout(location=0) out vec4 o; ') + fs, uniforms, defines: o.defines || {}, depthTest: false, depthWrite: false, blending: o.blending ?? THREE.NoBlending, ...(o.blending ? { transparent: true } : {}), ...(o.extra || {}) }; }
   draw(mat, target = null, vp = null) {
     const r = this.r; if (target && vp) { target.scissor.set(...vp); target.scissorTest = true; } this.mesh.material = mat; r.setRenderTarget(target); r.render(this.fsScene, this.cam);
     if (target && vp) { target.scissor.set(0, 0, target.width, target.height); target.scissorTest = false; }
