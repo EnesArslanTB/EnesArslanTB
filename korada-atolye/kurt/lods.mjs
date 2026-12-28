@@ -1,0 +1,4 @@
+// node lods.mjs <in.bin prefix> <n vertices> : simpler versions of a mesh; writes index lists
+import fs from 'fs'; import { MeshoptSimplifier as M } from '/tmp/claude-0/s/501060920150/scratchpad/npm/node_modules/meshoptimizer/index.js';
+const [p, ...T] = process.argv.slice(2); await M.ready; const f = (n, A) => { const b = fs.readFileSync(p + n); return new A(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); }; const P = f('.p', Float32Array), Q = f('.q', Float32Array), I = f('.i', Uint32Array);
+T.forEach((t, k) => { const [r, e] = M.simplifyWithAttributes(I, P, 3, Q, 5, [0.4, 0.4, 0.4, 1.5, 1.5], null, +t * 3, 0.2, k ? ['Prune'] : []); fs.writeFileSync(`${p}.l${k + 1}`, Buffer.from(r.buffer, r.byteOffset, r.byteLength)); console.log('target', t, 'got', r.length / 3, 'error', e.toFixed(4)); });

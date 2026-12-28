@@ -24,4 +24,4 @@ Sonra tarayıcıda `http://localhost:8080` adresini aç. WebGL2 destekleyen gün
 
 ## Kaynaklar
 
-Kullanılan modellerin, dokuların ve seslerin sahipleri oyunun içindeki "Emeği geçenler" sayfasında yazar. Ana karakterin kaynağı yazılı değil. Kurt (CC BY-NC-SA) ve "Old Car Wreck" (CC BY-NC) modelleri yalnızca ticari olmayan kullanıma açık; oyun parayla satılacaksa bu ikisi değiştirilmeli ya da sahiplerinden izin alınmalı.
+Kullanılan modellerin, dokuların ve seslerin sahipleri oyunun içindeki "Emeği geçenler" sayfasında yazar. Ana karakterin kaynağı yazılı değil. Öteki bütün modeller ticari kullanıma da açık (CC BY 4.0: sahibinin adı yazılır; CC0: serbest).

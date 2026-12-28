@@ -1,5 +1,7 @@
 # even triangles of a wished size on the zero surface of a volume (split, collapse, flip, relax); the open edge at x=0 stays there
-import numpy as np, bmesh, bpy
+import numpy as np
+try: import bpy, bmesh
+except ImportError: pass
 from scipy import ndimage as ni
 class Surf:
     def __init__(s,D,o,h): s.D=D.astype(np.float32); s.o=np.array(o); s.h=h; s.G=np.stack([ni.gaussian_filter(g,.8) for g in np.gradient(s.D,h)],-1).astype(np.float32)

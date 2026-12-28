@@ -7,6 +7,8 @@ Kullanıcı 29 Aralık 13.00'e (Türkiye saati) kadar geliştirmeye devam edilme
 - `korada-sunucu/`: online sunucu. Cloudflare Workers + Durable Objects, adı `kamoda`, adresi `korada/js/net/adres.js` içinde. Beş ada, ada başına 40 kişi. `node dene.mjs` bütün kuralları dener, `node yukle.mjs` sunucuyu yükler (anahtar yalnız ortamdaki güvenli formdan gelir, depoda yoktur). `node yerel.mjs 8787 klasör` yerelde çalıştırır.
 - Online 0.10.0: ortak ada, yapılar, sandıklar, kapılar ve şifreleri, ağaçlar, saat, oyuncular, savaş, hayvanlar ve düşmanlar.
 - Online 0.11.0: kamyon, kayık, otojir ve atlar; Külcü üsleri, ikmal yükü, kor taşları, hurda araçlar; takımlar (B tuşu: isimle ara, davet et; Y kabul, N ret; takım içinde zarar yok).
+- 0.12.0: göl ve dereler baştan (gerçek kıyı, su altı uzağa kadar görünür, şelaleler, yolun altında taş menfezler: `world/island.js` `brooks()`, `gfx/water.js`, `world/menfez.js`). Sandıkların ve araçların yeri ve numarası değişmedi.
+- Satışa kapalı iki model oyundan çıktı: kurt artık "Wolf" (Tari Buttaccio, CC BY 4.0) heykelinden yapıldı (`kurt/w1.py`…`w6.py`, `acts.py`, `coat.py`, `fpack.py`, `repack.mjs`), hurda araba "Rusted alfa romeo old car" (mimekiru, CC BY 4.0) modelinden (`kurt/wreck.py`, `carpack.py`).
 - `korada-uygulama/`: Windows uygulaması (`yap.mjs`, tek dosya KAMODA.exe) ve Android paketi (`yap-android.mjs`). Android imza anahtarı depoda yoktur.
 - `korada-atolye/denemeler/online/`: iki kişilik denemeler (`alle.sh` hepsini çalıştırır).
 
@@ -14,10 +16,9 @@ Kullanıcı 29 Aralık 13.00'e (Türkiye saati) kadar geliştirmeye devam edilme
 Kül Gemisi, fener kuşatması, görevler, keşfedilen yerler, deniz ağları.
 
 ## Kalanlar
-1. Satışa kapalı iki model hâlâ oyunda: "Wolf with Animations" (CC BY-NC-SA) ve "Old Car Wreck" (CC BY-NC). Para kazanmadan önce değişecek. Kurt yarım: `kurt/` (Tari Buttaccio "Wolf", CC BY 4.0).
-2. Ana karakter (`RTC7d.fbx`): kaynağı bilinmiyor. Dosyada "Camille RTC" adı var. Kullanıcıya soruldu, yanıt yok. Lisansı uygun değilse serbest lisanslı bir karakterle değişecek (önce sor).
-3. itch.io sayfası: kapak 630x500, ekran resimleri, Türkçe + İngilizce tanıtım. CrazyGames yalnız tarayıcı oyunu alır.
-4. Tam Unity (C#) sürümü, aşağıda.
+1. Ana karakter (`RTC7d.fbx`): kaynağı bilinmiyor. Dosyada "Camille RTC" adı var. Kullanıcıya soruldu, yanıt yok. Lisansı uygun değilse serbest lisanslı bir karakterle değişecek (önce sor).
+2. itch.io sayfası: kapak 630x500, ekran resimleri, Türkçe + İngilizce tanıtım. CrazyGames yalnız tarayıcı oyunu alır.
+3. Tam Unity (C#) sürümü, aşağıda.
 
 ## Tam Unity sürümü (ara verildi)
 - `korada-unity/`: Unity projesi (6000.7.1f1). Web oyununu kendi penceresinde açar. Paket: `sh korada-unity/guncelle.sh cikti.zip`.

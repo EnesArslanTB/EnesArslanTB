@@ -20,14 +20,14 @@ def fk(L,hip):
         else: G[b]=qmul(G[p],L[b]); P[b]=hip if b==1 else P[p]+qrot(G[p],J[b]-J[p])
     return G,P
 FL=lambda s: ('front_leg_upper_'+s,'front_leg_lower_'+s,'front_leg_ankle_'+s,'front_leg_foot_'+s); HL=lambda s: ('back_leg_upper_'+s,'back_leg_lower_'+s,'back_leg_ankle_'+s,'back_leg_foot_'+s)
-def leg(G,P,L,bones,foot,qm,qd,bend,info=None):   # bones upper, lower, ankle, foot; foot = where the foot joint goes, qm = turn of the metapodium, qd = turn of the toes, bend = where knee/elbow points (z sign)
+def leg(G,P,L,bones,foot,qm,qd,bend,info=None,up=0.):   # bones upper, lower, ankle, foot; foot = where the foot joint goes, qm = turn of the metapodium, qd = turn of the toes, bend = where knee/elbow points (z sign)
     u,l,a,f=[ix(b) for b in bones]; pa=par[u]; root=P[pa]+qrot(G[pa],J[u]-J[pa]) if pa!=0 else P[u]; ank=foot-qrot(qm,J[f]-J[a]); l1=np.linalg.norm(J[l]-J[u]); l2=np.linalg.norm(J[a]-J[l]); d=ank-root; D=np.linalg.norm(d); R=min(D,(l1+l2)*.997); 
     if info is not None: info.append(D/(l1+l2))
     if D>R: ank=root+d*R/D; d=ank-root   # out of reach: the foot is pulled along
-    e=d/np.linalg.norm(d); c=np.clip((l1*l1+R*R-l2*l2)/(2*l1*R),-1,1); s=np.sqrt(1-c*c); side=np.array([0,0,bend],float); side-=e*(side@e); side=side/np.linalg.norm(side); k=root+(e*c+side*s)*l1
+    e=d/np.linalg.norm(d); c=np.clip((l1*l1+R*R-l2*l2)/(2*l1*R),-1,1); s=np.sqrt(1-c*c); side=np.array([0,up,bend],float); side-=e*(side@e); side=side/np.linalg.norm(side); k=root+(e*c+side*s)*l1
     # the plane of the leg stays: x axis of the joint from the leg's own plane
     def orient(p0,p1,q0,q1):   # turn that takes the rest direction to the wished one, keeping the side axis near the plane's normal
-        r=nrm(J[p1]-J[p0]); w=nrm(q1-q0); n=np.cross(e,side)*bend; n=nrm(n if n[0]>0 else -n); x0=np.array([1.,0,0]); x0=nrm(x0-r*(x0@r)); n=nrm(n-w*(n@w)); A=np.stack([x0,r,np.cross(x0,r)],1); B=np.stack([n,w,np.cross(n,w)],1); from scipy.spatial.transform import Rotation as Ro; return Ro.from_matrix(B@A.T).as_quat()
+        r=nrm(J[p1]-J[p0]); w=nrm(q1-q0); n=-np.cross(e,side)*bend; n=nrm(n if n[0]>0 or up else -n); x0=np.array([1.,0,0]); x0=nrm(x0-r*(x0@r)); n=nrm(n-w*(n@w)); A=np.stack([x0,r,np.cross(x0,r)],1); B=np.stack([n,w,np.cross(n,w)],1); from scipy.spatial.transform import Rotation as Ro; return Ro.from_matrix(B@A.T).as_quat()
     gu=orient(u,l,root,k); gl=orient(l,a,k,ank); L[u]=qmul(qinv(G[pa]),gu); L[l]=qmul(qinv(gu),gl); L[a]=qmul(qinv(gl),qm); L[f]=qmul(qinv(qm),qd)
 def herm(s,p0,m0,p1,m1): s2=s*s; s3=s2*s; return (2*s3-3*s2+1)*p0+(s3-2*s2+s)*m0+(-2*s3+3*s2)*p1+(s3-s2)*m1
 A0F=np.degrees(np.arctan2(J[ix('front_leg_ankle_l')][2]-J[ix('front_leg_foot_l')][2],J[ix('front_leg_ankle_l')][1]-J[ix('front_leg_foot_l')][1])); A0H=np.degrees(np.arctan2(J[ix('back_leg_ankle_l')][2]-J[ix('back_leg_foot_l')][2],J[ix('back_leg_ankle_l')][1]-J[ix('back_leg_foot_l')][1]))   # rest slope of the metapodia
