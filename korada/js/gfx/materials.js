@@ -27,11 +27,17 @@ uniform vec4 uObjA,uObjQ;
 #ifdef HIDE
 flat out float vHide;
 #endif
+#ifdef BEAST
+flat out float vCoat;
+#endif
 out vec3 vP,vN; out vec2 vUv; flat out float vL; out vec4 vC,vT; flat out vec4 vM; out vec3 vR; out float vSh;
 ${HEAD.includes('qrot') ? '' : ''}
 void main(){ vec3 p=position,n=normal.xyz; vUv=uv; vL=layer; vC=color; vT=vec4(.5,.5,.5,1.); vM=vec4(1.,0.,0.,0.); vR=p; vSh=0.;
 #ifdef SKIN
  vec3 q=vec3(0.),m=vec3(0.); int row=int(modelMatrix[3].x+.5); 
+#ifdef BEAST
+ vCoat=modelMatrix[3].z;
+#endif
 #ifdef HIDE
  vHide=(int(modelMatrix[3].y+.5)&int(color.g*255.+.5))!=0?1.:0.; vC.g=0.;
 #endif
@@ -67,6 +73,9 @@ const FS = `
 #ifdef HIDE
 flat in float vHide;
 #endif
+#ifdef BEAST
+flat in float vCoat;
+#endif
 in vec3 vP,vN; in vec2 vUv; flat in float vL; in vec4 vC,vT; flat in vec4 vM; in vec3 vR; in float vSh; layout(location=0) out vec4 o;
 #ifdef BAKE
 layout(location=1) out vec4 o2;
@@ -96,7 +105,11 @@ void main(){
  } else c*=mix(vec3(1.),vec3(1.12,1.04,.72),sat(vC.g)); s.alb=c*mix(1.,.72,vC.r); s.rough=clamp(B.z,.45,.95); s.spec=.45; s.trans=.75*(1.-vC.r*.7); ao=mix(1.,.32,vC.r); }
  else
 #endif
- { vec3 tc=vec3(t,vL); A=textureGrad(uA,tc,gx,gy); B=textureGrad(uB,tc,gx,gy);
+ { vec3 tc=vec3(t,vL);
+#ifdef BEAST
+ if(abs(vL-5.)<.5){ float kb=vC.b*.034; gx+=vec2(kb,0.); gy+=vec2(0.,kb); } // the horse's side photo is stretched over its front and back: soft there
+#endif
+ A=textureGrad(uA,tc,gx,gy); B=textureGrad(uB,tc,gx,gy);
 #ifdef CUT
  if(CUTL&&A.a<.4)discard; float ro=CUTL?.62:A.a;
 #else
@@ -106,13 +119,21 @@ void main(){
  if(!gl_FrontFacing)N=-N;
 #endif
 #ifdef BEAST
- s.rough=B.z;
+ s.rough=B.z; if(abs(vL-5.)<.5)B.xy=mix(vec2(.5),B.xy,.5);
 #else
  s.rough=ro; s.metal=B.z;
 #endif
  s.N=perturb(N,vP,vUv,B.xy); s.alb=A.rgb;
  }
 #ifdef BEAST
+ if(abs(vL-5.)<.5){ // the horses' coats: chestnut, bay, grey, black
+  float hr=step(.77,t.y)*step(t.x,.502),bd=step(t.y,.765)*step(t.x,.885),lu=dot(s.alb,vec3(.35,.5,.15)),lg=vC.g; vec3 c=s.alb,h=s.alb,sk=vec3(.026,.018,.015); s.rough=mix(max(s.rough,.6),.85,max(hr,vC.r)); s.spec=mix(.8,.25,max(hr,vC.r));
+  if(vCoat<.5)c*=vec3(.70,.60,.56);
+  else if(vCoat<1.5){ c=mix(c*vec3(.46,.38,.33),vec3(.010)+c*.07,smoothstep(.2,.85,lg)); h=s.alb*.30; sk=vec3(.008); }
+  else if(vCoat<2.5){ float dp=smoothstep(.30,.62,vnoise(vR.zy*vec2(17.,19.)+vR.x*5.)); c=vec3(lu*1.32+.045)*vec3(1.,.985,.97)*mix(.60,1.12,dp)*mix(1.,.34,smoothstep(.1,.9,lg)); h=vec3(lu*3.4+.012)*vec3(1.,.97,.93); sk=vec3(.085,.082,.078); }
+  else { c=c*vec3(.125,.115,.13)+.0025; h=s.alb*.26; sk=vec3(.006); }
+  c=mix(c,sk,smoothstep(.15,.6,vC.r));
+  s.alb=mix(mix(s.alb,c,bd),h,hr); }
  if(vL>250.){ s.alb=vC.rgb*vC.rgb; s.rough=.85; s.N=N; ao=1.; } else { ao=1.; }
 #ifdef FUR
  if(vC.a<.02)discard; { vec3 rp=vR*230.; vec3 ap=abs(normalize(vN)); vec2 cu=rp.xz; if(ap.x>ap.y&&ap.x>ap.z)cu=rp.zy; else if(ap.z>ap.y)cu=rp.xy; cu+=vec2(0.,-vSh*1.1); vec2 ci=floor(cu),cf=cu-ci-.5; float h=h12(ci); float r=length(cf-.35*(h22(ci)-.5)); float th=(1.-vSh)*.62; if(vSh>h*.55+.45||r>th)discard; float dk=mix(.42,1.12,vSh); s.alb*=dk*(.82+.36*h); ao*=mix(.45,1.,vSh); s.rough=.72; s.trans=.25*vSh; }

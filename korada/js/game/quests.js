@@ -24,6 +24,7 @@ export const CHAPTERS = [
     { k: 'uyku', t: 'Uyku tulumu ser', d: 'Ölürsen burada uyanırsın. Gece uyuyup sabahı getirebilirsin.', n: 1, on: { placed: (D) => +(D.id === 'uyku' || D.id === 'yatak') } },
     { k: 'takas', opt: true, t: 'Takas Kampına uğra ve bir takas yap', d: 'Kumsalın arkasındaki yola çık, denizi sağına alıp doğuya yürü. Bayraklı kapının ardında gezginler var. Orada silah çekilmez, malzeme verip eşya alırsın.', n: 1, on: { traded: () => 1 } },
     { k: 'deniz', opt: true, t: 'Martı Kayasına kürek çek', d: 'Kumsaldan güneye bakınca denizin ortasında bir kaya görünür. Kıyıda duran kayığa bakıp E ile suya it, sonra bin ve W ile kürek çek.', n: 1, on: { found: (z) => +(z === 'marti') } },
+    { k: 'yilki', opt: true, t: 'Bir yılkı atını kendine alıştır', d: 'Kumsalın ardındaki düzlükte atlar otlar. Çömelip yavaşça yaklaş ve E ile kök, mantar ya da mersin ver. Koşarsan ürker.', n: 1, on: { tamed: () => 1 } },
     { k: 'ocak', t: 'Kor Ocağı kur ve yak', d: 'Temelin üstüne kurulur. İçinde yakıt oldukça üssün çürümez.', n: 1, on: { lit: (D) => +(D.id === 'ocak') } } ] },
   { t: 'Demir ve duman', d: 'Taş aletle bu ada geçilmez. Eski keşif heyetinin bıraktıklarını bul.', q: [
     { k: 'tezgah', t: 'Tezgâh kur', d: 'Yanındayken yeni tarifler açılır.', n: 1, on: placed('tezgah1') },
