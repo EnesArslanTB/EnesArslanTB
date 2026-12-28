@@ -1,11 +1,15 @@
 // Builds texture arrays from tile sheets on the GPU. Layout: A = colour (sRGB) + roughness (or coverage), N = normal xy + metal (or height).
+// Colour sheets are ordinary pictures. The other sheets are grey planes, [ normal x | normal y ] above [ roughness/2 | metal or height/2 | empty ],
+// because WebP keeps only a quarter of the colour detail: this is sharper and much smaller than a coloured normal map.
 // When the GPU knows S3TC the layers are block compressed by a fragment shader, otherwise they are kept as RGBA8 at half size.
 import * as THREE from 'three';
 import { HEAD, FULL_VS } from './glsl.js';
 
-const FS_COPY = `out vec4 o; in vec2 vUv; uniform sampler2D a,b; uniform vec4 rc,rd; uniform int mode;
-void main(){ vec2 u=rc.xy+vUv*rc.zw; vec4 c=textureLod(a,u,0.),n=textureLod(b,rd.xy+vUv*rd.zw,0.);
- if(mode==0)o=vec4(c.rgb,n.b); else if(mode==1)o=vec4(n.rg,sat(2.-2.*n.a),1.); else if(mode==2)o=c; else if(mode==5)o=vec4(c.rgb,sat((c.a-.27)/.7)); else if(mode==3)o=vec4(c.rg,c.b,n.r); else o=vec4(n.rg,n.b,1.); }`;
+const FS_COPY = `out vec4 o; in vec2 vUv; uniform sampler2D a,b; uniform vec4 rc; uniform int mode; uniform float hs;
+float P(vec2 u,vec4 r){return textureLod(b,r.xy+u*r.zw,0.).g;} // one grey plane of the sheet
+void main(){ vec4 c=textureLod(a,rc.xy+vUv*rc.zw,0.); vec2 u=rc.xy+vUv*rc.zw,w=rc.xy+clamp(vUv,vec2(hs),vec2(1.-hs))*rc.zw;
+ if(mode==0)o=vec4(c.rgb,P(w,vec4(0.,2./3.,.25,1./3.))); else if(mode==2)o=c; else if(mode==5)o=vec4(c.rgb,sat((c.a-.27)/.7));
+ else { vec2 n=vec2(P(u,vec4(0.,0.,.5,2./3.)),P(u,vec4(.5,0.,.5,2./3.))); float r=P(w,vec4(0.,2./3.,.25,1./3.)),e=P(w,vec4(.25,2./3.,.25,1./3.)); o=mode==1?vec4(n,e,1.):mode==3?vec4(n,r,e):vec4(n,r,1.); } }`;
 const FS_MIP = `out vec4 o; in vec2 vUv; uniform sampler2D a; uniform int srgb; uniform float cover;
 vec3 L(vec3 c){return mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(.04045,c));} vec3 S(vec3 c){return mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));}
 void main(){ ivec2 p=ivec2(gl_FragCoord.xy)*2,m=textureSize(a,0)-1; vec4 s=vec4(0.); vec3 w3=vec3(0.); float w=0.; for(int i=0;i<4;i++){ vec4 c=texelFetch(a,min(p+ivec2(i&1,i>>1),m),0); if(srgb==1){c.rgb=L(c.rgb); float k=cover>0.?c.a+.02:1.; w3+=c.rgb*k; w+=k; s.a+=c.a*.25;} else s+=c*.25; }
@@ -37,11 +41,12 @@ export class TextureBuilder {
     if (this.chain[s]) return this.chain[s]; const gl = this.gl, l = []; const mk = (f, w) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, f, w, w); for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.NEAREST); return t; };
     for (let w = s; w >= 1; w >>= 1) l.push({ w, t: mk(gl.RGBA8, w), b: this.bc ? mk(gl.RGBA32UI, Math.max(1, w >> 2)) : null }); return (this.chain[s] = l);
   }
-  // writes one sheet tile into a layer. mode: 0 colour(a)+rough(b), 1 normal+metal(b), 2 colour+alpha(a), 3 normal+rough(a)+height(b, rect2), 4 normal+rough(b), 5 colour+alpha stored with a floor of a quarter
-  tile(tex, layer, a, b, rect, mode, cover = 0, rect2 = rect) {
+  // writes one sheet tile into a layer. a = colour sheet, b = plane sheet, rect = the tile as [x, y, w, h] in parts of the sheet
+  // mode: 0 colour + rough, 1 normal + metal, 2 colour + alpha, 3 normal + rough + height, 4 normal + rough, 5 colour + alpha stored with a floor of a quarter
+  tile(tex, layer, a, b, rect, mode, cover = 0) {
     const gl = this.gl, d = tex.userData, L = this.levels(d.size), at = (t) => { gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); }; gl.bindVertexArray(this.vao); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.SCISSOR_TEST); gl.colorMask(true, true, true, true);
-    const use = (p) => { gl.useProgram(p.p); return p.u; }, bind = (n, t, loc) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, t); if (loc) gl.uniform1i(loc, n); }; const go = (w) => { gl.viewport(0, 0, w, w); gl.drawArrays(gl.TRIANGLES, 0, 3); }; bind(1, null); bind(0, null); const B = b || a;
-    at(L[0].t); let u = use(this.pCopy); bind(0, a.t, u.a); bind(1, B.t, u.b); gl.uniform4f(u.rc, rect[0] / a.w, rect[1] / a.h, rect[2] / a.w, rect[3] / a.h); gl.uniform4f(u.rd, rect2[0] / B.w, rect2[1] / B.h, rect2[2] / B.w, rect2[3] / B.h); gl.uniform1i(u.mode, mode); go(d.size);
+    const use = (p) => { gl.useProgram(p.p); return p.u; }, bind = (n, t, loc) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, t); if (loc) gl.uniform1i(loc, n); }; const go = (w) => { gl.viewport(0, 0, w, w); gl.drawArrays(gl.TRIANGLES, 0, 3); }; bind(1, null); bind(0, null);
+    at(L[0].t); let u = use(this.pCopy); bind(0, a.t, u.a); bind(1, b.t, u.b); gl.uniform4f(u.rc, ...rect); gl.uniform1f(u.hs, 0.5 / (rect[2] * b.w * 0.25)); gl.uniform1i(u.mode, mode); go(d.size);
     bind(1, null); u = use(this.pMip); gl.uniform1i(u.srgb, d.srgb ? 1 : 0); gl.uniform1f(u.cover, cover); for (let i = 1; i < L.length; i++) { at(L[i].t); bind(0, L[i - 1].t, u.a); go(L[i].w); }
     if (this.bc) {
       u = use(this.pBc); for (const l of L) { at(l.b); bind(0, l.t, u.a); go(Math.max(1, l.w >> 2)); } let o = 0; gl.bindBuffer(gl.PIXEL_PACK_BUFFER, this.pbo); if (!this.pboSize || this.pboSize < d.size * d.size * 1.4 + 512) { this.pboSize = d.size * d.size * 1.4 + 512 | 0; gl.bufferData(gl.PIXEL_PACK_BUFFER, this.pboSize, gl.STREAM_COPY); }
@@ -53,4 +58,5 @@ export class TextureBuilder {
   free(i) { this.gl.deleteTexture(i.t); }
   done() { const gl = this.gl; for (const s in this.chain) for (const l of this.chain[s]) { gl.deleteTexture(l.t); if (l.b) gl.deleteTexture(l.b); } this.chain = {}; gl.deleteBuffer(this.pbo); gl.deleteFramebuffer(this.fb); gl.deleteFramebuffer(this.fb2); this.g.r.resetState(); }
 }
-export const loadImage = async (url, onBytes) => { const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status); const b = await r.blob(); onBytes?.(b.size); return createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); };
+export const loadBlob = async (url, onBytes) => { const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status); const b = await r.blob(); onBytes?.(b.size); return b; };
+export const decodeImage = (b) => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });

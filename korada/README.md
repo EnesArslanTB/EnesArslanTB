@@ -17,9 +17,10 @@ Sonra tarayıcıda `http://localhost:8080` adresini aç. WebGL2 destekleyen gün
 ## Klasörler
 
 - `js/` oyunun kodu (paketlenmemiş ES modülleri)
-- `data/` modeller, hareketler ve dünya
-- `tex/` dokular, `snd/` sesler, `ui/` ve `css/` arayüz
-- `lib/` three.js
+- `data/` modeller, hareketler ve dünya; `snd/` sesler. Buradaki `.png` dosyaları resim değil, küçültülmüş veri paketleridir; `js/core/pack.js` açar
+- `tex/` dokular: `_a` dosyaları renk, `_n` dosyaları yüzey kabartısı, pürüz ve metal katmanları
+- `ui/` ve `css/` arayüz
+- `lib/` three.js'in oyunda kullanılan kısmı
 
 ## Kaynaklar
 

@@ -1,6 +1,7 @@
 // Sound: loads the two packs in snd/, plays hits with distance and direction, keeps the ambience of the place running and feeds the music.
 import { Music } from './music.js';
 import { clamp, smooth } from '../core/util.js';
+import { loadPack } from '../core/pack.js';
 import { VOLCANO } from '../world/island.js';
 
 // how far away (in metres) a sound has lost half of its loudness
@@ -9,7 +10,6 @@ const PLAIN = new Set(['gorev', 'ogren', 'bitti', 'boru', 'dudu', 'telsizses', '
 const STEP = { tahta: 's_tahta', metal: 's_metal', tas: 's_tas', sand: 's_sand', grass: 's_grass', leaves: 's_leaves', dirt: 's_dirt', ash: 's_ash', rock: 's_rock', water: 's_water' };
 const TALK = { ulu: 'Kurt uluması', kukre: 'Ayı kükremesi', havla: 'Kurt hırlaması', bagir: 'Bir adam bağırıyor', boru: 'Savaş borusu', dudu: 'Gemi düdüğü', gurleme: 'Dağ gürlüyor', patlama_dag: 'Dağ patladı', islik: 'Gökten bir taş düşüyor', telsizses: 'Telsiz cızırtısı', patla: 'Patlama', mavzer: 'Tüfek sesi', cifte: 'Çifte sesi', tabanca: 'Tabanca sesi', zimba: 'Silah sesi', devril: 'Ağaç devrildi', yikodun: 'Tahta kırıldı', yiktas: 'Taş duvar yıkıldı' };
 const R = Math.random;
-const bytes = (s) => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s); const t = atob(s), b = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) b[i] = t.charCodeAt(i); return b; };
 
 export class Audio {
   constructor(G) {
@@ -19,7 +19,7 @@ export class Audio {
   }
   async fetch() { // after the first picture, so that sound never delays the start
     if (this.asked) return; this.asked = true;
-    for (const f of ['effects', 'music']) try { const j = await (await fetch(new URL(`../../snd/${f}.json`, import.meta.url))).json(); Object.assign(this.raw, j.clips); Object.assign(this.per, j.loops); this.have = f; if (this.ctx) this.warm(); } catch (e) { console.warn('ses yüklenemedi', f, e?.message); }
+    for (const f of ['effects', 'music']) try { const p = await loadPack(new URL(`../../snd/${f}.png`, import.meta.url)); for (const [k, l] of Object.entries(p.head.clips)) this.raw[k] = l.map((q) => p.get(q)); Object.assign(this.per, p.head.loops); this.have = f; if (this.ctx) this.warm(); } catch (e) { console.warn('ses yüklenemedi', f, e?.message); }
   }
   wake() { // browsers allow sound only after a key or a click
     if (this.ctx) { if (this.ctx.state === 'suspended' && !document.hidden) this.ctx.resume(); return; }
@@ -36,7 +36,7 @@ export class Audio {
   warm() { for (const k in this.raw) this.get(k); }
   get(k) { // decoded clips of one name; starts decoding on first use
     let b = this.bufs.get(k); if (b) return b; const l = this.raw[k]; if (!l || !this.ctx) return null; b = []; this.bufs.set(k, b);
-    for (const s of l) this.ctx.decodeAudioData(bytes(s).buffer, (a) => b.push(a), () => {}); this.raw[k] = null; delete this.raw[k]; return b;
+    for (const s of l) this.ctx.decodeAudioData(s.buffer, (a) => b.push(a), () => {}); this.raw[k] = null; delete this.raw[k]; return b;
   }
   pick(k) { const b = this.get(k); if (!b?.length) return null; let i = Math.floor(R() * b.length); if (b.length > 1 && i === this.last[k]) i = (i + 1) % b.length; this.last[k] = i; return b[i]; }
   place(p, reach) { // loudness, side and dullness for a sound at p

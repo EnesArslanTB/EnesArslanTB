@@ -36,7 +36,7 @@ class Arm {
     for (let i = 0; i < 19; i++) { const w = qmul([], cq, Gq[i]), [x, y, z, s] = w, c = qrot([], cq, Pp[i]), j = this.J[i], m = [1 - 2 * (y * y + z * z), 2 * (x * y - z * s), 2 * (x * z + y * s), 2 * (x * y + z * s), 1 - 2 * (x * x + z * z), 2 * (y * z - x * s), 2 * (x * z - y * s), 2 * (y * z + x * s), 1 - 2 * (x * x + y * y)]; for (let r = 0; r < 3; r++) { const o = b0 + i * 12 + r * 4; cl[o] = m[r * 3]; cl[o + 1] = m[r * 3 + 1]; cl[o + 2] = m[r * 3 + 2]; cl[o + 3] = c[r] + cp[r] - (m[r * 3] * j[0] + m[r * 3 + 1] * j[1] + m[r * 3 + 2] * j[2]); } } this.chars.dirty = true;
   }
 }
-const LAYER_ARM = 11, HALF = [0, 1, 0, 0]; // items look along +Z, the camera along -Z
+const LAYER_ARM = 10, HALF = [0, 1, 0, 0]; // items look along +Z, the camera along -Z
 const E = (pitch, yaw, roll) => { const q = qaxis([], 0, 1, 0, yaw); qmul(q, q, qaxis([], 1, 0, 0, pitch)); return qmul(q, q, qaxis([], 0, 0, 1, roll)); };
 // resting places in camera space: [x, y, z, pitch, yaw, roll]
 const HOLD = {
