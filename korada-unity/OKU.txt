@@ -1,0 +1,19 @@
+﻿KORADA - UNITY PROJESİ
+
+Açmak için
+1. Unity Hub'ı aç, Projects sayfasında Add düğmesine, sonra "Add project from disk" seçeneğine bas.
+2. İçinde Assets, Packages ve ProjectSettings bulunan bu klasörü seç.
+3. Hub sürüm sorarsa bilgisayarında kurulu olan Unity sürümünü seç, yeni sürüm indirmen gerekmez (2019.4 ve sonrası olur). "Non-matching editor" uyarısında Continue de.
+4. Unity açılınca çıkan penceredeki Oyna düğmesine ya da üstteki Play düğmesine bas.
+
+Oyun kendi penceresinde, tam ekran açılır. F11 tam ekranı açıp kapatır.
+Çıkmak için oyunda Esc'ye, sonra "Oyundan çık" düğmesine bas. Unity kendiliğinden durur.
+Pencere için bilgisayardaki Chrome, Edge ya da Yandex kullanılır, internet gerekmez.
+Kaydın bu bilgisayarda tutulur: %LOCALAPPDATA%\Korada
+
+Klasörler
+Assets/StreamingAssets/korada   oyunun kendisi (web sürümüyle aynı dosyalar)
+Assets/Korada/Scripts           oyunu başlatan C# kodu
+Assets/Korada/Editor            açılış penceresi
+
+Bu proje oyunu Unity'den başlatır. Ada, karakter ve eşyalar Unity sahnesindeki nesneler değildir; Unity içinde düzenlenemezler.
