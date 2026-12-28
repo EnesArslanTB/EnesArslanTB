@@ -6,8 +6,12 @@ Name "KAMODA"
 OutFile "${OUT}"
 InstallDir "$LOCALAPPDATA\Programs\KAMODA"
 RequestExecutionLevel user
-SetCompressor /SOLID lzma
-SetCompressorDictSize 64
+!ifdef HIZLI
+  SetCompressor zlib
+!else
+  SetCompressor /SOLID lzma
+  SetCompressorDictSize 64
+!endif
 BrandingText "KAMODA ${VER}"
 ShowInstDetails nevershow
 VIProductVersion "${VER}.0"

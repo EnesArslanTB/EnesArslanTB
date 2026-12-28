@@ -10,7 +10,7 @@ export class Box { // any row of slots: pockets, chest, furnace, corpse
   put(st, from = 0, to = this.s.length) { // merges what fits, returns what is left over
     const M = ITEMS[st.id].stack; if (M > 1) for (let i = from; i < to && st.n > 0; i++) { const a = this.s[i]; if (same(a, st) && a.n < M && this.accepts(st, i)) { const k = Math.min(M - a.n, st.n); a.n += k; st.n -= k; } } for (let i = from; i < to && st.n > 0; i++) if (!this.s[i] && this.accepts(st, i)) { const k = Math.min(M, st.n); this.s[i] = { ...st, n: k }; st.n -= k; } return st.n;
   }
-  count(id) { let n = 0; for (const s of this.s) if (s?.id === id) n += s.n; return n; }
+  count(id) { let n = 0; for (const s of this.s) if (s && s.id === id) n += s.n; return n; }
   take(id, n) { for (let i = this.s.length - 1; i >= 0 && n > 0; i--) { const s = this.s[i]; if (s?.id === id) { const k = Math.min(n, s.n); s.n -= k; n -= k; if (s.n <= 0) this.s[i] = null; } } return n; }
   get empty() { return this.s.every((x) => !x); }
 }
