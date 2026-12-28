@@ -93,14 +93,16 @@ export function frame(dt, first = false) {
   G.pipe.run(cam, () => { if (!G.hideArms) g.r.render(G.vm.scene, cam); g.r.render(G.scene, cam); }, (B, A2) => { G.wat.draw(g.r, cam, A2, G.pipe.w, G.pipe.h); G.fx.draw(g.r, cam, A2, G.pipe.w, G.pipe.h); }, Math.max(gt, 1e-3)); G.ui.update(dt); G.input.end(); void Q0;
 }
 // Keeps the game smooth: the picture gets coarser when frames take too long and finer again when there is room. A size that was too much is not tried again for a while.
-// If even the coarsest picture is too slow, the next lighter setting takes over.
-let bad = 9, rest = 0, back = 20, worst = 0, up = false;
+// If even the coarsest picture is too slow, the next lighter setting takes over. If a coarser picture does not help at all, something else sets the pace (a browser saving power, for example) and the sharp one comes back.
+let bad = 9, rest = 0, back = 20, worst = 0, up = false, born = 0, from = 0, same = 0, flat = 0, wait = 120;
 function pace(ms) {
-  if (!settings.autoRes || G.time < 4 || (tune += ms) < 1300) return; const p = G.pipe, top = G.q.scale; rest -= tune / 1000; tune = 0;
+  const now = performance.now(); born ||= now; if (!settings.autoRes || now - born < 5000 || (tune += ms) < 1300) return; const p = G.pipe, top = G.q.scale; rest -= tune / 1000; tune = 0;
   if (avg > 24) {
-    slow = 0; if (p.scale > 0.451) { worst = 0; if (up) back = Math.min(600, back * 2); up = false; bad = p.scale; rest = back; p.setScale(Math.max(0.45, p.scale - (avg > 34 ? 0.14 : 0.07))); }
-    else if (avg > 40 && ++worst > 4) { worst = 0; const L = Object.keys(PRESETS), n = L[L.indexOf(G.preset) - 1]; if (n) { G.ui.preset(n); settings.preset = n; saveSettings(); bad = 9; back = 20; G.ui.toast(`Akıcı kalsın diye görüntü ayarı ${PRESETS[n].name.toLowerCase()} oldu`); } }
-  } else { worst = 0; if (avg < 17.6 && p.scale < top - 0.01 && (p.scale + 0.05 < bad - 0.005 || rest <= 0) && ++slow > 3) { slow = 0; up = true; p.setScale(Math.min(top, p.scale + 0.05)); } }
+    slow = 0; const stuck = flat && now - flat < wait * 1000; from = Math.max(from, avg);
+    if (p.scale > 0.451 && !stuck) { worst = 0; if (up) back = Math.min(600, back * 2); up = false; bad = p.scale; rest = back; p.setScale(Math.max(0.45, p.scale - (avg > 34 ? 0.14 : 0.07))); }
+    else if (!stuck && avg > from * 0.93 && ++same > 1) { same = 0; wait = flat ? Math.min(1800, wait * 2) : 120; flat = now; from = 0; bad = 9; p.setScale(top); }
+    else if (avg > 40 && ++worst > 4) { worst = 0; const L = Object.keys(PRESETS), n = L[L.indexOf(G.preset) - 1]; if (n) { from = flat = 0; tune = -2000; G.ui.preset(n); settings.preset = n; saveSettings(); bad = 9; back = 20; G.ui.toast(`Akıcı kalsın diye görüntü ayarı ${PRESETS[n].name.toLowerCase()} oldu`); } }
+  } else { worst = same = from = 0; if (avg < 17.6 && p.scale < top - 0.01 && (p.scale + 0.05 < bad - 0.005 || rest <= 0) && ++slow > 3) { slow = 0; up = true; p.setScale(Math.min(top, p.scale + 0.05)); } }
 }
 function loop(t) {
   requestAnimationFrame(loop); if (document.hidden) { last = t; return; } let ms = t - last; if (settings.cap && ms < 1000 / settings.cap - 1) return; last = t; ms = Math.min(ms, 250); frame(Math.min(ms, 60) / 1000); avg += (ms - avg) * (ms > avg * 3 ? 0.012 : 0.05); G.fps = 1000 / avg; pace(ms);
