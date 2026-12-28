@@ -42,6 +42,7 @@ export const CHAPTERS = [
     { k: 'fener', t: 'Fenerin tepesine çık ve düzeneğe bak', d: 'Fener Adacığı güneybatı kıyısında. Merdiven içeriden yukarı çıkar.', n: 1, on: { lampseen: () => 1 }, at: 'lighthouse' },
     { k: 'mercek', t: 'Rasathaneden fener merceğini al', d: 'Kuzeydoğudaki kubbeli yapı. Külcüler nöbet tutuyor.', n: 1, on: { part: (x) => +(x === 'mercek') }, at: 'observatory' },
     { k: 'bobin', t: 'Buhar Santralinden bobini al', d: 'Santralin nöbetçileri zırhlı ve silahlı.', n: 1, on: { part: (x) => +(x === 'bobin') }, at: 'geo' },
+    { k: 'kulgemi', opt: true, t: 'Kül Gemisini düşür', d: 'Külcülerin uçan gemisi iki üç günde bir adanın üstünde dolaşır. Silahın elindeyse seni avlar. İki yandaki motorlarını vur ya da otojirle üstüne bomba bırak, enkazındaki sandıklar senin olsun.', n: 1, on: { shipdown: () => 1 } },
     { k: 'cekirdek', t: 'Kraterin tabanından kor çekirdeğini al', d: 'Kraterin içi zehirli gaz dolu, gaz maskesi olmadan inme.', n: 1, on: { part: (x) => +(x === 'cekirdek') }, at: 'crater' },
     { k: 'tak', t: 'Üç parçayı fenere yerleştir', d: 'Parçalar çantandayken fener düzeneğine E ile bas.', n: 3, on: { lampset: () => 1 }, at: 'lighthouse' },
     { k: 'yak', t: 'Akşam feneri yak ve jeneratörü koru', d: 'Işığı gören bütün Külcüler gelecek. Cephane ve sargı hazırla.', n: 1, on: { lamplit: () => 1 }, at: 'lighthouse' } ] },
