@@ -1347,7 +1347,7 @@
 "Yerden kaldır": "Get them up",
 "{0} ayağa kalktı": "{0} is back on their feet",
 "{0} (yaralı)": "{0} (down)",
-"Takımdayken canın biterse hemen ölmezsin. Yakınında takım arkadaşın varsa 45 saniye yerde beklersin, o da yanına gelip seni kaldırabilir. Haritaya koyduğun işaretleri takımın da görür.": "In a team you do not die at once. When a teammate is near, you lie on the ground for 45 seconds, and they can come over and get you up. Your team also sees the marks you set on the map.",
+"Takımdayken canın biterse hemen ölmezsin. Yakınında takım arkadaşın varsa 45 saniye yerde beklersin, o da yanına gelip seni kaldırabilir. Haritaya koyduğun işaretleri takımın da görür. K tuşuyla ya da orta tıkla baktığın yeri onlara gösterebilirsin.": "In a team you do not die at once. When a teammate is near, you lie on the ground for 45 seconds, and they can come over and get you up. Your team also sees the marks you set on the map. With K or a middle click you point out to them what you are looking at.",
 "yaralı": "down",
 "Yaralandın": "You are down",
 "El salla": "Wave",
@@ -1455,5 +1455,12 @@
 "Yeni sürüm {0} çıktı. Arkadaşlarınla aynı sürümü kullan.": "Version {0} is out. Play the same version as your friends.",
 "Şu an adada {0} kişi var": "{0} on the island right now",
 "Sürüm {0}": "Version {0}",
-"Takımından {0}, {1} m uzakta": "{0} of your team, {1} m away"
+"Takımından {0}, {1} m uzakta": "{0} of your team, {1} m away",
+"K, orta tık": "K, middle click",
+"Baktığın yeri takımına göster": "Point out to your team what you are looking at",
+"net/ping.js|Düşman": "Enemy",
+"net/ping.js|Hayvan": "Animal",
+"net/ping.js|Eşya": "Item",
+"net/ping.js|Oyuncu": "Player",
+"Takımın adadayken bu işareti onlar da görür": "When your team is on the island, they will see this mark too"
 }

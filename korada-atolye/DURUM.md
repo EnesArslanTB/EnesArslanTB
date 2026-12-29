@@ -22,6 +22,7 @@ Kullanıcı 29 Aralık 13.00'e (Türkiye saati) kadar geliştirmeye devam edilme
 - Yönetici araçları: `korada-sunucu/yonetim.js` (harf `z`: kod, oyundan atma, yasak, af, duyuru), oyunda `js/net/owner.js` (yazışmada `/yardim`, B penceresinde düğmeler). Kod Cloudflare'de `YONETICI` gizli değeridir, depoda yoktur; ilk kez ya da değiştirmek için `YONETICI=... node yukle.mjs`, sonraki yüklemeler ona dokunmaz. Deneme `two21.mjs`.
 - Sürüm: `korada/js/net/adres.js` `SURUM` ile `korada-uygulama/package.json` aynı olmalı, `yap.mjs` ve `yap-android.mjs` farklıysa durur. `node yukle.mjs` bu numarayı sunucuya yazar; ilk sayfa `/durum`dan adadaki oyuncu sayısını ve yeni sürümü okur (`js/ui/cover.js` `told`, `ask`). Yani önce yeni uygulama gönderilir, sonra sunucu yüklenir.
 - Ölünce takım arkadaşının yatağında da uyanılır: `online.js` `beds()`, `menus.js` `Death.open`. Deneme `two22.mjs`.
+- Takıma işaret atma: `js/net/ping.js` (K, orta tık ya da "İleriyi göster" hareketi; söz `['q', pid, 'F', x, y, z, tür]`). Deneme `two23.mjs`.
 - Tanımsız ad denetimi: `denemeler/denetim/bak.sh` (ESLint `no-undef`), `js/` değişince çalıştır.
 - Bir parçadaki hata bütün oyunu dondurmaz: `G.part()` (`js/main.js`), `stumble()` (`js/core/util.js`). Denemelerde (`?test=1`) hatalar bilerek fırlatılır, `K.soft = true` gerçek oyundaki gibi davranır.
 - Gün batımından sonra yer simsiyah kalıyordu: `world/weather.js` `uGlow` kalan ışığı verir. Ayarlar'da Parlaklık (`uGam`).

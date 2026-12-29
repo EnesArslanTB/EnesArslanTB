@@ -28,8 +28,8 @@ export class Other extends Player { // walks and acts like one's own player, but
   get loads() { return !!(this.bits & LOADS); }
   // ---- what is heard
   hear(m) { // x, y, z, clock, yaw, pitch, bits, speed x and z, what is held, blows so far, and what they ride
-    const now = this.L.N.link.now(), t = when(now, m[3]), B = this.buf, l = B[B.length - 1], s = { p: [m[0], m[1], m[2]], t, yaw: m[4] || 0, pitch: m[5] || 0, bits: m[6] | 0, vx: m[7] || 0, vz: m[8] || 0, held: m[9] && ITEMS[m[9]] ? m[9] : null, did: m[10] | 0, ride: m[11] || null, more: m.slice(12) }, late = clamp(now - t, 0, 3000);
-    if (this.here) this.late = lerp(this.late, late, late > this.late ? 0.5 : 0.04); /* the first word may be an old one */ if (l) { if (t <= l.t) return; if (s.bits & STILL) B.push({ ...l, vx: 0, vz: 0, t: Math.max(l.t + 1, t - this.gap) }); else if (t - l.t < 2600) this.gap = lerp(this.gap, t - l.t, 0.25); } B.push(s); if (B.length > 30) B.shift(); if (!this.here) this.come();
+    const now = this.L.N.link.now(), t = when(now, m[3]), B = this.buf, l = B[B.length - 1], s = { p: [m[0], m[1], m[2]], t, yaw: m[4] || 0, pitch: m[5] || 0, bits: m[6] | 0, vx: m[7] || 0, vz: m[8] || 0, held: m[9] && ITEMS[m[9]] ? m[9] : null, did: m[10] | 0, ride: m[11] || null, more: m.slice(12) }, late = clamp(now - t - Math.max(0, performance.now() - this.L.drawn - 60), 0, 3000); /* while our own picture hangs, words wait at our door: that says nothing about the line */
+    if (this.here) this.late = lerp(this.late, late, late > this.late ? 0.5 : l ? 1 - Math.exp(-Math.max(0, t - l.t) / 1500) : 0.04); /* the first word may be an old one; what was slow once is forgotten within seconds */ if (l) { if (t <= l.t) return; if (s.bits & STILL) B.push({ ...l, vx: 0, vz: 0, t: Math.max(l.t + 1, t - this.gap) }); else if (t - l.t < 2600) this.gap = lerp(this.gap, t - l.t, 0.25); } B.push(s); if (B.length > 30) B.shift(); if (!this.here) this.come();
   }
   come() { this.here = true; this.fresh = true; this.G.mobs.push(this); }
   go() { // out of sight
@@ -66,7 +66,7 @@ export class Other extends Player { // walks and acts like one's own player, but
 
 export class Others {
   constructor(N) {
-    this.N = N; const G = (this.G = N.G); this.l = new Map(); this.hz = 2; this.sayT = 0; this.restT = 9; this.said = ''; this.still = false; this.did = 0; this.what = 0; this.lookT = 0; this.worn = ''; this.safe = 0; this.wasDead = false; this.foe = null; this.root = null; this.due = false; this.ticks = []; // safe: until when nobody can hurt us; foe: who hit us last
+    this.N = N; const G = (this.G = N.G); this.l = new Map(); this.hz = 2; this.sayT = 0; this.restT = 9; this.said = ''; this.still = false; this.did = 0; this.what = 0; this.lookT = 0; this.worn = ''; this.safe = 0; this.wasDead = false; this.foe = null; this.root = null; this.due = false; this.drawn = performance.now(); this.ticks = []; // safe: until when nobody can hurt us; foe: who hit us last
     this.acts = { // what others do that is over in a moment: who, and what they said about it
       s: (O, ...m) => this.shoots(O, ...m),
       t: (O, id, x, y, z, vx, vy, vz) => { if (ITEMS[id]?.fuse) G.combat.throwAt(id, [x, y, z], [vx, vy, vz], 'oteki', true); },
@@ -120,7 +120,7 @@ export class Others {
   }
   // ---- once per frame
   update(dt) {
-    const G = this.G, P = G.player; if (this.wasDead && !P.dead) this.safe = G.time + 15; this.wasDead = P.dead; this.tell(dt); if ((this.lookT -= dt) < 0) { this.lookT = 0.5; const l = this.look(), k = l.join(); if (k !== this.worn) { this.worn = k; this.N.say('o', l); } } for (const O of this.l.values()) if (O.here) G.part('others', () => O.live(dt)); for (const f of this.ticks) G.part('tick', f, dt); G.part('names', () => this.names(dt));
+    const G = this.G, P = G.player; this.drawn = performance.now(); if (this.wasDead && !P.dead) this.safe = G.time + 15; this.wasDead = P.dead; this.tell(dt); if ((this.lookT -= dt) < 0) { this.lookT = 0.5; const l = this.look(), k = l.join(); if (k !== this.worn) { this.worn = k; this.N.say('o', l); } } for (const O of this.l.values()) if (O.here) G.part('others', () => O.live(dt)); for (const f of this.ticks) G.part('tick', f, dt); G.part('names', () => this.names(dt));
   }
   names(dt) { // over their heads, for as long as one can see them
     const G = this.G, cam = G.cam, w = innerWidth, h = innerHeight; if (!this.l.size) return; cam.updateMatrixWorld(); const V = cam.matrixWorldInverse.elements, M = cam.projectionMatrix.elements, e = cam.position; for (const O of this.l.values()) {

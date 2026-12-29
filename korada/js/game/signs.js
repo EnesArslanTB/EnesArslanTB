@@ -15,7 +15,7 @@ const of = (id) => SIGNS.find((s) => s[0] === id);
 
 export class Signs {
   constructor(G) { this.G = G; this.say = 0; G.net.others.acts.E = (O, id) => { if (O) this.seen(O, id); }; }
-  start(id) { const G = this.G, P = G.player, s = of(id); if (!s || P.dead || P.car || P.swim || P.down || P.lad || P.sleepT > 0 || (CLIP[id] && !P.ground)) return false; if (P.sign) this.stop(); P.ads = false; P.sign = { id, t: 0, T: s[2], third: P.third, sel: G.inv.sel }; P.third = true; this.say = 5; G.net.others.act(FAR, 'E', id); return true; }
+  start(id) { const G = this.G, P = G.player, s = of(id); if (!s || P.dead || P.car || P.swim || P.down || P.lad || P.sleepT > 0 || (CLIP[id] && !P.ground)) return false; if (P.sign) this.stop(); P.ads = false; P.sign = { id, t: 0, T: s[2], third: P.third, sel: G.inv.sel }; P.third = true; this.say = 5; G.net.others.act(FAR, 'E', id); if (id === 'goster') G.net.ping.point(); /* the team sees what is meant */ return true; }
   stop() { const P = this.G.player, S = P.sign; if (!S) return; P.sign = null; P.third = S.third; P.stance = null; this.G.net.others.act(FAR, 'E', ''); }
   seen(O, id) { const s = of(id); if (!s) O.sign = null; else if (O.sign?.id !== id || s[2]) O.sign = { id, t: 0, T: s[2] }; } // somebody else has made one
   update(dt) { // our own ends with the next thing the player does

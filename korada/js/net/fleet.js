@@ -16,7 +16,7 @@ const mix = (A, B, u, e) => { // the moment between two that were told, or a lit
 export class Fleet {
   constructor(N) {
     this.N = N; this.G = N.G; this.l = new Map(); this.busyT = -9; this.sayT = 0; this.herdT = 4; this.hearT = 0; const L = (this.L = N.others), G = this.G;
-    L.riding = (P) => { const V = P.car, T = V.rec || V; return T.nid ? [this.state(T)] : null; }; L.ride = (O, r) => this.ride(O, r); L.ticks.push((dt) => this.update(dt));
+    L.riding = (P) => { const V = P.car, T = V.rec || V; return T.nid && this.body(T) === V ? [this.state(T)] : null; }; L.ride = (O, r) => this.ride(O, r); L.ticks.push((dt) => this.update(dt));
     L.acts.V = (O, id, c, ...s) => this.rolls(O, id, c, s); L.acts.H = (O, id) => { const T = this.l.get(id); if (T?.p) { G.trucks.voice(); G.audio.play('korna', T.p, 1); } };
     L.hears.d = (O, id, n) => { const T = this.l.get(id); if (T?.ours && T.own?.harm) T.own.harm(T, clamp(num(n), 0, 500)); };
   }

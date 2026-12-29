@@ -24,7 +24,7 @@ class Horse extends Mob { // the animal while the player is near; what lasts is 
   set(s, t = 0) { if (s === 'flee' && (this.rec.tame || this.ridden || this.calm > 0)) return; if (s === 'fight') s = 'flee'; if (s === 'flee' && this.state !== 'flee') { this.eat = 0; if (R() < 0.4) this.G.audio.play('kisne', this.pos, 0.8, 0.95 + R() * 0.12); } super.set(s, t); }
   hurt(n, o = {}) { if (this.far) { super.hurt(n, o); return; } this.calm = 0; if (!this.dead && (o.src === 'player' || o.by) && !this.rec.tame) this.rec.trust = 0; super.hurt(n, o); this.rec.hp = Math.max(0, this.hp); if (!this.dead && !this.ridden && n > 6) { this.a.act('hit', { full: true, speed: 1.2, fade: 0.08 }); if (this.rec.tame) { this.goal = null; this.bolt = 2.5; } } }
   die(o) { super.die(o); this.own.lost(this, o); }
-  drop() { const r = this.rec, G = this.G; this.keep(); G.use.remove(this.use); if (r.m === this) { r.m = null; if (!this.far && !this.dead && r.nid) G.net.touch(r); } super.drop(); }
+  drop() { const r = this.rec, G = this.G; if (G.player?.car === this) this.own.leave(G.player, true); /* nobody stays sitting on a horse that is gone */ this.keep(); G.use.remove(this.use); if (r.m === this) { r.m = null; if (!this.far && !this.dead && r.nid) G.net.touch(r); } super.drop(); }
   keep() { const r = this.rec, p = this.pos; if (this.dead) return; r.x = +p[0].toFixed(2); r.z = +p[2].toFixed(2); r.yaw = +this.yaw.toFixed(3); r.hp = Math.round(this.hp); }
   update(dt) {
     const G = this.G, r = this.rec; if (this.ridden) return; this.calm = Math.max(0, this.calm - dt); this.f = damp(this.f, 0, 4, dt); if (this.dead) { this.use.off = true; super.update(dt); return; }

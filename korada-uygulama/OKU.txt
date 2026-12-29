@@ -6,7 +6,7 @@ Bu klasördeki KAMODA.exe tek başına başka yere taşınırsa açılmaz, yanı
 Karakterin ve evin internetteki ortak adada durur. Aynı isim ve şifreyle başka bir bilgisayardan da girebilirsin.
 Ana menüdeki "Görünüm" sayfasında saçının, teninin ve kıyafetinin rengini seç. Herkes seni öyle görür.
 Takım kurmak için oyunda B tuşuna bas, arkadaşının adını ara ve "Davet et" düğmesine bas. O da Y tuşuyla kabul eder.
-Takım arkadaşın yere düşerse yanına git, F tuşuyla ayağa kaldır. Haritaya koyduğun işaretleri takımın da görür.
+Takım arkadaşın yere düşerse yanına git, F tuşuyla ayağa kaldır. Haritaya koyduğun işaretleri takımın da görür. K tuşuyla ya da orta tıkla baktığın yeri onlara gösterirsin.
 Adadakilere yazmak için Enter tuşuna bas; Tab tuşu "Herkes" ile "Takım" arasında geçer. Rahatsız eden birini B penceresinde "Sustur" ile susturabilirsin.
 Biri evine saldırırsa nerede olursan ol haber gelir, yer haritada kırmızı görünür. Ölünce takım arkadaşının yatağında da uyanabilirsin.
 O tuşu hareketleri açar: el salla, bir yeri göster, alkışla, selam ver, otur, ellerini kaldır. Yakındakiler görür.
@@ -25,7 +25,7 @@ Write your name and password, then press "Play". A new name opens an account at 
 Your character and your house are kept on the shared island on the internet.
 Choose the colours of your hair, skin and clothes on the page "Looks" of the main menu. That is how the others see you.
 For a team press B, look for a friend's name and press "Invite". They accept with Y.
-If a teammate goes down, walk over to them and press F to get them up. Your team also sees the marks you set on the map.
+If a teammate goes down, walk over to them and press F to get them up. Your team also sees the marks you set on the map. K or a middle click points out to them what you are looking at.
 Enter writes to everybody on the island, Tab switches to your team only. Somebody can be muted in the B window.
 If somebody attacks your house you hear of it wherever you are, and the place is red on the map. After dying you can also wake up in the bed of a teammate.
 O opens the signs: wave, point, clap, salute, sit down, hands up. Everybody near you sees them.
