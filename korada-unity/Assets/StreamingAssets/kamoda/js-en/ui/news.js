@@ -1,6 +1,6 @@
 // What has changed, the newest version first. Shown on the page "Yenilikler".
 export const NEWS = [
-  ['0.22.0', ['You can ride along in a teammate\'s truck: one beside the driver, two on the load bed. A boat now carries two people as well.', 'When the driver gets out, T takes you behind the wheel.']],
+  ['0.22.0', ['You can ride along in a teammate\'s truck: one beside the driver, two on the load bed. A boat now carries two people as well.', 'When the driver gets out, T takes you behind the wheel.', 'On a phone the tasks, the tips and the page of buttons now speak of the buttons of the phone. Tap the tasks to open the journal, tap the ammunition to change the arrow type.']],
   ['0.21.0', ['Furniture: table, shelf and weapon rack. What you put on them can be seen, so you know where things are without opening them.', 'Sit down on a stool or a sofa with F. Other players see it, and a sofa has room for two side by side.', 'You can lay a woven rug on the floor of your house.']],
   ['0.20.0', ['Whoever is new on the island is protected for half an hour: nobody can harm them, nor they anybody. A shield stands beside their name.', 'While you and your team are away from the island your house is twice as strong. For that your Ember Hearth has to be burning.']],
   ['0.19.0', ['The island\'s job: every day there is one job that everybody finishes together. Whoever helps gets a reward and 10 points. The L key shows how much is left.', 'The names of players who sit or lie down now stay right above their heads.']],

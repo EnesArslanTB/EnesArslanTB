@@ -1,6 +1,6 @@
 // What has changed, the newest version first. Shown on the page "Yenilikler".
 export const NEWS = [
-  ['0.22.0', ['Takım arkadaşının kamyonuna yolcu olarak binebilirsin: biri yanına, ikisi kasaya oturur. Kayığa da iki kişi sığar.', 'Sürücü inerse T ile direksiyona geçersin.']],
+  ['0.22.0', ['Takım arkadaşının kamyonuna yolcu olarak binebilirsin: biri yanına, ikisi kasaya oturur. Kayığa da iki kişi sığar.', 'Sürücü inerse T ile direksiyona geçersin.', 'Telefonda görevler, ipuçları ve düğme sayfası artık telefonun kendi düğmelerini anlatıyor. Görevlere dokununca defter açılır, cephaneye dokununca ok türü değişir.']],
   ['0.21.0', ['Ev eşyaları: masa, raf ve silahlık. Üstlerine koyduğun eşya görünür, ne nerede açmadan bilirsin.', 'Tabure ve sedire F ile oturulur, öteki oyuncular da görür. Sedire iki kişi yan yana sığar.', 'Evinin zeminine kilim desenli halı serebilirsin.']],
   ['0.20.0', ['Adaya yeni gelen oyuncu yarım saat korunur: kimse ona, o da kimseye zarar veremez. Adının yanında kalkan durur.', 'Sen ve takımın adada yokken evin iki kat dayanıklı olur. Bunun için Kor Ocağının yanması gerekir.']],
   ['0.19.0', ['Adanın işi: her gün herkesin birlikte bitirdiği bir iş var. Yardım eden ödül ve 10 puan alır. L tuşu ne kadar kaldığını gösterir.', 'Oturan ve yatan oyuncuların adı başlarının hemen üstünde durur.']],

@@ -49,7 +49,7 @@ export const NOTES = { // [what it is for, how it is used, where it is found]
   barutf: ['Kilitli kapıyı kırmak için. Kütük kapıya bir, taş kapıya üç, demir kapıya beş fıçı gider.', '{Sol}: kapının dibine bırak, dokuz saniye içinde uzaklaş.'],
   isaret: ['İkmal zeplinini çağırır, silah ve cephane dolu bir yük bırakır. Dumanını Külcüler de görür.', '{Sol}: açık bir yere fırlat.'],
   ok: ['Yay ve arbalet cephanesi. Attığın okların çoğunu yerden geri alırsın.', 'Yay ya da arbalet elindeyken kendiliğinden kullanılır.'],
-  okkor: ['Yay ve arbalet cephanesi. Değdiği yeri tutuşturur, sönük kamp ateşini de yakar.', 'Yay ya da arbalet elindeyken {X} ile seç.'],
+  okkor: ['Yay ve arbalet cephanesi. Değdiği yeri tutuşturur, sönük kamp ateşini de yakar.', 'Yay ya da arbalet elindeyken {Xle} seç.'],
   sis: ['Zıpkın tüfeğinin ve otomatik zıpkının cephanesi.', 'Tüfek elindeyken {R}: doldur. Otomatik zıpkına {fle} açıp koy.'],
   m9: ['Tabanca ve zımba cephanesi.', 'Silah elindeyken {R}: doldur.'],
   mtufek: ['Taramalı tüfek ve mavzer cephanesi.', 'Silah elindeyken {R}: doldur.'],
@@ -107,5 +107,5 @@ export const NOTES = { // [what it is for, how it is used, where it is found]
 };
 // the figures beside the player in the inventory
 export const VITALS = { can: ['Can', 'Sıfıra inerse ölürsün. Tok ve sıcaktaysan yavaşça kendi artar, sargı bezi ve ilk yardım kutusu hemen artırır.'], yemek: ['Tokluk', 'Zamanla azalır, koşarken daha hızlı. Sıfıra inerse canın azalmaya başlar. Yemek ye.'], su: ['Su', 'Zamanla azalır. Sıfıra inerse canın azalmaya başlar. Göl, dere, kuyu ya da matara suyu iç, deniz suyu içilmez.'], isi: ['Vücut ısısı', 'Gece, dağda ve ıslakken düşer. Sıfıra inerse canın azalır. Ateşin yanında dur, kalın giyin.'], zirh: ['Zırh', 'Giysilerinin tuttuğu hasar. Yüksek olursa mermi ve pençe daha az can götürür.'], giysi: ['Giysi sıcaklığı', 'Giysilerinin seni ne kadar ısıttığı. Yüksek olursa gece ve dağda üşümezsin.'] };
-const WORDS = { Sol: ['Sol tık', 'Vur düğmesi'], sol: ['sol tık', 'vur düğmesi'], solla: ['sol tıkla', 'vur düğmesine bas'], Sağ: ['Sağ tık', 'Nişan düğmesi'], F: ['F', 'El düğmesi'], Fle: ['F ile', 'El düğmesiyle'], fle: ['F ile', 'el düğmesiyle'], T: ['T', 'ikinci düğme'], Tle: ['T ile', 'İkinci düğmeyle'], tle: ['T ile', 'ikinci düğmeyle'], R: ['R', 'Doldur düğmesi'], X: ['X', 'Cephane düğmesi'], Q: ['Q', 'Üretim sekmesi'] };
+const WORDS = { Sol: ['Sol tık', 'Vur düğmesi'], sol: ['sol tık', 'vur düğmesi'], solla: ['sol tıkla', 'vur düğmesine bas'], Sağ: ['Sağ tık', 'Nişan düğmesi'], F: ['F', 'El düğmesi'], Fle: ['F ile', 'El düğmesiyle'], fle: ['F ile', 'el düğmesiyle'], T: ['T', 'ikinci düğme'], Tle: ['T ile', 'İkinci düğmeyle'], tle: ['T ile', 'ikinci düğmeyle'], R: ['R', 'Doldur düğmesi'], X: ['X', 'Cephane yazısına dokun'], Xle: ['X ile', 'cephane yazısına dokunup'], Q: ['Q', 'Üretim sekmesi'] };
 export function words(t, pad) { for (const k in WORDS) t = t.replaceAll('{' + k + '}', WORDS[k][pad ? 1 : 0]); return t; }
