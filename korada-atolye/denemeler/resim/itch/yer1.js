@@ -1,0 +1,1 @@
+const V = K.flyers.list[1]; const x = V.p[0] + 230, z = V.p[2] - 150; V.p[0] = x; V.p[1] = gy(x, z) + 1; V.p[2] = z; V.own.settle(V); V.own.show?.(V); K.skip = true; for (let i = 0; i < 20; i++) K.frame(1 / 30); K.skip = false; return V.p.map((v) => +v.toFixed(1));

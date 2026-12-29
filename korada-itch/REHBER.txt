@@ -23,7 +23,7 @@ Release status ......... In development
 Pricing ................ No payments
 
 Uploads: "Upload files" düğmesine bas, KAMODA.zip dosyasını seç. Yükleme bitince yanındaki "Windows" kutusunu işaretle.
-Android dosyasını şimdilik koyma. Gerçek bir telefonda denenmedi.
+Android dosyasını şimdilik koyma, gerçek bir telefonda denenmedi. Telefonunda denersen ve çalışırsa onu da yükleyebilirsin.
 
 Description ............ sayfa.html dosyasındaki yazı. Yazı kutusunun sağ üstündeki <> düğmesine bas, yazının hepsini yapıştır, <> düğmesine tekrar bas.
 Genre .................. Survival
@@ -32,7 +32,7 @@ AI generation disclosure  Yes. Graphics, Sound, Text & Dialog ve Code kutuların
 Community .............. Comments
 
 Cover image ............ kapak.png
-Screenshots ............ resimler klasöründeki resimler, sırasıyla
+Screenshots ............ resimler klasöründeki resimler, numara sırasıyla
 
 3. GÖRÜNÜRLÜK
 "Visibility & access" bölümünde önce "Draft" kalsın, "Save & view page" düğmesine bas ve sayfana bak.

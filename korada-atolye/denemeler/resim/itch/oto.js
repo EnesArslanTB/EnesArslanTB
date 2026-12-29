@@ -1,0 +1,6 @@
+// the autogiro in the air again, this time with the rotor at its true speed (V.rr goes from 0 to 1)
+const out = []; const W = window.OTO || [640, 360, 'oto_t']; await SIZE(W[0], W[1]); K.wx.day = 0; const P = K.player; K.fly(null); clearFig(); P.god = true; K.noWild = true; K.ai.clear(); if (P.car) P.car.own.leave(P, true); K.settings.bright = 1.15;
+const V = K.flyers.list[0]; V.ok = V.done = true; V.gas = 100; V.hp = 100; V.on = true; P.spawn(V.p[0] + 2, V.p[2], 0); go(0.2); K.flyers.enter(V); P.third = true;
+const views = [[-420, 330, -0.2, 62, 6.6, 4.6, 1.5, 0.9, 50, 17.0], [-420, 330, -0.2, 62, 5.6, 5.4, 2.9, 1.4, 52, 17.0], [150, 260, 0.6, 40, 6.6, 4.8, 2.6, 1.3, 50, 17.2]];
+for (const i of window.OTOL || [0, 1, 2]) { const [x, z, yaw, up, ...e] = views[i]; V.p = [x, gy(x, z) + up, z]; V.yaw = yaw; V.air = true; V.rr = 1; V.thr = 0.8; V.v = [Math.sin(yaw) * 17, 0, Math.cos(yaw) * 17]; KEY('KeyW', true); go(1.2); eye(V.p, V.yaw, ...e); const fl = V.own.fly; V.own.fly = () => {}; out.push([+V.rr.toFixed(2), V.kinds.join(), P.third, V.on, V.p.map(Math.round), await snap(W[2] + i, W[3] || 6)]); V.own.fly = fl; }
+KEY('KeyW', false); P.car.own.leave(P, true); K.fly(null); P.spawn(108, 567, 0); return out;

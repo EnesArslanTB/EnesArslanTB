@@ -1,0 +1,5 @@
+#!/bin/bash
+# winyol.sh <pack> : the program's own code (main.js) run by the Windows Electron as plain node, with a stand-in for its window: does the renewal work with Windows paths?
+S=/tmp/claude-0/s/501060920150/scratchpad; H=$S/app/wine/t; X=$H/.wine/drive_c/deneme; cd /home/user/EnesArslanTB/korada-sunucu; PAKET=$1 node yerel.mjs 8790 $S/net/win > $S/net/win.log 2>&1 & SP=$!; sleep 1
+run() { env -i PATH=/usr/bin:/bin HOME=$H LANG=tr_TR.UTF-8 WINEDEBUG=-all DISPLAY=:71 ELECTRON_RUN_AS_NODE=1 WINEDLLOVERRIDES="mscoree,mshtml=" timeout 60 wine "$@"; }; E="Z:$(echo $S/app/elektron/win/electron.exe | tr '/' '\\')"; [ "$2" = keep ] || rm -rf $X/veri; rm -f $X/cikti.txt
+for i in 1 2; do echo "== start $i" >> $X/cikti.txt; run "$E" 'C:\deneme\main.js' --yenile=http://127.0.0.1:8790 > $X/aus.txt 2> $X/err.txt < /dev/null; grep -v "ALSA" $X/aus.txt $X/err.txt | cut -c1-300 | head -5; done; cut -c1-500 $X/cikti.txt; find $X/veri -maxdepth 5 | sed "s#$X##" | head -14; cut -c1-300 $X/veri/appData/KAMODA/rapor.txt; kill $SP
