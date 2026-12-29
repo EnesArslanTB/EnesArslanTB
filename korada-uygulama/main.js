@@ -70,9 +70,10 @@ async function serve(req) {
 
 // ---- messages
 const info = () => `KAMODA ${game === VER ? VER : `${game} (${VER})`} · Windows ${os.release()} · ${card || say('ekran kartı bilinmiyor', 'graphics card unknown')} · ${stage || '-'} · ${secs()} s · yol ${way}`;
+// 77 at the end tells KAMODA.exe, which has started the game, that the player has been told already
 function other(why, sure) { // the game has not come up like this: once more, drawing in the next way
   if (ready || moving) return; moving = true; tell('Olmadı:', why); if (over && !over.ok) { bad(over.h, sure); keep({ open: false }); drop(); tell('yenileme geri alındı'); app.relaunch({ args: process.argv.slice(1) }); app.exit(0); return; } /* first of all without the renewal */ if (way + 1 < WAYS.length) { keep({ way: way + 1, open: false }); app.relaunch({ args: process.argv.slice(1) }); app.exit(0); return; }
-  keep({ way: 0, open: false }); dialog.showMessageBoxSync({ type: 'warning', title: 'KAMODA', message: say('Oyun bu bilgisayarda açılamadı.', 'The game could not be opened on this computer.'), detail: say('Ekran kartı sürücüsünü güncelleyip yeniden dene. Olmazsa bu pencerenin ekran görüntüsünü gönder:', 'Update the graphics driver and try again. If that does not help, send a screenshot of this window:') + '\n\n' + info() + '\n' + why, buttons: [say('Kapat', 'Close')], noLink: true }); app.exit(1);
+  keep({ way: 0, open: false }); dialog.showMessageBoxSync({ type: 'warning', title: 'KAMODA', message: say('Oyun bu bilgisayarda açılamadı.', 'The game could not be opened on this computer.'), detail: say('Ekran kartı sürücüsünü güncelleyip yeniden dene. Olmazsa bu pencerenin ekran görüntüsünü gönder:', 'Update the graphics driver and try again. If that does not help, send a screenshot of this window:') + '\n\n' + info() + '\n' + why, buttons: [say('Kapat', 'Close')], noLink: true }); app.exit(77);
 }
 ipcMain.on('haber', (e, k, t) => { // how far the page has got
   tell(k + ':', t); at = Date.now(); if (k === 'adim') stage = t; else if (k === 'kart') card = t; else if (k === 'gec') skip?.abort(); else if (k === 'ekran') setTimeout(other, 1500, t); else if (k === 'hata') { if (over && !over.ok) setTimeout(other, 1500, t, true); } else if (k === 'hazir') { ready = true; if (over && note.kotu === over.h) note.kez = 0; keep({ open: false }); if (over && !over.ok) { over.ok = true; try { mark(); } catch { /* next time */ } } }
@@ -122,6 +123,6 @@ app.whenReady().then(() => {
   if (!only) return;
   const s = session.defaultSession, may = (p) => p === 'pointerLock' || p === 'fullscreen';
   s.setPermissionRequestHandler((c, p, done) => done(may(p))); s.setPermissionCheckHandler((c, p) => may(p)); s.setDevicePermissionHandler(() => false); s.setSpellCheckerEnabled(false); s.setSpellCheckerLanguages([]); s.on('will-download', (e) => e.preventDefault());
-  if (!files.has('/index.html')) { dialog.showErrorBox('KAMODA', say('Oyunun dosyaları eksik. Zip dosyasını yeniden ayıkla.', 'Files of the game are missing. Unpack the zip file again.')); app.exit(1); return; }
+  if (!files.has('/index.html')) { dialog.showErrorBox('KAMODA', say('Oyunun dosyaları eksik. Zip dosyasını yeniden ayıkla.', 'Files of the game are missing. Unpack the zip file again.')); app.exit(77); return; }
   s.protocol.handle(SCHEME, serve); open(); renew().catch((e) => tell('yenileme olmadı:', e.message)).then(play);
 });
