@@ -6,7 +6,10 @@ import { manParts, rayParts } from '../game/ai.js';
 import { OUTFIT } from '../gfx/chars.js';
 import { T } from '../gfx/fx.js';
 import { el } from '../ui/hud.js';
+import { glyph } from '../ui/glyphs.js';
 import { told, word } from '../game/looks.js';
+import { signClip } from '../game/signs.js';
+import { SHIELD } from './guard.js';
 import { settings } from '../core/settings.js';
 import { ROUND, when } from './link.js';
 import { add, clamp, damp, lerp, qrot, smooth, wrapAngle } from '../core/util.js';
@@ -23,6 +26,7 @@ export class Other extends Player { // walks and acts like one's own player, but
   }
   get a() { return this.actor; }
   get mate() { return this.L.N.team.has(this.uid); } // of our own team: nothing of ours can hurt them
+  get guarded() { return this.look.includes(SHIELD); } // has only just come to the island (guard.js)
   inHand() { return this.held ? { id: this.held } : null; }
   get drawn() { return this.pull; }
   get loads() { return !!(this.bits & LOADS); }
@@ -43,7 +47,7 @@ export class Other extends Player { // walks and acts like one's own player, but
   live(dt) {
     const G = this.G, B = this.buf; if (!this.here || !B.length) return; const want = Math.min(2600, this.late + this.gap + 45); this.lag = this.fresh ? want : damp(this.lag, want, 1.5, dt); const now = this.L.N.link.now() - this.lag; if (this.did < 0) this.pass(B[0]); while (B.length > 1 && B[1].t <= now) { B.shift(); this.pass(B[0]); } const s = B[0], n = B[1], p = this.pos, y0 = p[1]; let vx = s.vx, vz = s.vz, u = 0, leap = false;
     if (n) { u = clamp((now - s.t) / (n.t - s.t)); leap = Math.hypot(n.p[0] - s.p[0], n.p[2] - s.p[2]) > (s.ride && n.ride ? 60 : 12) || !!((s.bits ^ n.bits) & DEAD); for (let i = 0; i < 3; i++) p[i] = leap ? s.p[i] : lerp(s.p[i], n.p[i], u); this.yaw = wrapAngle(s.yaw + wrapAngle(n.yaw - s.yaw) * u); this.pitch = lerp(s.pitch, n.pitch, u); vx = lerp(s.vx, n.vx, u); vz = lerp(s.vz, n.vz, u); if (leap) this.fresh = true; } else { const e = this.dead || this.ride ? 0 : clamp((now - s.t) / 1000, 0, 0.25); p[0] = s.p[0] + s.vx * e; p[1] = s.p[1]; p[2] = s.p[2] + s.vz * e; this.yaw = s.yaw; this.pitch = s.pitch; if (now - s.t > 600) vx = vz = 0; }
-    if (this.T) this.L.N.fleet.put(this.T, s.ride, n && !leap ? n.ride : null, u, dt, s.t, n ? 0 : clamp((now - s.t) / 1000, 0, 0.25)); this.vel = [vx, dt > 0 ? (p[1] - y0) / dt : 0, vz]; this.speed = Math.hypot(vx, vz); this.crouch = damp(this.crouch, this.bits & LOW ? 1 : 0, 11, dt); this.eye = lerp(1.63, 1.02, this.crouch); this.camY = p[1]; this.pull = damp(this.pull, this.bits & DRAWN ? 1 : 0, 7, dt); this.lad = this.bits & CLIMB ? { n: [Math.sin(this.yaw), Math.cos(this.yaw)] } : null; this.climbV = clamp(this.vel[1] / 2, -1, 1);
+    if (this.T) this.L.N.fleet.put(this.T, s.ride, n && !leap ? n.ride : null, u, dt, s.t, n ? 0 : clamp((now - s.t) / 1000, 0, 0.25)); if (this.car?.V) this.car.own.put(this); this.vel = [vx, dt > 0 ? (p[1] - y0) / dt : 0, vz]; this.speed = Math.hypot(vx, vz); this.crouch = damp(this.crouch, this.bits & LOW ? 1 : 0, 11, dt); this.eye = lerp(1.63, 1.02, this.crouch); this.camY = p[1]; this.pull = damp(this.pull, this.bits & DRAWN ? 1 : 0, 7, dt); this.lad = this.bits & CLIMB ? { n: [Math.sin(this.yaw), Math.cos(this.yaw)] } : null; this.climbV = clamp(this.vel[1] / 2, -1, 1);
     const me = G.player.pos, d = Math.hypot(p[0] - me[0], p[1] - me[1], p[2] - me[2]); this.d = d; if (!this.actor && (d > 420 || !this.figure())) { if (this.T) this.L.N.fleet.alone(this.T, dt); return; } const a = this.actor; if (this.fresh) { this.fresh = false; a.yaw = this.yaw + Math.PI; a.force = true; } this.animate(dt); if (this.worn !== this.look) { this.worn = this.look; G.chars.dress(a, this.look.filter((id) => OUTFIT[id])); G.chars.dye(a, told(this.look)); } this.lights(dt, a); if (!this.dead && !this.car && !this.swim) { this.steps(dt, d); this.bar(); }
   }
   figure() { const a = this.G.chars.spawn('hero'); if (!a) return false; this.actor = a; a.play('idle', { loop: true }); if (this.dead) a.play('death-a', { loop: false, fade: 0, speed: 9 }); a.yaw = this.yaw + Math.PI; a.force = true; this.worn = null; this.stance = null; return true; }
@@ -58,9 +62,9 @@ export class Other extends Player { // walks and acts like one's own player, but
     const P = this.G.player, p = this.pos, q = P.pos; if (P.car || P.dead || Math.abs(q[1] - p[1]) > 1.4) return; const dx = q[0] - p[0], dz = q[2] - p[2], d = Math.hypot(dx, dz); if (d < 0.56 && d > 1e-4) { const k = ((0.56 - d) / d) * 0.6; q[0] += dx * k; q[2] += dz * k; }
   }
   // ---- being hit
-  parts() { return manParts(this.actor, this.pos, 1, this.dead); }
+  parts() { const s = this.sign?.at; return manParts(this.actor, s ? [s[0], s[4], s[2]] : this.pos, 1, this.dead); }
   ray(o, d, max, pad = 0) { return this.actor && !this.mate ? rayParts(this.parts(), o, d, max, pad) : null; }
-  hurt(n, o = {}) { if (this.dead || n <= 0 || this.mate || this.G.camp.inside(this.pos)) return; const f = o.from || this.G.player.pos; this.L.safe = 0; this.L.N.say('q', this.pid, 'v', r1(n), o.kind || 'darbe', o.bleed ?? (o.kind === 'mermi' ? 0.35 : 0.3), r1(f[0]), r1(f[1]), r1(f[2])); if (this.actor) this.actor.hit(Math.atan2(this.pos[0] - f[0], this.pos[2] - f[2]) - this.actor.yaw, clamp(n / 40, 0.3, 1.2)); }
+  hurt(n, o = {}) { if (this.dead || n <= 0 || this.mate || this.G.camp.inside(this.pos)) return; const f = o.from || this.G.player.pos, N = this.L.N, foe = o.src !== 'player'; if (!foe) { /* by our own hand */ if (this.guarded) { N.guard.spared(this); return; } if (!N.guard.raise()) return; this.L.safe = 0; } N.say('q', this.pid, 'v', r1(n), o.kind || 'darbe', o.bleed ?? (o.kind === 'mermi' ? 0.35 : 0.3), r1(f[0]), r1(f[1]), r1(f[2]), foe ? 1 : 0); if (this.actor) this.actor.hit(Math.atan2(this.pos[0] - f[0], this.pos[2] - f[2]) - this.actor.yaw, clamp(n / 40, 0.3, 1.2)); }
   update() { /* live() does it */ } drop() { /* goes when the server says so */ } set() { /* minds of their own */ } burn() { /* the arrow has done enough */ } harvest() { return []; }
 }
 
@@ -75,7 +79,7 @@ export class Others {
       w: (O, k, x, y, z) => { const b = BLOWS[k]; if (!b) return; G.fx.impact(b[0], [x, y, z], [0, 0.6, 0], 0.7); G.audio.play(b[1], [x, y, z], 0.8); },
     };
     this.hears = { // what somebody says to us alone
-      v: (O, n, kind, bleed, x, y, z) => { const P = G.player; if (!O || P.dead || O.mate || this.calm) return; this.foe = { by: O.name, pid: O.pid, t: G.time }; P.hurt(clamp(n, 0, 250), { kind, bleed, from: [x, y, z], by: O.name, pid: O.pid }); },
+      v: (O, n, kind, bleed, x, y, z, foe) => { const P = G.player; if (!O || P.dead || O.mate || this.calm || (!foe && (N.guard.on || O.guarded))) return; this.foe = { by: O.name, pid: O.pid, t: G.time }; P.hurt(clamp(n, 0, 250), { kind, bleed, from: [x, y, z], by: O.name, pid: O.pid }); },
       M: (O, ...l) => N.team.pinned(O, l),
       N: (O) => N.visit.came(O),
       T: (O, e, w) => N.team.helped(O, e, w),
@@ -102,7 +106,7 @@ export class Others {
   ride() { /* filled in by what they can ride */ }
   roll() { const l = [...this.l.values()].map((O) => esc(O.name)).sort(), N = this.N; return `<p class="note"><b>${esc(N.name)}</b>, ${N.no}. adadasın. ${l.length ? `Seninle birlikte ${l.length + 1} kişi var: ${l.slice(0, 24).join(', ')}${l.length > 24 ? ' ve başkaları' : ''}.` : 'Şu an adada senden başka kimse yok.'} Evin, eşyaların ve yerin sunucuda saklanır, çıkınca kaybolmaz.</p>`; }
   // ---- what we say
-  look() { if (!this.N.ready && !this.N.broken) return []; const l = this.G.inv.wear.s.filter(Boolean).map((s) => s.id).filter((id) => OUTFIT[id]); if (settings.gor) l.push(word(settings.gor)); return l; } // the clothes, and the colours as one more word that starts with %
+  look() { if (!this.N.ready && !this.N.broken) return []; const l = this.G.inv.wear.s.filter(Boolean).map((s) => s.id).filter((id) => OUTFIT[id]); if (settings.gor) l.push(word(settings.gor)); if (this.N.guard.on) l.push(SHIELD); return l; } // the clothes, the colours as one more word that starts with %, and whether we have only just come
   act(r, ...m) { if (this.N.ready && this.hz >= 1) this.N.say('a', r, ...m); } // over in a moment, for those within r metres. Slower than once a second we only speak when nobody is near
   swung(name) { const i = ACTS.indexOf(name); if (i < 0) return; this.did = (this.did + 1) % 4096; this.what = i; this.sayT = Math.min(this.sayT, 0.03); }
   shot(s, o) { // an arrow or a bullet leaves
@@ -122,12 +126,13 @@ export class Others {
   }
   // ---- once per frame
   update(dt) {
-    const G = this.G, P = G.player; this.drawn = performance.now(); if (this.wasDead && !P.dead) this.safe = G.time + 15; this.wasDead = P.dead; this.tell(dt); if ((this.lookT -= dt) < 0) { this.lookT = 0.5; const l = this.look(), k = l.join(); if (k !== this.worn) { this.worn = k; this.N.say('o', l); } } for (const O of this.l.values()) if (O.here) G.part('others', () => O.live(dt)); for (const f of this.ticks) G.part('tick', f, dt); G.part('names', () => this.names(dt));
+    const G = this.G, P = G.player; this.drawn = performance.now(); if (this.wasDead && !P.dead) this.safe = G.time + 15; this.wasDead = P.dead; this.tell(dt); if ((this.lookT -= dt) < 0) this.clad(); for (const last of [false, true]) /* whoever rides along comes after the one who drives */ for (const O of this.l.values()) if (O.here && !!O.car?.V === last) { if (O.early) O.early = false; else G.part('others', () => O.live(dt)); } for (const f of this.ticks) G.part('tick', f, dt); G.part('names', () => this.names(dt));
   }
+  clad() { this.lookT = 0.5; const l = this.look(), k = l.join(); if (k !== this.worn) { this.worn = k; this.N.say('o', l); } } // tells what we wear, when it has changed
   names(dt) { // over their heads, for as long as one can see them
     const G = this.G, cam = G.cam, w = innerWidth, h = innerHeight; if (!this.l.size) return; cam.updateMatrixWorld(); const V = cam.matrixWorldInverse.elements, M = cam.projectionMatrix.elements, e = cam.position; for (const O of this.l.values()) {
-      if (!O.here || !O.actor) { if (O.tag) { O.tag.remove(); O.tag = null; } continue; } const p = O.pos, mate = O.mate, far = mate ? MATE : O.crouch > 0.5 ? 24 : NAMES, y = O.car ? O.actor.headAt()[1] + 0.38 : O.down ? p[1] + 0.9 : p[1] + lerp(2.06, 1.4, O.crouch), X = V[0] * p[0] + V[4] * y + V[8] * p[2] + V[12], Y = V[1] * p[0] + V[5] * y + V[9] * p[2] + V[13], Z = V[2] * p[0] + V[6] * y + V[10] * p[2] + V[14], front = Z < -0.3; if ((O.seeT -= dt) < 0) { O.seeT = 0.25 + R() * 0.1; O.clear = front && O.d < far && !O.dead && (mate /* seen through everything */ || G.phys.clear([e.x, e.y, e.z], [p[0], y - 0.35, p[2]], SEEN)); }
-      O.vis = damp(O.vis, O.clear && front ? 1 - smooth(far * 0.7, far, O.d) : 0, 9, dt); if (O.vis < 0.02) { if (O.tag) O.tag.style.opacity = 0; continue; } if (!O.tag) { O.tag = el('<span></span>'); O.tag.textContent = O.name; O.over = ''; this.root.append(O.tag); } const say = O.saidT > G.time && O.d < 70 ? O.said : ''; if (say !== O.over) { O.over = say; O.tag.textContent = O.name; if (say) { const t = el('<em></em>'); t.textContent = say; O.tag.prepend(t); } } /* what they have just written */ const cl = (mate ? 'mate' : O.uid === this.N.rank.first ? 'gold' : '') + (O.down ? ' down' : ''); if (O.tag.className !== cl) O.tag.className = cl; const sx = ((M[0] * X) / -Z) * 0.5 + 0.5, sy = 0.5 - ((M[5] * Y) / -Z) * 0.5, k = clamp(1.12 - O.d / 110, 0.62, 1); O.tag.style.opacity = O.vis.toFixed(2); O.tag.style.transform = `translate(${(sx * w).toFixed(1)}px,${(sy * h).toFixed(1)}px) translate(-50%,-100%) scale(${k.toFixed(2)})`;
+      if (!O.here || !O.actor) { if (O.tag) { O.tag.remove(); O.tag = null; } continue; } const p = O.sign?.at || O.pos, mate = O.mate, far = mate ? MATE : O.crouch > 0.5 ? 24 : NAMES, up = O.car || O.sleepT > 0 || (O.sign && signClip(O.sign)) ? O.actor.headAt()[1] - p[1] + 0.4 : O.down ? 0.9 : lerp(2.06, 1.4, O.crouch), y = p[1] + (O.tagY = O.tag ? damp(O.tagY, up, 10, dt) : up), X = V[0] * p[0] + V[4] * y + V[8] * p[2] + V[12], Y = V[1] * p[0] + V[5] * y + V[9] * p[2] + V[13], Z = V[2] * p[0] + V[6] * y + V[10] * p[2] + V[14], front = Z < -0.3; if ((O.seeT -= dt) < 0) { O.seeT = 0.25 + R() * 0.1; O.clear = front && O.d < far && !O.dead && (mate /* seen through everything */ || G.phys.clear([e.x, e.y, e.z], [p[0], y - 0.35, p[2]], SEEN)); }
+      O.vis = damp(O.vis, O.clear && front ? 1 - smooth(far * 0.7, far, O.d) : 0, 9, dt); if (O.vis < 0.02) { if (O.tag) O.tag.style.opacity = 0; continue; } if (!O.tag) { O.tag = el('<span></span>'); O.tag.textContent = O.name; O.over = ''; this.root.append(O.tag); } const say = O.saidT > G.time && O.d < 70 ? O.said : '', key = (O.guarded ? SHIELD : '') + say; if (key !== O.over) { O.over = key; O.tag.textContent = O.name; if (O.guarded) O.tag.insertAdjacentHTML('beforeend', glyph('zirh')); if (say) { const t = el('<em></em>'); t.textContent = say; O.tag.prepend(t); } } /* what they have just written */ const cl = (mate ? 'mate' : O.uid === this.N.rank.first ? 'gold' : '') + (O.down ? ' down' : ''); if (O.tag.className !== cl) O.tag.className = cl; const sx = ((M[0] * X) / -Z) * 0.5 + 0.5, sy = 0.5 - ((M[5] * Y) / -Z) * 0.5, k = clamp(1.12 - O.d / 110, 0.62, 1); O.tag.style.opacity = O.vis.toFixed(2); O.tag.style.transform = `translate(${(sx * w).toFixed(1)}px,${(sy * h).toFixed(1)}px) translate(-50%,-100%) scale(${k.toFixed(2)})`;
     }
   }
 }

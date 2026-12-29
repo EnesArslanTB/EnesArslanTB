@@ -24,6 +24,8 @@ E envanter                Tab harita
 Q üretim                  J günlük
 B takım                   Enter yaz
 O hareketler              V dışarıdan bak
+K baktığın yeri takımına göster
+L adanın işi ve sıralama
 1 ile 6 kemer             R doldur, parçayı döndür
 Esc açık pencereyi kapatır, oyun ekranında menüyü açar
 Bütün tuşlar menüdeki Tuşlar sayfasında, her eşyanın ne işe yaradığı envanterdeki Rehber sayfasında yazar.
@@ -32,5 +34,7 @@ Klasörler
 Assets/StreamingAssets/kamoda   oyunun kendisi (KAMODA uygulamasıyla aynı dosyalar)
 Assets/Kamoda/Scripts           oyunu başlatan C# kodu
 Assets/Kamoda/Editor            açılış penceresi
+
+KAMODA uygulaması kendini yeniler, bu proje yenilemez. Yeni sürümü burada da istersen bana söyle, projeyi yeni oyunla yeniden veririm.
 
 Bu proje oyunu Unity'den başlatır. Ada, karakter ve eşyalar Unity sahnesindeki nesneler değildir; Unity içinde düzenlenemezler.

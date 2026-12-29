@@ -4,6 +4,7 @@
 // On the move: [id, bits, x, y, z, yaw, speed, ...]. Truck: nose, side, steering, throttle, springs. Boat: turning, stroke, right oar, left oar. Flying machine: nose, side, rotor, throttle. Horse: nose, lean, turning.
 import { T as FX } from '../gfx/fx.js';
 import { ROUND, when } from './link.js';
+import { Riding } from './ride.js';
 import { clamp, lerp, wrapAngle, TAU } from '../core/util.js';
 
 const ON = 1, AIR = 2, SWIM = 4, SORT = { t: 'trucks', b: 'boats', f: 'flyers', h: 'horses' }, NEAR = 250, KEEP = 8000; // metres: closer than this it is seen to roll to where it belongs; ms: how often the place of one on the move is written down
@@ -15,8 +16,8 @@ const mix = (A, B, u, e) => { // the moment between two that were told, or a lit
 
 export class Fleet {
   constructor(N) {
-    this.N = N; this.G = N.G; this.l = new Map(); this.busyT = -9; this.sayT = 0; this.herdT = 4; this.hearT = 0; const L = (this.L = N.others), G = this.G;
-    L.riding = (P) => { const V = P.car, T = V.rec || V; return T.nid && this.body(T) === V ? [this.state(T)] : null; }; L.ride = (O, r) => this.ride(O, r); L.ticks.push((dt) => this.update(dt));
+    this.N = N; this.G = N.G; this.l = new Map(); this.busyT = -9; this.sayT = 0; this.herdT = 4; this.hearT = 0; const L = (this.L = N.others), G = this.G; this.along = new Riding(this);
+    L.riding = (P) => { const V = P.car, T = V.rec || V; if (V.V) return [[V.nid, V.k]]; return T.nid && this.body(T) === V ? [this.state(T)] : null; }; L.ride = (O, r) => this.ride(O, r); L.ticks.push((dt) => this.update(dt));
     L.acts.V = (O, id, c, ...s) => this.rolls(O, id, c, s); L.acts.H = (O, id) => { const T = this.l.get(id); if (T?.p) { G.trucks.voice(); G.audio.play('korna', T.p, 1); } };
     L.hears.d = (O, id, n) => { const T = this.l.get(id); if (T?.ours && T.own?.harm) T.own.harm(T, clamp(num(n), 0, 500)); };
   }
@@ -47,8 +48,8 @@ export class Fleet {
     const N = this.N, G = this.G; if (G.time - this.busyT < 3) return; this.busyT = G.time; N.ask('l', T.nid, (ok, r) => { this.busyT = -9; if (!ok) { G.ui.toast('Başkası kullanıyor', 'no'); G.audio.play('olmaz', null, 0.5); return; } if (r && r[7] !== N.rows.get(T.nid)?.[7] && !N.sent.has(T.nid)) { N.store(r); N.change(r); } f(); });
   }
   board(V, f) { // true: it is being asked for, f (else: getting in) follows by itself a moment later
-    const N = this.N, G = this.G, P = G.player, T = V.rec || V; if (!N.ready || !T.nid || T.ours) return false; if (T.by) { this.busy(); return true; } const go = f || (() => V.own.enter(V)); if (V.rec) N.herd.want(V); /* the horse itself comes over to us first */ const n = N.dirty.has(T); if (n) { N.dirty.delete(T); N.write(T); }
-    this.ask(T, () => { if (T.goal) this.jump(T, true); const p = V.rec ? V.pos : V.p; if (P.car || P.dead || flat(p[0], p[2], P.pos) > 7 || (V.rec && (V.dead || V.far || T.m !== V))) { N.say('u', T.nid); return; } T.ours = true; T.goal = T.roll = null; T.by = 0; T.rowT = N.link.now(); go(); }); return true;
+    const N = this.N, G = this.G, P = G.player, T = V.rec || V; if (!N.ready || !T.nid || T.ours) return false; if (T.by) { const k = V.rec ? -1 : this.along.free(T); if (k < 0) this.busy(); else this.along.join(T, k); return true; } const go = f || (() => V.own.enter(V)); if (V.rec) N.herd.want(V); /* the horse itself comes over to us first */ const n = N.dirty.has(T); if (n) { N.dirty.delete(T); N.write(T); }
+    this.ask(T, () => { if (T.goal) this.jump(T, true); const p = V.rec ? V.pos : V.p; if ((P.car && P.car.V !== V) || P.dead || flat(p[0], p[2], P.pos) > 7 || (V.rec && (V.dead || V.far || T.m !== V))) { N.say('u', T.nid); return; } T.ours = true; T.goal = T.roll = null; T.by = 0; T.rowT = N.link.now(); go(); }); return true;
   }
   look(b) { // the bed of a truck, the chest of a boat, the saddle bag: only one at a time looks inside. true: it opens by itself a moment later
     const N = this.N, G = this.G, T = b.car; if (!N.ready || T.ours || N.held === T.nid) return false; if (N.asked) return true; if (N.dirty.has(T)) { N.dirty.delete(T); N.write(T); } N.asked = T.nid; N.ask('l', T.nid, (ok, r) => { N.asked = null; if (!ok) { G.ui.toast('Başkası kullanıyor', 'no'); G.audio.play('olmaz', null, 0.5); return; } if (r && r[7] !== N.rows.get(T.nid)?.[7] && !N.sent.has(T.nid)) { N.store(r); N.change(r); } N.held = T.nid; G.ui.openBox(b); if (G.ui.panel !== G.ui.roll || G.ui.roll.box !== b) N.closed(b); }); return true;
@@ -57,7 +58,7 @@ export class Fleet {
     const N = this.N, G = this.G; T.ours = false; N.dirty.delete(T); N.write(T); if (G.ui.panel === G.ui.roll && G.ui.roll.box === T.box && !N.held) { N.held = T.nid; return; } N.say('u', T.nid); // we are still looking inside: then the lock goes when that is closed
   }
   busy() { this.G.ui.toast('Başkası kullanıyor', 'no'); this.G.audio.play('olmaz', null, 0.5); }
-  through(V, it, p) { if (V.man && it?.dmg > 0 && it.id !== 'cekic') for (const O of this.L.l.values()) if (O.T === V && O.actor) { const h = O.actor.headAt(); if (Math.hypot(h[0] - p[0], h[1] - 0.25 - p[1], h[2] - p[2]) < 0.95) O.hurt(it.dmg, { kind: 'mermi' }); } } // a shot through the window of a cab
+  through(V, it, p) { if (it?.dmg > 0 && it.id !== 'cekic') for (const O of this.L.l.values()) if (O.actor && (O.T === V || O.car?.V === V)) { const h = O.actor.headAt(); if (Math.hypot(h[0] - p[0], h[1] - 0.25 - p[1], h[2] - p[2]) < 0.95) O.hurt(it.dmg, { kind: 'mermi' }); } } // a shot through the window of a cab
   foot(p) { // where somebody stands who comes back after leaving from inside a vehicle
     const V = this.G.player.car, I = this.G.isl, k = V && (V.rec || V).nid?.[1], q = k === 't' || k === 'f' ? V.to([1.7, 0.1, 0.3]) : p; return k === 'f' && V.air ? [q[0], Math.max(I.height(q[0], q[2]), I.water(q[0], q[2]) - 1.2), q[2]] : q;
   }
@@ -71,7 +72,7 @@ export class Fleet {
   }
   // ---- somebody else sits in it
   ride(O, r) { // the picture of another player reaches a moment in which they ride (r), or do not
-    const G = this.G, T = good(r) ? this.l.get(r[0]) : null; if (O.T && O.T !== T) this.off(O); O.ride = T ? r : null; if (!T || O.T === T || T.ours) return; for (const o of this.L.l.values()) if (o.T === T) this.off(o); let V = T; if (T.nid[1] === 'h') { V = T.m && !T.m.dead ? T.m : G.horses.wake(T); if (!V) return; const H = this.N.herd; if (!V.far || V.pid !== O.pid) H.let(V, O.pid, V.far ? V.gen : V.gen + 1); V.buf = []; V.ridden = true; V.held = !!T.saddle; V.bob = 0; V.a.stopAct(); V.a.lookYaw = 0; }
+    if (r?.length === 2) { this.along.hear(O, r); return; } if (O.car?.V) this.along.off(O); const G = this.G, T = good(r) ? this.l.get(r[0]) : null; if (O.T && O.T !== T) this.off(O); O.ride = T ? r : null; if (!T || O.T === T || T.ours) return; for (const o of this.L.l.values()) if (o.T === T) this.off(o); let V = T; if (T.nid[1] === 'h') { V = T.m && !T.m.dead ? T.m : G.horses.wake(T); if (!V) return; const H = this.N.herd; if (!V.far || V.pid !== O.pid) H.let(V, O.pid, V.far ? V.gen : V.gen + 1); V.buf = []; V.ridden = true; V.held = !!T.saddle; V.bob = 0; V.a.stopAct(); V.a.lookYaw = 0; }
     O.T = T; O.car = V; O.stance = null; T.by = O.pid; T.man = true; T.goal = T.roll = null; if (!O.fresh && O.d < 60) G.audio.play(T.nid[1] === 't' ? 'kapikapa' : T.nid[1] === 'h' ? 'giy' : 'dus', O.pos, 0.8, 0.8);
   }
   off(O) { // they get out: it stays where it was seen last, until there is word where it came to rest
@@ -96,10 +97,13 @@ export class Fleet {
     for (const { T, f, air, rr } of l) { const r = this.N.rows.get(T.nid); if ((r && r[7] > T.seen - 400 && air !== true) || !this.L.first(T.p[0], T.p[2])) continue; this.G.later(5, () => { if (!T.by && !T.ours && this.N.ready) this.N.ask('l', T.nid, (ok) => { if (!ok) return; if (T.ours || T.by) { if (!T.ours) this.N.say('u', T.nid); return; } T.ours = true; T.goal = T.roll = null; T.on = false; const s = Math.sin(T.yaw) * f, c = Math.cos(T.yaw) * f; if (T.nid[1] === 'f') { T.v = [s, 0, c]; T.air = air; T.rr = rr; } else { T.v = [s, c]; T.awake = true; } }); }); }
   }
   // ---- once per frame
+  move(T, now, dt) { // nobody drives it, but it still rolls or has been set down somewhere else
+    const N = this.N; if (T.roll) this.play(T, now, dt); else if (T.goal && !T.by) this.glide(T, dt); else if (T.fix && !T.by && N.full && flat(T.p[0], T.p[2], this.G.player.pos) < 110) { const r = N.rows.get(T.nid); T.fix = false; if (r) { T.goal = [r[2], r[8].y, r[3], r[8].a]; this.jump(T); T.fix = false; } } // the floor it stands on has been built by now
+  }
   update(dt) {
     const N = this.N, G = this.G, P = G.player, L = this.L, now = N.link.now(), say = (this.sayT -= dt) <= 0; if (say) this.sayT = 0.15; for (const T of this.l.values()) {
       const V = this.body(T); if (T.ours) { if (V && P.car === V) { const r = N.rows.get(T.nid), [x, z] = this.at(T); if (now - T.rowT > KEEP && (!r || Math.hypot(r[2] - x, r[3] - z) > 3)) N.touch(T); } else if (this.rests(T)) this.release(T); else if (say && L.hz >= 1.5) L.act(450, 'V', T.nid, Math.round(now) % ROUND, ...this.state(T).slice(1)); continue; }
-      if (T.nid[1] === 'h') continue; if (T.roll) this.play(T, now, dt); else if (T.goal && !T.by) this.glide(T, dt); else if (T.fix && !T.by && N.full && flat(T.p[0], T.p[2], P.pos) < 110) { const r = N.rows.get(T.nid); T.fix = false; if (r) { T.goal = [r[2], r[8].y, r[3], r[8].a]; this.jump(T); T.fix = false; } } // the floor it stands on has been built by now
+      if (T.nid[1] === 'h') continue; if (T.early) T.early = false; else this.move(T, now, dt);
     }
     if ((this.herdT -= dt) < 0) { this.herdT = 5; for (const T of G.horses.list) { const m = T.m; if (!m || m.far || m.dead || m.ridden) continue; const r = N.rows.get(T.nid), d = r?.[8]; if (flat(r ? r[2] : T.home[0], r ? r[3] : T.home[2], m.pos) > (T.tame ? 6 : 25) || Math.abs((d ? d.h : 190) - m.hp) > 20 || (d ? d.t !== Math.round(T.trust) || !!d.m !== T.tame || !!d.e !== T.saddle : T.trust > 0 || T.tame)) N.touch(T); } } // where the horses are, now and then
     if ((this.hearT -= dt) < 0) { this.hearT = 0.05; this.sounds(); }

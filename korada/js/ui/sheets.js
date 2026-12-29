@@ -11,7 +11,7 @@ export class Plan {
   price(t) { return this.G.build.words(this.bill(t)); }
   choose(t) { [this.G.build.type, this.G.build.mat] = split(t); this.G.build.rot = 0; this.G.audio.play('kagit', null, 0.6); this.ui.close(); }
   say(t) { this.root.querySelector('#pl-d').textContent = `${pieceName(...split(t))}: ${D[t]}`; }
-  draw() { const G = this.G, B = G.build, now = B.type + (B.mat || ''); for (const b of this.root.querySelectorAll('[data-t]')) { b.classList.toggle('on', b.dataset.t === now); b.classList.toggle('off', !G.free && !G.inv.has(this.bill(b.dataset.t))); } this.say(now); this.root.querySelector('#pl-w').textContent = `Çantanda ${G.inv.count('odun')} odun, ${G.inv.count('demir')} demir var. Yerleştirirken R döndürür.`; }
+  draw() { const G = this.G, B = G.build, now = B.type + (B.mat || ''); for (const b of this.root.querySelectorAll('[data-t]')) { b.classList.toggle('on', b.dataset.t === now); b.classList.toggle('off', !G.free && !G.inv.has(this.bill(b.dataset.t))); } this.say(now); this.root.querySelector('#pl-w').textContent = this.ui.pad ? `Çantanda ${G.inv.count('odun')} odun, ${G.inv.count('demir')} demir var. Yerleştirirken Doldur düğmesi döndürür.` : `Çantanda ${G.inv.count('odun')} odun, ${G.inv.count('demir')} demir var. Yerleştirirken R döndürür.`; }
   key(hit) { ORDER.forEach((t, i) => { if (KEYS[i] && hit.has('Digit' + KEYS[i])) this.choose(t); }); }
   info() { const B = this.G.build, b = B.bill(B.cur?.as || B.type, B.mat, B.cur ? B.cur.wall : !!DOORS[B.type]); return [pieceName(B.type, B.mat), `${B.words(b)}, sende ${Object.keys(b).sort((x, y) => (y === 'odun') - (x === 'odun')).map((k) => this.G.inv.count(k)).join(' ve ')}`]; }
 }
