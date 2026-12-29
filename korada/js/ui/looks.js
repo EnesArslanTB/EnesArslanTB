@@ -12,5 +12,5 @@ export class LookSheet {
     r.addEventListener('click', (e) => { const b = e.target.closest('button'), S = this.G.settings; if (!b) return; if (b.dataset.k) this.set(withPick(S.gor | 0, +b.dataset.k, +b.dataset.i)); else switch (b.dataset.a) { case 'kapat': ui.close(); break; case 'zar': this.set(dice(S.gor | 0)); break; case 'bas': this.set(0); break; default: } });
   }
   set(q) { this.G.audio.play('giy', null, 0.4); choose(this.G, q, (this.G.net.live ? this.G.net.name : hesap()?.ad) || ''); this.draw(); }
-  draw() { const q = this.G.settings.gor | 0; this.root.querySelector('.rows').innerHTML = DYES.map(([, t, l], k) => `<fieldset><legend>${t}</legend>${l.map((c, i) => `<button data-k="${k}" data-i="${i}" class="${pickOf(q, k) === i ? 'on' : ''}" style="background:#${c}" aria-label="${t} ${i + 1}" aria-pressed="${pickOf(q, k) === i}"></button>`).join('')}</fieldset>`).join(''); }
+  draw() { const q = this.G.settings.gor | 0; this.root.querySelector('.rows').innerHTML = DYES.map(([, t, l], k) => `<div class="row" role="group" aria-label="${t}"><b>${t}</b>${l.map((c, i) => `<button data-k="${k}" data-i="${i}" class="${pickOf(q, k) === i ? 'on' : ''}" style="background:#${c}" aria-label="${t} ${i + 1}" aria-pressed="${pickOf(q, k) === i}"></button>`).join('')}</div>`).join(''); }
 }
