@@ -13,6 +13,7 @@ export const PROTO = 2, OLDEST = 1, MAX = 40, BODY = 40000; // BODY: letters a c
 const CELL = 128, EDGE = 1300, SEE = 450, HERD = 330, HEARTH = 26, MIN = 60e3, HOUR = 60 * MIN;
 // clear: comes back or goes only when nobody is this near, free: and nothing is built this near, stay: never runs out
 const KINDS = { b: { stay: 1 }, d: { stay: 1 }, v: { stay: 1 }, q: { stay: 1 }, i: {}, s: {}, y: {}, g: {}, n: { clear: 75, free: 6 }, f: { clear: 70 }, c: { clear: 60 }, w: { clear: 60 }, p: { clear: 45 } };
+const THEIRS = ['f', 'x', 'p'], WORDS = 48; // f prices, x words, p name; letters on a sign
 const LIFE = [8 * HOUR, 24 * HOUR, 48 * HOUR, 72 * HOUR]; // how long a wall lasts without a burning hearth, by what it is made of
 const PIECES = 3000, THINGS = 400, ROWS = 60000, LOOSE = 4000, LONG = 16000, BATCH = 60, RATE = 80, BURST = 400, OPEN = 4, LOCKED = 7, LIST = 8;
 const num = (v, a, b, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : d), str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
@@ -73,6 +74,10 @@ export class Oda {
     const id = str(m[1], 24), k = m[2], K = KINDS[k]; if (!id || !Object.hasOwn(KINDS, k)) return; const x = num(m[3], -EDGE, EDGE), z = num(m[4], -EDGE, EDGE), o = this.E.get(id), lk = this.locks.get(id); if ((lk && lk !== c.pid) || (!o && m[8])) return this.truth(c, id); // m[8]: a change to something that stood there, not a new thing: if it is gone by now it stays gone
     const own = o ? o.o === c.uid || this.may(c.uid, o.x, o.z) : k !== 'b' && k !== 'd' ? true : this.may(c.uid, x, z); if (o ? o.k !== k : this.E.size >= ROWS || ((k === 'b' || k === 'd') && (!own || (this.mine.get(c.uid)?.[k] || 0) >= (k === 'b' ? PIECES : THINGS)))) return this.truth(c, id);
     let d = m[7] ?? null, h = typeof m[5] === 'number' ? num(m[5], 0, 1e5) : o ? o.h : 1, bent = false; if (k === 'b') { if (!Array.isArray(d) || JSON.stringify(d).length > 400) return this.truth(c, id); const was = o?.d || [], shut = !!o?.s && !was[LIST]?.includes(c.uid), open = shut ? was[OPEN] : d[OPEN]; bent = shut && d[OPEN] !== was[OPEN]; if (o && !own) { d = [...was]; h = o.h; } d[OPEN] = open; d[LOCKED] = o?.s ? 1 : 0; d[LIST] = o?.s ? was[LIST] : []; } // strangers may only open and close what is not locked
+    if (k === 'd' && d && typeof d === 'object' && !Array.isArray(d)) { // the prices of a shop, the words on a sign and the name of whoever put it there belong to them and their team; the words are read over like everything people write
+      if (o && o.o !== c.uid && !this.takim.bir(o.o, c.uid)) { for (const q of THEIRS) if (JSON.stringify(d[q]) !== JSON.stringify(o.d?.[q])) { if (o.d?.[q] === undefined) delete d[q]; else d[q] = o.d[q]; bent = true; } } else if (!o && d.p !== undefined) d.p = c.name;
+      if (d.x !== undefined) { const t = typeof d.x === 'string' ? [...soz(d.x)].slice(0, WORDS).join('').trim() : ''; if (t !== d.x) { bent = true; if (t) d.x = t; else delete d.x; } }
+    }
     if (k === 'i' && !o && this.loose.size >= LOOSE) { const e = this.loose.values().next().value; this.drop(e); this.all(['d', 0, e.id, 3]); }
     const e = { id, k, x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100, h, u: K.stay && k !== 'd' ? 0 : typeof m[6] === 'number' ? num(m[6], 0, now + 30 * 24 * HOUR) : o ? o.u : 0, o: o ? o.o : c.uid, t: now, d, s: o?.s || '' }; this.keep(e); const l = this.row(e); this.all(['e', c.pid, l], c); c.send(JSON.stringify(bent || (o && !own) ? ['e', c.pid, l] : ['y', id, now])); // whoever sent it always hears back, once: so both sides know whose change came last
   }

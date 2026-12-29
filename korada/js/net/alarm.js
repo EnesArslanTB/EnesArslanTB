@@ -1,5 +1,5 @@
 // Somebody strikes at our walls while we are somewhere else: the server tells every blow to every game on the island, so one hears of it wherever one is. The place stays on the chart for a few minutes.
-const HOME = new Set(['ocak', 'sandik', 'sandikb', 'firin', 'tezgah1', 'tezgah2', 'nobetci', 'yatak']), FAR = 45, ROUND = 40, STAYS = 240, AGAIN = 90; // m: nearer than this one hears it oneself, blows within ROUND are one attack; s: how long it stays on the chart, how long until it is said once more
+const HOME = new Set(['ocak', 'sandik', 'sandikb', 'firin', 'tezgah1', 'tezgah2', 'nobetci', 'yatak', 'dukkan']), FAR = 45, ROUND = 40, STAYS = 240, AGAIN = 90; // m: nearer than this one hears it oneself, blows within ROUND are one attack; s: how long it stays on the chart, how long until it is said once more
 
 export class Alarm {
   constructor(N) { this.N = N; this.l = []; } // l: { x, z, end, say }

@@ -87,6 +87,8 @@ export const NOTES = { // [what it is for, how it is used, where it is found]
   tezgah2: ['Stand near it to make guns, ammo, armor and steel.', '{Sol}: place it. Near it, open the recipes with {Q}.'],
   firin: ['Turns iron ore into iron.', '{Sol}: place it. Open it {fle} and add wood and ore. Light it {tle}.'],
   sandik: ['For storing things, 30 slots. What is inside stays even if you die.', '{Sol}: place it. Open it {fle} and drag things in.'],
+  dukkan: ['Sells goods even while you are not on the island. You set the prices, and everybody sees it on the map.', '{Sol}: put it down. {Fle} set the prices, {tle} open its box.'],
+  tabela: ['You can write on it, and everybody who passes by can read it.', '{Sol}: put it down. {Fle} write.'],
   sandikb: ['For storing many things, 54 slots. What is inside stays even if you die.', '{Sol}: place it. Open it {fle} and drag things in.'],
   uyku: ['You can wake up here if you die. Sleep through the night to bring the morning.', '{Sol}: place it. Sleep in it {fle}.'],
   yatak: ['A sturdier bedroll. You can wake up here if you die, and sleep through the night.', '{Sol}: place it. Sleep in it {fle}.'],

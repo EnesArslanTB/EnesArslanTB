@@ -41,7 +41,7 @@ export class Inventory {
   worn(flag) { return this.wear.s.some((s) => s && ITEMS[s.id][flag]); }
   // crafting
   locked(r) { return !!r.page && !this.known.has(r.id); }
-  why(r) { const lv = this.G.deploy?.bench ?? 0; if (r.bench > lv) return r.bench === 1 ? 'Needs a workbench nearby' : 'Needs a smith\'s bench nearby'; if (this.locked(r)) return `Recipe locked: ${r.page} explorer's pages`; if (!this.has(r.cost)) return 'Not enough materials'; return ''; }
+  why(r) { const lv = this.G.deploy?.bench ?? 0; if (r.net && !this.G.net.live) return 'Only made on the shared island'; if (r.bench > lv) return r.bench === 1 ? 'Needs a workbench nearby' : 'Needs a smith\'s bench nearby'; if (this.locked(r)) return `Recipe locked: ${r.page} explorer's pages`; if (!this.has(r.cost)) return 'Not enough materials'; return ''; }
   learn(r) { if (!this.locked(r) || this.count('sayfa') < r.page || (this.G.deploy?.bench ?? 0) < r.bench) return false; this.take('sayfa', r.page); this.known.add(r.id); this.changed(); this.G.audio?.play('ogren'); return true; }
   craft(id, n = 1) { const r = recipeOf[id]; if (!r || this.why(r) || this.queue.length >= 8) return false; n = Math.min(n, ...Object.keys(r.cost).map((c) => Math.floor(this.count(c) / r.cost[c]))); if (n < 1) return false; this.pay(r.cost, n); const q = this.queue[this.queue.length - 1]; if (q && q.id === id && this.queue.length > 1) q.left += n; else this.queue.push({ id, left: n, t: 0 }); this.G.audio?.play('uret'); this.changed(); return true; }
   cancel(i) { const q = this.queue[i]; if (!q) return; const r = recipeOf[q.id]; this.queue.splice(i, 1); for (const c in r.cost) this.give(c, r.cost[c] * q.left, { quiet: true }); this.changed(); }

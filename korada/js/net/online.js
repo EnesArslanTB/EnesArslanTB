@@ -19,6 +19,7 @@ import { Rescue } from './rescue.js';
 import { Alarm } from './alarm.js';
 import { Pings } from './ping.js';
 import { Owner } from './owner.js';
+import { Shops } from './shop.js';
 import { Team } from './team.js';
 import { settings, store } from '../core/settings.js';
 import { found } from '../game/looks.js';
@@ -35,17 +36,17 @@ const WHY = { bekle: 'Çok fazla yanlış deneme, biraz bekle', yanlis: 'Şifre 
 
 export class Online {
   constructor(G) {
-    this.G = G; this.live = this.ready = this.broken = this.left = false; this.quiet = 0; this.made = new Map(); this.codes = {}; this.no = 1; this.pid = 0; this.uid = ''; this.name = ''; this.body = null; this.born = 0; this.bodyT = 1e9; this.bad = new Set(); this.clear(); this.team = new Team(this); this.others = new Others(this); this.herd = new Herd(this.others); this.others.ticks.push((dt) => this.herd.update(dt)); this.fleet = new Fleet(this); this.bases = new Bases(this); this.sky = new Sky(this); this.ash = new Ash(this); this.lamp = new Lamp(this); this.rescue = new Rescue(this); this.alarm = new Alarm(this); this.ping = new Pings(this); this.others.ticks.push(() => this.ping.update()); this.owner = new Owner(this);
+    this.G = G; this.live = this.ready = this.broken = this.left = false; this.quiet = 0; this.made = new Map(); this.codes = {}; this.no = 1; this.pid = 0; this.uid = ''; this.name = ''; this.body = null; this.born = 0; this.bodyT = 1e9; this.bad = new Set(); this.clear(); this.team = new Team(this); this.others = new Others(this); this.herd = new Herd(this.others); this.others.ticks.push((dt) => this.herd.update(dt)); this.fleet = new Fleet(this); this.bases = new Bases(this); this.sky = new Sky(this); this.ash = new Ash(this); this.lamp = new Lamp(this); this.rescue = new Rescue(this); this.alarm = new Alarm(this); this.ping = new Pings(this); this.others.ticks.push(() => this.ping.update()); this.owner = new Owner(this); this.shop = new Shops(this);
     G.on('inv', () => this.soon(3)); G.on('picked', () => this.soon(0.2)); addEventListener('pagehide', () => { if (this.ready && !this.left) { this.fleet.park(); this.keep(); this.link.flush(); } });
   }
-  clear() { this.rows = new Map(); this.cells = new Map(); this.hearths = new Set(); this.mine = new Set(); this.dirty = new Set(); this.hits = new Map(); this.shown = new Set(); this.waits = new Map(); this.sent = new Map(); this.strong = new Set(); this.want = []; this.at = 0; this.held = this.asked = null; this.full = false; this.scanT = 0; this.settleT = 0; }
+  clear() { this.rows = new Map(); this.cells = new Map(); this.hearths = new Set(); this.stalls = new Set(); this.mine = new Set(); this.dirty = new Set(); this.hits = new Map(); this.shown = new Set(); this.waits = new Map(); this.sent = new Map(); this.strong = new Set(); this.want = []; this.at = 0; this.held = this.asked = null; this.full = false; this.scanT = 0; this.settleT = 0; }
   // ---- onto the island
   async knock(n) { const h = hesap(); this.clear(); const L = new Link(`${adres}/ada/${n}`, ['m', 2, h.ad, h.key, this.others.look()], (m) => { if (this.link === L) this.hear(m); }, (w) => { if (this.link === L) this.down(w); }); L.off = this.link?.off || 0; this.link = L; const r = await L.open(); if (r.ok) { this.no = n; this.live = true; } return r; }
   async join() { if (!hesap()) return { ok: 0, neden: 'sifre' }; let r = null; for (let n = 1; n <= ISLANDS; n++) { r = await this.knock(n); if (r.ok || r.neden !== 'dolu') break; } return r; } // everybody onto the first island that has room, so that friends meet
   land() { // the island has arrived: what stands near is built up, and the player goes to where they were
     const G = this.G; let d = null; try { d = JSON.parse(this.body || 'null'); } catch { /* as if there was none */ } G.wx.given = (w) => this.clock(w); this.clock(G.wx); G.inv.load({}); this.fleet.list(); this.ash.land(); for (const r of this.rows.values()) if (FIXED[r[1]]) this.change(r, true); for (const D of G.deploy.list) if (D.fixed) { D.nid = 'x' + D.fixed; this.made.set(D.nid, D); const r = this.rows.get(D.nid); if (r) this.apply(D, r); }
     if (d && d.v === 1) { this.codes = d.codes || {}; this.born = d.born || 0; found(G, d.gr, d.gt, this.name); G.inv.load(d.inv || {}); G.events.load(d.ev); G.camp.load(d.kv); G.boats.load({ b: [], t: d.bt?.[0] === G.wx.day ? d.bt[1] : [] }); for (const k in d.sq || {}) G.sites.setQuest(k, d.sq[k], true); G.player.load(d.p); } else { this.born = G.wx.day; found(G, 0, 0, this.name); G.save.fresh(); this.clock(G.wx); }
-    G.events.next = this.quake(); G.events.breathT = 0; this.ready = true; this.stream(0, true); G.nat.spare(G.build); if (!(G.player.hp > 0)) G.save.wake(null); this.bases.land(d?.ft); this.others.land(); this.alarm.land(d?.bn); this.keep();
+    G.events.next = this.quake(); G.events.breathT = 0; this.ready = true; this.stream(0, true); G.nat.spare(G.build); if (!(G.player.hp > 0)) G.save.wake(null); this.bases.land(d?.ft); this.others.land(); this.alarm.land(d?.bn); this.shop.land(d?.sn); this.keep();
   }
   clock(w) { // everybody has the same hour: it follows from the age of the island
     const s = (this.link.now() - this.t0) / SEC + 328.7, n = Math.floor(s / DAY), u = s - n * DAY; w.day = n; if (u < LIGHT) w.hour = 5.4 + (u * 13.8) / LIGHT; else { w.hour = 19.2 + ((u - LIGHT) * 10.2) / (DAY - LIGHT); if (w.hour >= 24) { w.hour -= 24; w.day++; } }
@@ -77,8 +78,8 @@ export class Online {
   answer(k, ...a) { const f = this.waits.get(k); if (!f) return; this.waits.delete(k); f(...a); }
   say(...m) { this.link.say(...m); }
   // ---- the table
-  store(r) { const id = r[0], d = r[8]; this.drop(id); this.rows.set(id, r); if (IN[r[1]]) { const k = key(r[2], r[3]); let s = this.cells.get(k); if (!s) this.cells.set(k, (s = new Set())); s.add(id); } if (r[1] === 'd' && d) { if (d.i === 'ocak') { this.hearths.add(id); if (r[6] === this.uid || d.k?.includes(this.uid)) this.mine.add(id); } else if ((d.i === 'uyku' || d.i === 'yatak') && r[6] === this.uid) this.mine.add(id); } else if (r[1] === 's' && d?.p && r[6] === this.uid) this.mine.add(id); }
-  drop(id) { const r = this.rows.get(id); if (!r) return null; this.rows.delete(id); this.cells.get(key(r[2], r[3]))?.delete(id); this.hearths.delete(id); this.mine.delete(id); return r; }
+  store(r) { const id = r[0], d = r[8]; this.drop(id); this.rows.set(id, r); if (IN[r[1]]) { const k = key(r[2], r[3]); let s = this.cells.get(k); if (!s) this.cells.set(k, (s = new Set())); s.add(id); } if (r[1] === 'd' && d) { if (d.i === 'ocak') { this.hearths.add(id); if (r[6] === this.uid || d.k?.includes(this.uid)) this.mine.add(id); } else if (d.i === 'dukkan') this.stalls.add(id); else if ((d.i === 'uyku' || d.i === 'yatak') && r[6] === this.uid) this.mine.add(id); } else if (r[1] === 's' && d?.p && r[6] === this.uid) this.mine.add(id); }
+  drop(id) { const r = this.rows.get(id); if (!r) return null; this.rows.delete(id); this.cells.get(key(r[2], r[3]))?.delete(id); this.hearths.delete(id); this.stalls.delete(id); this.mine.delete(id); return r; }
   far(r) { const p = this.G.player.pos; return Math.hypot(r[2] - p[0], r[3] - p[2]); }
   row(o) { // a thing written down
     const k = kindOf(o), id = o.nid, was = this.rows.get(id), now = Math.round(this.link.now()), who = was ? was[6] : this.uid; switch (k) {
@@ -89,7 +90,7 @@ export class Online {
       case 'y': return this.sky.row(o, id, was, who, now);
       case 'g': return this.ash.row(o, id, was, who, now);
       case 'v': { const [x, z] = this.fleet.at(o), d = this.fleet.data(o); d.s = short(o.box.s); return [id, k, r2(x), r2(z), 1, 0, who, now, d]; }
-      default: { const d = { i: o.id, y: r3(o.y), a: r4(o.yaw), m: o.max }; if (o.auth?.length) d.k = o.auth; if (o.box) d.s = short(o.box.s); if (o.lit) d.l = 1; if (o.burn > 0) d.b = r1(o.burn); if (o.cook[0] > 0 || o.cook[1] > 0) d.c = o.cook.map(r1); if (o.water > 0) d.w = r1(o.water); if (o.grow >= 0) d.g = r4(o.grow); if (o.day >= 0) d.d = o.day; if (o.run) d.r = 1; return [id, k, r2(o.x), r2(o.z), r1(o.hp), o.id === 'ocak' && o.lit ? Math.round(now + this.G.deploy.left(o) * SEC) : 0, who, now, d]; } }
+      default: { const d = { i: o.id, y: r3(o.y), a: r4(o.yaw), m: o.max }; if (o.auth?.length) d.k = o.auth; if (o.box) d.s = short(o.box.s); if (o.lit) d.l = 1; if (o.burn > 0) d.b = r1(o.burn); if (o.cook[0] > 0 || o.cook[1] > 0) d.c = o.cook.map(r1); if (o.water > 0) d.w = r1(o.water); if (o.grow >= 0) d.g = r4(o.grow); if (o.day >= 0) d.d = o.day; if (o.run) d.r = 1; if (o.deal) this.shop.write(o, d); return [id, k, r2(o.x), r2(o.z), r1(o.hp), o.id === 'ocak' && o.lit ? Math.round(now + this.G.deploy.left(o) * SEC) : 0, who, now, d]; } }
   }
   write(o) { const id = o.nid; if (!id) return; const r = this.row(o), was = this.rows.get(id), l = this.sent.get(id); if (l) l.push(r); else this.sent.set(id, [r]); if (was && o.whole) this.strong.add(id); this.store(r); this.say('e', id, r[1], r[2], r[3], was && !o.whole ? null : r[4], r[5], r[8], was ? 1 : 0); o.whole = false; } // strong: new strength that is on its way
   // ---- rows become things
@@ -98,7 +99,7 @@ export class Online {
       if (k === 'b') { const B = G.build, w = B.loading; B.loading = true; try { o = B.add(d[0], d[1], x, d[2], z, d[3], { hp, open: !!d[4], bars: !!d[5], code: d[7] ? this.codes[id] || '#' : '', know: !d[7] || d[8].includes(this.uid) }); } finally { B.loading = w; } if (now && o.pad !== undefined) { G.nat.refresh(x, z, 2); G.nat.spare(B, x, z); } if (now) G.audio.play('yerlestir', [x, d[2], z]); }
       else if (k === 'i') { o = G.drops.drop({ ...d.s }, [x, d.y, z], d.v || [0, 0, 0]); o.yaw = d.w || 0; o.spin = d.o || 0; if (d.q) G.drops.pin(o, d.q); }
       else if (k === 's') { o = G.deploy.add('kese', x, d.y, z, d.a, { slots: d.n, name: d.p ? (who === this.uid ? 'Çantan' : `${d.p}: çanta`) : d.m, s: copy(d.s) }); o.box.mine = !!d.p && who === this.uid; const w = G.isl.water(x, z); o.sea = w - d.y > 0 && w - d.y < 0.4; }
-      else if (ITEMS[d.i]) { o = G.deploy.add(d.i, x, d.y, z, d.a, { hp, lit: !!d.l, burn: d.b, cook: d.c ? [...d.c] : undefined, water: d.w, grow: d.g, day: d.d, run: !!d.r, s: copy(d.s) }); o.auth = d.k || []; this.seed(o, t); G.deploy.pass(o, this.since(t)); if (now) G.audio.play('yerlestir', [x, d.y, z]); }
+      else if (ITEMS[d.i]) { o = G.deploy.add(d.i, x, d.y, z, d.a, { hp, lit: !!d.l, burn: d.b, cook: d.c ? [...d.c] : undefined, water: d.w, grow: d.g, day: d.d, run: !!d.r, s: copy(d.s), ...this.shop.read(d) }); o.auth = d.k || []; this.seed(o, t); G.deploy.pass(o, this.since(t)); if (now) G.audio.play('yerlestir', [x, d.y, z]); }
     } catch (e) { stumble('online ' + r[1], e); this.bad.add(id); } finally { this.quiet--; } if (o) { o.nid = id; o.own = who; this.made.set(id, o); } return o;
   }
   since(t) { return Math.max(0, (this.link.now() - t) / SEC); }
@@ -111,7 +112,7 @@ export class Online {
         } finally { B.loading = w; }
       } else if (k === 'i') { o.st = { ...d.s }; } else if (k === 's') { o.box.s = this.fill(o.box, d.s); }
       else {
-        const D = o, P = G.deploy; D.hp = hp; D.auth = d.k || []; if (Math.abs(x - D.x) > 0.02 || Math.abs(z - D.z) > 0.02) P.shift(D, x - D.x, z - D.z); if (D.box) D.box.s = this.fill(D.box, d.s); D.burn = d.b || 0; D.cook = d.c ? [...d.c] : [0, 0]; D.water = d.w || 0; D.day = d.d ?? -1; const g = d.g ?? -1; if (D.id === 'ekim' && Math.abs(g - D.grow) > 0.02) { D.grow = g; P.sprout(D); } if (!!d.l !== D.lit) P.flame(D, !!d.l); if (!!d.r !== !!D.run) { D.run = !!d.r; G.audio.play(D.run ? 'mekanizma' : 'fisektak', [D.x, D.y + 0.9, D.z], 0.8, 0.85); } this.seed(D, t); P.pass(D, this.since(t));
+        const D = o, P = G.deploy; D.hp = hp; D.auth = d.k || []; if (Math.abs(x - D.x) > 0.02 || Math.abs(z - D.z) > 0.02) P.shift(D, x - D.x, z - D.z); if (D.box) D.box.s = this.fill(D.box, d.s); if (D.deal) P.told(D, this.shop.read(d)); D.burn = d.b || 0; D.cook = d.c ? [...d.c] : [0, 0]; D.water = d.w || 0; D.day = d.d ?? -1; const g = d.g ?? -1; if (D.id === 'ekim' && Math.abs(g - D.grow) > 0.02) { D.grow = g; P.sprout(D); } if (!!d.l !== D.lit) P.flame(D, !!d.l); if (!!d.r !== !!D.run) { D.run = !!d.r; G.audio.play(D.run ? 'mekanizma' : 'fisektak', [D.x, D.y + 0.9, D.z], 0.8, 0.85); } this.seed(D, t); P.pass(D, this.since(t));
       }
     } finally { this.quiet--; } if (o.box && G.deploy.open === o.box) G.ui.dirty();
   }
@@ -160,6 +161,10 @@ export class Online {
   peek(id, b, word, f) { // only one at a time looks inside: f puts in what the island knows of it, and it opens if f says so
     const G = this.G; if (this.asked) return; this.asked = id; this.ask('l', id, (ok, r) => { this.asked = null; if (!ok) { G.ui.toast(word, 'no'); G.audio.play('olmaz', null, 0.5); return; } this.held = id; if (!f(r)) { this.held = null; this.say('u', id); return; } G.ui.openBox(b); if (G.ui.panel !== G.ui.roll || G.ui.roll.box !== b) this.closed(b); });
   }
+  hold(o, f, busy, n = 0) { // one moment in which nobody else can reach into a box: f runs in it. busy: somebody is looking into it for longer than that
+    const wait = () => { if (n < 7) this.G.later(0.2, () => this.hold(o, f, busy, n + 1)); else busy(); }; if (!this.ready || !o.nid || this.held === o.nid) { f(); return; } if (this.asked || this.held) { wait(); return; } const id = o.nid; if (this.dirty.has(o)) { this.dirty.delete(o); this.write(o); } this.asked = id;
+    this.ask('l', id, (ok, r) => { this.asked = null; if (!ok) { wait(); return; } if (!r || this.made.get(id) !== o) { this.say('u', id); return; } this.held = id; try { if (r[7] !== this.rows.get(id)?.[7] && !this.sent.has(id)) { this.store(r); this.apply(o, r); } f(); } finally { this.closed(o.box); } });
+  }
   closed(b) { const id = this.held; if (!id || !b) return; this.held = null; const o = b.dep || b.crate || b.car || b.load; if (o?.foe) this.bases.closed(o); if (o && this.dirty.has(o)) { this.dirty.delete(o); this.write(o); } if (!o?.ours) this.say('u', id); this.soon(0); }
   crate(C) { if (!C.box) this.G.sites.bin(C); C.nid = 'c' + C.id; C.box.crate = C; C.box.touched = () => this.touch(C); }
   search(C) { // a crate in the ruins: the first one to look inside finds what is in it, for everybody
@@ -193,7 +198,7 @@ export class Online {
   // ---- the character
   soon(s) { this.bodyT = Math.min(this.bodyT, s); }
   keep() { // what the player has and is, as a text the server keeps with the island
-    if (!this.ready) return false; const G = this.G, E = G.events, P = G.player.save(); this.bodyT = 15; const s = JSON.stringify({ v: 1, p: { ...P, pos: this.fleet.foot(P.pos).map(r3), car: -1, boat: -1, fly: -1 }, inv: G.inv.save(), codes: this.codes, ev: { q: E.q.save(), rd: E.raidDay, lamp: E.lampS, f: [...E.found], pn: E.pins }, kv: G.camp.save(), sq: G.sites.quest, bt: [G.boats.day, [...G.boats.taken]], ft: G.forts.list.filter((F) => F.st.met).map((F) => F.id), born: this.born, gr: settings.gor, gt: settings.gorT, bn: this.alarm.count() }); if (s !== this.body) { this.body = s; this.say('b', s); } return true;
+    if (!this.ready) return false; const G = this.G, E = G.events, P = G.player.save(); this.bodyT = 15; const s = JSON.stringify({ v: 1, p: { ...P, pos: this.fleet.foot(P.pos).map(r3), car: -1, boat: -1, fly: -1 }, inv: G.inv.save(), codes: this.codes, ev: { q: E.q.save(), rd: E.raidDay, lamp: E.lampS, f: [...E.found], pn: E.pins }, kv: G.camp.save(), sq: G.sites.quest, bt: [G.boats.day, [...G.boats.taken]], ft: G.forts.list.filter((F) => F.st.met).map((F) => F.id), born: this.born, gr: settings.gor, gt: settings.gorT, bn: this.alarm.count(), sn: this.shop.count() }); if (s !== this.body) { this.body = s; this.say('b', s); } return true;
   }
   // ---- once per frame, also behind the menus
   update(dt) {
