@@ -31,7 +31,7 @@ export class Lamp {
   }
   update(dt) {
     const N = this.N, G = this.G, E = G.events; if (!N.ready) return; const r = N.rows.get(LAMP), d = r?.[8], now = N.link.now(), on = this.lit; if (on !== this.on) { this.on = on; E.dress(); } /* the lens and the core can be seen up there */ if (d?.m !== 1) { if (E.siege) E.endSiege(); return; }
-    let S = E.siege; if (!S) { S = E.warmUp(r[4]); S.D.nid = LAMP; S.D.lamp = true; S.seen = d.w; N.made.set(LAMP, S.D); E.dress(); if (now - d.t < 12e3) G.ui.title('Fener ısınıyor', d.u === N.uid ? 'Işığı görenler geliyor. Kapının yanındaki jeneratörü koru.' : `${d.n} feneri yakıyor. Fener Adacığına git, jeneratörü birlikte koruyun.`); }
+    let S = E.siege; if (!S) { S = E.warmUp(r[4]); S.D.nid = LAMP; S.D.beacon = true; S.seen = d.w; N.made.set(LAMP, S.D); E.dress(); if (now - d.t < 12e3) G.ui.title('Fener ısınıyor', d.u === N.uid ? 'Işığı görenler geliyor. Kapının yanındaki jeneratörü koru.' : `${d.n} feneri yakıyor. Fener Adacığına git, jeneratörü birlikte koruyun.`); }
     S.t = (now - d.t) / SEC; S.wave = d.w; S.far = this.off(G.player.pos) > 300; if (d.w > S.seen) { S.seen = d.w; E.horn(); }
     const here = this.here; if (d.p !== N.pid) { if (here && now - r[7] > (d.p ? QUIET : SEC) && N.others.first(S.D.x, S.D.z)) this.put({ ...d, p: N.pid }, HOLD); return; } // its keeper is silent, or has let it go: we see to it
     if (!here) { this.put({ ...d, p: 0 }, HOLD); return; } if (d.w < S.at.length) { if (S.t > S.at[d.w]) { const n = this.friends().length; E.gang(d.w, clamp(S.n[d.w] + 2 * n, 0, 10)); this.put({ ...d, w: d.w + 1, l: Math.round(now) }, HOLD); return; } }

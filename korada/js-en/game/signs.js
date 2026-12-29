@@ -1,0 +1,33 @@
+// Talking without words: waving, pointing, clapping, saluting, sitting down, hands up. Our own player is seen from outside meanwhile, and everybody near sees it too.
+// One can walk meanwhile. It is over when its time is up or when the player strikes, aims, uses or takes something; who sits gets up by walking.
+import { TAU, clamp, norm, qaxis, qlook, qrot, add, smooth, sub } from '../core/util.js';
+
+export const SIGNS = [['salla', 'Wave', 2.8], ['goster', 'Point ahead', 3], ['alkis', 'Clap', 3], ['selam', 'Salute', 2.2], ['otur', 'Sit down', 0], ['teslim', 'Hands up', 0]]; // name, what it is called, seconds (0: until something else is done)
+const CLIP = { otur: 'sit-ground-idle' }, FAR = 160, STOPS = ['M0', 'M2', 'KeyF', 'KeyE', 'KeyR', 'KeyG', 'KeyT', 'KeyQ'], WALKS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyC']; // those with a clip of the whole body; metres it is told; keys that end any of them, keys that make one get up
+const HANDS = { // in the frame of the body (right is -x, up y, forward z): p where the hand is, f where its fingers point, b where its thumb points; h is where the head is
+  salla: (t) => { const s = Math.sin(t * 9.5), c = Math.cos(s * 0.45), e = Math.sin(s * 0.45); return { hand_r: { p: [-0.44 + 0.12 * s, 1.82, 0.16], f: [e, c, 0.1], b: [c, -e, 0], pole: [-1, -0.35, 0], fist: false } }; },
+  goster: (t, y, p) => { const d = [Math.sin(y) * Math.cos(p), Math.sin(p), Math.cos(y) * Math.cos(p)]; return { hand_r: { p: [-0.17 + d[0] * 0.62, 1.42 + d[1] * 0.62, 0.02 + d[2] * 0.62], f: d, b: [0.6, 0.8, 0], pole: [-0.6, -1, 0], fist: 1, point: true } }; },
+  alkis: (t) => { const g = 0.035 + 0.1 * Math.abs(Math.sin(t * 10.5)); return { hand_r: { p: [-g, 1.31, 0.34], f: [0.1, 0.75, 0.65], b: [0, 0.65, -0.75], pole: [-1, -0.7, 0], fist: false }, hand_l: { p: [g, 1.31, 0.34], f: [-0.1, 0.75, 0.65], b: [0, 0.65, -0.75], pole: [1, -0.7, 0], fist: false } }; },
+  selam: (t, y, p, h) => ({ hand_r: { p: [h[0] - 0.15, h[1] + 0.09, h[2] + 0.13], f: [0.9, 0.36, 0.05], b: [0, 0.25, -1], pole: [-1, -0.2, 0.1], fist: false } }),
+  teslim: () => ({ hand_r: { p: [-0.36, 1.82, 0.12], f: [0.12, 1, 0.1], b: [1, 0, 0], pole: [-1, -0.2, 0], fist: false }, hand_l: { p: [0.36, 1.82, 0.12], f: [-0.12, 1, 0.1], b: [-1, 0, 0], pole: [1, -0.2, 0], fist: false } }),
+};
+const of = (id) => SIGNS.find((s) => s[0] === id);
+
+export class Signs {
+  constructor(G) { this.G = G; this.say = 0; G.net.others.acts.E = (O, id) => { if (O) this.seen(O, id); }; }
+  start(id) { const G = this.G, P = G.player, s = of(id); if (!s || P.dead || P.car || P.swim || P.down || P.lad || P.sleepT > 0 || (CLIP[id] && !P.ground)) return false; if (P.sign) this.stop(); P.ads = false; P.sign = { id, t: 0, T: s[2], third: P.third, sel: G.inv.sel }; P.third = true; this.say = 5; G.net.others.act(FAR, 'E', id); return true; }
+  stop() { const P = this.G.player, S = P.sign; if (!S) return; P.sign = null; P.third = S.third; P.stance = null; this.G.net.others.act(FAR, 'E', ''); }
+  seen(O, id) { const s = of(id); if (!s) O.sign = null; else if (O.sign?.id !== id || s[2]) O.sign = { id, t: 0, T: s[2] }; } // somebody else has made one
+  update(dt) { // our own ends with the next thing the player does
+    const G = this.G, P = G.player, S = P.sign, I = G.input; if (!S) return; const t = I.touch, up = CLIP[S.id] && (WALKS.some((k) => I.k[k]) || Math.abs(t.x) + Math.abs(t.y) > 0.15 || t.jump); if (up || t.fire || G.inv.sel !== S.sel || STOPS.some((k) => I.hit.has(k))) { this.stop(); return; } if (!S.T && (this.say -= dt) < 0) { this.say = 5; G.net.others.act(FAR, 'E', S.id); } // for those who have only just come
+  }
+}
+export function signing(P, dt) { // once per frame for every player: the sign that is being made, if any
+  const S = P.sign; if (!S) return null; S.t += dt; const up = CLIP[S.id] && (P.speed > 0.8 || !P.ground || P.crouch > 0.5); if (!((S.T && S.t > S.T) || P.dead || P.car || P.swim || P.lad || P.sleepT > 0 || (S.t > 0.7 && (up || P.ads)))) return S; if (P.far) P.sign = null; else P.G.signs.stop(); return null;
+}
+export const signClip = (S) => CLIP[S.id];
+export function pose(a, S, P) { // the hands go there and come back
+  const f = HANDS[S.id]; if (!f) return; const w = smooth(0, 0.3, S.t) * (S.T ? 1 - smooth(S.T - 0.35, S.T, S.t) : 1), q = qaxis([], 0, 1, 0, a.yaw), h = f(S.t, a.lookYaw, clamp(P.pitch, -0.9, 0.9), qrot([], qaxis([], 0, 1, 0, -a.yaw), sub(a.headAt(), a.pos))); for (const k in h) { const o = h[k]; o.p = add(a.pos, qrot([], q, o.p)); o.q = qlook([], qrot([], q, norm(o.f)), qrot([], q, norm(o.b))); o.w = w; } a.reach = h;
+  if (S.id === 'alkis') { const n = Math.floor((S.t * 10.5) / (TAU / 2)); if (n !== S.n) { S.n = n; if (n > 0) { clap(P.G.audio); P.G.audio.play('alkis', [a.pos[0], a.pos[1] + 1.3, a.pos[2]], 0.55, 0.92 + Math.random() * 0.2); } } }
+}
+function clap(A) { const c = A.ctx; if (!c || A.bufs.has('alkis')) return; const sr = 22050, n = Math.floor(0.12 * sr), b = c.createBuffer(1, n, sr), d = b.getChannelData(0); let a = 0, e = 0; for (let i = 0; i < n; i++) { const t = i / sr, w = Math.random() * 2 - 1; a += (w - a) * 0.55; e += (a - e) * 0.12; d[i] = (a - e) * (Math.exp(-t * 60) + 0.5 * Math.exp(-Math.abs(t - 0.011) * 300)) * Math.min(1, i / 12) * 0.8; } A.bufs.set('alkis', [b]); }
