@@ -39,4 +39,5 @@ Screenshots ............ resimler klasöründeki resimler, sırasıyla
 Her şey doğruysa ve ana karakterin izni belliyse "Edit game" sayfasına dön, "Public" seç, "Save" düğmesine bas.
 
 4. YENİ SÜRÜM GELİNCE
+Oyun açılırken kendini yeniliyor. Bu yüzden her sürümde yeni dosya yüklemen gerekmez. Yalnız programın kendisi değişirse (bunu sana söylerim) şunu yap:
 "Edit game" sayfasında eski KAMODA.zip dosyasını sil, yenisini yükle, "Windows" kutusunu yeniden işaretle, "Save" düğmesine bas.
