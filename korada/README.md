@@ -1,12 +1,18 @@
-# Korada
+# KAMODA
 
-Tarayıcıda çalışan, birinci şahıs bir hayatta kalma oyunu. Volkanik bir adada kaynak toplanır, üs kurulur, gece baskınlarına karşı savunulur; amaç eski deniz fenerini yeniden yakmaktır.
+Birinci şahıs bir hayatta kalma oyunu. Windows ve Android uygulaması olarak oynanır: oyuncu adını ve şifresini girer, "Oyna" düğmesi onu ötekilerle aynı adaya götürür. (Klasörlerin adı `korada`, oyunun ilk adından kaldı.)
+
+Bu klasör oyunun kendisidir. Uygulamalar `korada-uygulama/`, ortak adanın sunucusu `korada-sunucu/`, İngilizcesi `korada-dil/`, geliştirme notları `korada-atolye/DURUM.md` içindedir.
+
+## Ne var?
+
+Volkanik bir adada kaynak toplanır, üs kurulur, gece baskınlarına karşı savunulur; amaç eski deniz fenerini yeniden yakmaktır.
 
 Haritada terk edilmiş araçların durduğu bir yol, tamir edilip sürülebilen dört kamyon ve basılıp ele geçirilebilen altı düşman üssü var. Kumsalın doğusundaki Takas Kampı'nda üç gezginle mal değiş tokuş edilir; orada silah çekilmez, düşmanlar da yaklaşmaz. Kıyılarda sekiz kürekli kayık bekler: onlarla balık ağlarına, denizde sürüklenen sandıklara ve kumsalın karşısındaki Martı Kayası'na gidilir. Tuzlada ve Funda Düzlüğünde birer bozuk otojir durur: onarılınca düz yerde hızlanıp kalkar, adanın üstünde uçar, el bombası bırakır; motoru sussa bile rotoruyla yavaşça iner. Üçüncü günden sonra Külcülerin silahlı zeplini Kül Gemisi adanın üstünde dolaşmaya başlar: silahlı oyuncuyu avlar, motorları vurulunca yanarak düşer ve enkazında üç sandık bırakır. Haritaya en çok beş işaret dikilir, pusulada da görünürler. Düzlüklerde yılkı atları otlar; beslenip alıştırılan at eyerlenir, dörtnala koşar, yüzer, heybesinde eşya taşır ve ıslıkla çağrılır. Kendi üssün saz, kütük, taş ve demirden kurulur; çekiçle bir üst malzemeye geçirilir.
 
 ## Çalıştırma
 
-Dosyalar doğrudan açılmaz, küçük bir yerel sunucu gerekir:
+Geliştirirken tarayıcıda da açılır. Dosyalar doğrudan açılmaz, küçük bir yerel sunucu gerekir (tarayıcıda online yoktur, tek kişilik oyun açılır):
 
 ```bash
 cd korada && python3 -m http.server 8080

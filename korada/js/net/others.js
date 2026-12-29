@@ -78,6 +78,7 @@ export class Others {
       v: (O, n, kind, bleed, x, y, z) => { const P = G.player; if (!O || P.dead || O.mate || this.calm) return; this.foe = { by: O.name, pid: O.pid, t: G.time }; P.hurt(clamp(n, 0, 250), { kind, bleed, from: [x, y, z], by: O.name, pid: O.pid }); },
       M: (O, ...l) => N.team.pinned(O, l),
       N: (O) => N.visit.came(O),
+      T: (O, e, w) => N.team.helped(O, e, w),
       k: (O) => { if (!O) return; G.emit('hitmark', true); G.ui.toast(`${O.name} öldü`, 'task'); },
     };
     G.on('dead', (o) => { const f = this.foe; if (!N.ready || !o) return; if (!o.pid && f && G.time - f.t < 20) { o.by = f.by; o.pid = f.pid; } if (o.pid) N.say('q', o.pid, 'k'); });

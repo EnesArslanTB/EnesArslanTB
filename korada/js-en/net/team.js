@@ -3,15 +3,17 @@
 import { kok } from './giris.js';
 import { host } from '../core/host.js';
 import { clamp } from '../core/util.js';
+import { word, thing } from '../game/quests.js';
 
 export const FULL = 8; // so many may belong together, the same number as in the server
+const SHARED = ['built', 'placed', 'lit', 'upgraded', 'searched', 'fixed', 'claimed', 'made'], TOGETHER = 120; // what one of the team does that counts in the journals of the others as well, when they are not further away than this
 const now = () => performance.now();
 const why = (w, n) => { // what stands in the way, in words; n: the name of the one it is about
   switch (w) { case 'eski': return `${n} has an old version of the game and must get the new one first`; case 'bizde': return `${n} is in your team already`; case 'baska': return `${n} is in another team`; case 'dolu': return 'The team is full, 8 people at most'; case 'bekle': return `${n} has not answered yet`; case 'istemedi': return `${n} said no a moment ago, wait a little`; case 'gecti': return 'This invitation has run out'; case 'var': return 'You are in a team already'; case 'ad': return 'This name will not do, try another one'; default: return 'No such player was found'; }
 };
 
 export class Team {
-  constructor(N) { this.N = N; this.G = N.G; this.t = null; this.u = new Set(); this.at = new Map(); this.asks = []; this.sent = new Map(); this.since = 0; this.ver = 0; this.going = false; this.pins = new Map(); this.told = ''; this.pinT = 0; } // t: { id, ad, l: [[uid, name, pid or 0], ...] }, the first one leads; at: pid -> [x, z]; asks: who wants us; sent: pid -> until when an invitation of ours holds; pins: pid -> the marks they have set on their chart; told: which of ours we have passed on, and to whom
+  constructor(N) { this.N = N; this.G = N.G; this.t = null; this.u = new Set(); this.at = new Map(); this.asks = []; this.sent = new Map(); this.since = 0; this.ver = 0; this.going = false; this.pins = new Map(); this.told = ''; this.pinT = 0; for (const e of SHARED) N.G.on(e, (x) => this.did(e, x)); } // t: { id, ad, l: [[uid, name, pid or 0], ...] }, the first one leads; at: pid -> [x, z]; asks: who wants us; sent: pid -> until when an invitation of ours holds; pins: pid -> the marks they have set on their chart; told: which of ours we have passed on, and to whom
   has(uid) { return this.u.has(uid); }
   get leads() { return !!this.t && this.t.l[0][0] === this.N.uid; }
   set(t) { this.t = t; this.u = new Set(t ? t.l.map((m) => m[0]) : []); if (!t) this.at.clear(); this.ver++; }
@@ -38,6 +40,9 @@ export class Team {
   leave() { this.going = true; this.N.say('g', 'cik'); }
   drop(uid) { this.N.say('g', 'at', uid); }
   find(s) { const q = kok(s), l = []; for (const O of this.N.others.l.values()) { const n = kok(O.name), i = q ? n.indexOf(q) : 0; if (i >= 0) l.push([i ? 1 : 0, n, O]); } return l.sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : 1)).map((a) => a[2]); } // by name, a part of it is enough; whoever is not on the island is not found
+  // ---- working together
+  did(e, x) { if (!this.t || !this.N.ready) return; const w = word(e, x), p = this.G.player.pos; if (e === 'made' && w !== 'plan') return; for (const O of this.N.others.l.values()) if (O.mate && O.here && Math.hypot(O.pos[0] - p[0], O.pos[2] - p[2]) < TOGETHER) this.N.say('q', O.pid, 'T', e, w); } // one house needs only one plan, but everybody their own axe
+  helped(O, e, w) { if (O?.mate && SHARED.includes(e)) this.G.events.q.feed(e, [thing(e, String(w || ''))]); }
   // ---- where they are
   place(pid) { const O = this.N.others.l.get(pid); return O && O.here && O.buf.length ? [O.pos[0], O.pos[2]] : this.at.get(pid) || null; }
   mates() { const o = []; if (this.t) for (const [u, n, pid] of this.t.l) if (pid && u !== this.N.uid) { const p = this.place(pid), q = this.G.player.pos; o.push({ pid, n, p, d: p ? Math.hypot(p[0] - q[0], p[1] - q[2]) : -1, down: !!this.N.others.l.get(pid)?.down }); } return o; }

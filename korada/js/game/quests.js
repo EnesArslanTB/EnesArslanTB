@@ -47,6 +47,8 @@ export const CHAPTERS = [
     { k: 'tak', t: 'Üç parçayı fenere yerleştir', d: 'Parçalar çantandayken fener düzeneğine F ile bas.', n: 3, on: { lampset: () => 1 }, at: 'lighthouse' },
     { k: 'yak', t: 'Akşam feneri yak ve jeneratörü koru', d: 'Işığı gören bütün Külcüler gelecek. Cephane ve sargı hazırla.', n: 1, on: { lamplit: () => 1 }, at: 'lighthouse' } ] },
 ];
+export const word = (e, x) => (e === 'built' ? x.type : e === 'placed' || e === 'lit' ? x.id : e === 'searched' ? (x?.car ? 'arac' : '') : typeof x === 'string' ? x : ''); // an event as one word, to tell another game of it
+export const thing = (e, w) => (e === 'built' ? { type: w } : e === 'placed' || e === 'lit' ? { id: w } : e === 'searched' ? { car: w === 'arac' } : w); // and back, as much of it as the tasks look at
 export class Quests {
   constructor(G) { this.G = G; this.p = {}; const E = new Set(); for (const c of CHAPTERS) for (const q of c.q) for (const e in q.on) E.add(e); for (const e of E) G.on(e, (...a) => this.feed(e, a)); this.ch = 0; }
   done(q) { return (this.p[q.k] || 0) >= q.n; }

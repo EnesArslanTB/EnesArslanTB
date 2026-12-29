@@ -19,12 +19,13 @@ const PIECES = 3000, THINGS = 400, ROWS = 60000, LOOSE = 4000, LONG = 16000, BAT
 const num = (v, a, b, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : d), str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
 const small = 'abcdefghijkmnpqrstuvwxyz23456789'; export const token = (n) => { let s = ''; for (const b of crypto.getRandomValues(new Uint8Array(n))) s += small[b % small.length]; return s; };
 
+const DAY = 2280, DAWN = 328.7, DUSK = 1480; // seconds: a day of the island; how old it was, at half past five plus so much, when it was made; from when on in a day one can sleep. The same numbers as in js/net/online.js
 const pace = (d) => (d < 60 ? 9 : d < 160 ? 5 : d < HERD ? 3 : d < SEE + 60 ? 1.5 : 0.5); // how often a second one should say where one is, by how near the next player is
 export class Oda {
   constructor(io) { // io: now(), load() -> [[cell, text]], save([[cell, text or null]], [[who, text]]), body(who) -> text or null, hesap(name, key, from) -> { ok, uid, ad, yon, neden, sn }, yonet(name, print), yasak(name, till), kod: the code of the owner
     this.io = io; this.E = new Map(); this.P = new Map(); this.locks = new Map(); this.dirty = new Set(); this.cells = new Map(); this.mine = new Map(); this.hearths = new Set(); this.loose = new Set(); this.meta = null; this.B = new Map(); this.bd = new Set(); // B: characters of those who are here, bd: which of them are not written yet
     for (const [c, s] of io.load()) { if (c === 'ada') { this.meta = JSON.parse(s); continue; } for (const r of JSON.parse(s)) this.keep({ id: r[0], k: r[1], x: r[2], z: r[3], h: r[4], u: r[5], o: r[6], t: r[7], d: r[8], s: r[9] || '' }); }
-    const now = io.now(); this.dirty.clear(); if (!this.meta) { this.meta = { id: token(8), t0: now, n: 0, rot: now }; this.dirty.add('ada'); } this.flushT = this.lookT = now; this.takim = new Takimlar(this); this.yonetim = new Yonetim(this); this.sira = new Sirala(this);
+    const now = io.now(); this.dirty.clear(); if (!this.meta) { this.meta = { id: token(8), t0: now, n: 0, rot: now }; this.dirty.add('ada'); } this.flushT = this.lookT = now; this.nightT = this.lie = 0; this.nightS = ''; /* when to count those who lie in bed; how many there were */ this.takim = new Takimlar(this); this.yonetim = new Yonetim(this); this.sira = new Sirala(this);
   }
   // ---- the table
   cell(x, z) { return `${Math.floor(x / CELL)}_${Math.floor(z / CELL)}`; }
@@ -41,10 +42,14 @@ export class Oda {
   async hello(c, m) {
     if (c.busy || c.pid) return; c.busy = true; const bye = (why, x) => { c.send(JSON.stringify(['x', why, x ?? 0])); c.kick(4000, why); }; if (!(m[1] >= OLDEST && m[1] <= PROTO)) return bye('surum'); const name = adTemizle(str(m[2], 40)); if (!adOlur(name)) return bye('ad'); const h = await this.io.hesap(name, str(m[3], 64), c.from), yon = h.yon ? await this.yonetim.known(h.yon) : 0; if (c.off) return; if (!h.ok) return bye(h.neden, h.sn); const uid = h.uid, sn = this.yonetim.left(uid, this.io.now()); if (sn) return bye('atildi', sn);
     for (const p of [...this.P.values()]) if (p.uid === uid) { p.send(JSON.stringify(['x', 'cift'])); this.close(p); p.kick(4001, 'cift'); } if (this.P.size >= MAX) this.sweep(true); if (this.P.size >= MAX) return bye('dolu');
-    c.pid = ++this.meta.n; this.dirty.add('ada'); if (!this.P.size) this.flush(); c.uid = uid; c.name = h.ad; c.yon = yon; c.v = m[1]; c.look = m[4] ?? null; const now = this.io.now(), body = this.B.get(uid) ?? this.io.body(uid) ?? null; if (body) this.B.set(uid, body); c.send(JSON.stringify(['w', { pid: c.pid, uid, ad: h.ad, ada: this.meta.id, t0: this.meta.t0, now, max: MAX, yon: c.yon, son: this.io.son || '' }, [...this.P.values()].map((p) => [p.pid, p.uid, p.name, p.look, p.x, p.y, p.z]), body]));
+    c.pid = ++this.meta.n; this.dirty.add('ada'); if (!this.P.size) this.flush(); c.uid = uid; c.name = h.ad; c.yon = yon; c.v = m[1]; c.look = m[4] ?? null; const now = c.inT = this.io.now(), body = this.B.get(uid) ?? this.io.body(uid) ?? null; if (body) this.B.set(uid, body); c.send(JSON.stringify(['w', { pid: c.pid, uid, ad: h.ad, ada: this.meta.id, t0: this.meta.t0, now, max: MAX, yon: c.yon, son: this.io.son || '' }, [...this.P.values()].map((p) => [p.pid, p.uid, p.name, p.look, p.x, p.y, p.z]), body]));
     let l = [], n = 0; for (const e of this.E.values()) { l.push(this.row(e)); if (++n % 400 === 0) { c.send(JSON.stringify(['E', l])); l = []; } } if (l.length) c.send(JSON.stringify(['E', l])); c.send('["W"]'); this.P.set(c.pid, c); this.all(['+', c.pid, uid, c.name, c.look], c); this.takim.in(c);
   }
-  close(c) { if (c.off) return; c.off = true; if (!this.P.delete(c.pid)) return; for (const [k, p] of this.locks) if (p === c.pid) this.locks.delete(k); for (const p of this.P.values()) p.sees.delete(c.pid); this.all(['-', c.pid]); this.takim.out(c); this.flush(); }
+  close(c) { if (c.off) return; c.off = true; if (!this.P.delete(c.pid)) return; for (const [k, p] of this.locks) if (p === c.pid) this.locks.delete(k); for (const p of this.P.values()) p.sees.delete(c.pid); this.all(['-', c.pid]); this.takim.out(c); if (this.lie) this.nightT = this.io.now() + 250; this.flush(); }
+  night(now) { // once more than half of those on the island lie in bed, the island grows older by what is left of the night (js/net/sleep.js)
+    const l = [...this.P.values()], n = l.filter((p) => p.lies).length, mute = l.filter((p) => p.lies === undefined), of = mute.some((p) => now - p.inT > 20e3) ? 0 : (l.length >> 1) + 1, u = (((now - this.meta.t0) / 1000 + DAWN) % DAY + DAY) % DAY, was = this.lie; let t = 0; this.nightT = n && mute.length && of ? now + 1000 : 0; /* somebody is just coming in: wait whether their game knows of this */ this.lie = n;
+    if (of && n >= of && u > DUSK && !mute.length) { t = this.meta.t0 -= Math.round((DAY - u + 100) * 1000); this.dirty.add('ada'); this.lie = 0; for (const p of l) p.lies = 0; } const s = [n, of, t].join(); if ((n || was) && s !== this.nightS) { this.nightS = s; this.all(t ? ['v', 0, of, t] : ['v', n, of]); }
+  }
   sweep(hard) { const now = this.io.now(); for (const p of [...this.P.values()]) if (now - p.at > (hard ? 12e3 : 30e3)) { this.close(p); p.kick(4002, 'sessiz'); } }
   // ---- what the games say
   msg(c, text) {
@@ -65,6 +70,7 @@ export class Oda {
   on_g(c, m, now) { this.takim.hear(c, m, now); }
   on_z(c, m, now) { this.yonetim.hear(c, m, now).catch(() => {}); }
   on_n(c, m, now) { this.sira.hear(c, m, now); }
+  on_y(c, m, now) { c.lies = m[1] ? 1 : 0; this.nightT = now + 250; if (c.lies) this.nightS = ''; } // in bed, or up again. Whoever never says either has a game too old to know of a night slept through
   on_i(c, m, now) { // something written, to everybody or to the team (soz.js)
     const k = m[1] === 1 ? 1 : 0, s = typeof m[2] === 'string' ? soz(m[2].slice(0, 600)) : '', no = (why) => c.send(JSON.stringify(['i', 0, why])); if (!s) return; if (k && !this.takim.of.has(c.uid)) return no('takim'); if (!yazabilir(c, now)) return no('hizli');
     const t = JSON.stringify(['i', c.pid, k, s]); for (const p of this.P.values()) if (!k || this.takim.bir(c.uid, p.uid)) p.send(t);
@@ -97,7 +103,7 @@ export class Oda {
   // ---- time passing. There is no clock running here: somebody is always sending something, and with nobody on the island nothing has to happen
   tick(now) {
     if (now - this.lookT > 5000) { this.lookT = now; this.sweep(false); const out = []; for (const e of this.E.values()) { if (!e.u || e.u > now) continue; const K = KINDS[e.k]; if (K.stay || this.locks.has(e.id)) continue; if (K.clear && this.busy(e, K)) { e.u = now + 30e3; continue; } out.push(e); if (out.length > 300) break; } for (const e of out) { this.drop(e); this.all(['d', 0, e.id, 3]); } }
-    this.takim.tick(now); if (now - this.meta.rot > 5 * MIN) { this.rot(now); this.takim.old(now); } if (now - this.flushT > (this.P.size > 12 ? 90e3 : 40e3)) { this.flushT = now; this.flush(); }
+    if (this.nightT && now > this.nightT) this.night(now); this.takim.tick(now); if (now - this.meta.rot > 5 * MIN) { this.rot(now); this.takim.old(now); } if (now - this.flushT > (this.P.size > 12 ? 90e3 : 40e3)) { this.flushT = now; this.flush(); }
   }
   busy(e, K) { for (const p of this.P.values()) if ((p.x - e.x) ** 2 + (p.z - e.z) ** 2 < K.clear * K.clear) return true; if (K.free) for (const c of new Set([[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => this.cell(e.x + a * K.free, e.z + b * K.free)))) for (const o of this.cells.get(c) || []) if ((o.k === 'b' || o.k === 'd') && (o.x - e.x) ** 2 + (o.z - e.z) ** 2 < K.free * K.free) return true; return false; }
   rot(now) { // walls and things far from a burning hearth wear away, also while nobody was on the island

@@ -28,6 +28,8 @@ Kullanıcı 29 Aralık 13.00'e (Türkiye saati) kadar geliştirmeye devam edilme
 - Pencerelerin kapanınca çalışan işlevi `closing()` adını taşır (`ui.js` `shut`). `done()` şifre kutusunda "şifre bitti" demektir; ikisi aynı adı taşıyınca 0.16.0'da kilitler geri sökülüyordu.
 - Kilitli kapıyı, kilidi takanın takımı şifresiz açar: sunucuda `oda.js` `opens`, oyunda `online.js` `mate` (`p.by` = kilidi takan). Deneme `two28.mjs`.
 - Sıralama (L tuşu): sayılar oyuncunun kaydında (`P.stat`: `kul`, `hay`, `us`, `gemi`, `sag`, `uzun`), oyun onları harf `n` ile söyler (`js/net/rank.js`), sunucu adanın kaydında tutar (`korada-sunucu/sira.js`): sayılar yalnız artar, olabileceğinden hızlı artana inanılmaz, oyuncu yenmeyi sunucu kendi sayar (takım arkadaşı sayılmaz). Pencere `js/ui/rank.js`, birincinin adı altın renkte (`others.js`). Puan ağırlıkları `sira.js` `WORTH`; değişirse pencerenin altındaki yazı da değişmeli. Deneme `two29.mjs`.
+- Gece birlikte uyku: `js/net/sleep.js`, harf `y` (oyun: yattım 1 / kalktım 0), `v` (sunucu: yatan, gereken, sabah olunca adanın yeni başlangıç zamanı `t0`). Adadakilerin yarısından fazlası yatınca sunucu (`oda.js` `night`) adayı gecenin kalanı kadar yaşlandırır, saat herkeste aynı kalır. Oyunu eski olan biri adadaysa gereken 0 gelir ve sabah olmaz. Bağlantı kopunca `again()` yeniden söyler. Deneme `two30.mjs` (ada ilk gecesinde olmalı: `YAS=1400 ./zwei.sh`).
+- Takım görevleri: `net/team.js` `did`/`helped`, söz `['q', pid, 'T', olay, kelime]`; 120 m içindeki takım arkadaşının kurduğu, yaktığı, güçlendirdiği, aradığı ve onardığı da görev listesinde sayılır. Malzeme toplama, hikâye parçaları ve yer keşfi bilerek ayrı kaldı.
 - Eritme ocağına cevher koyunca iki göze bölünür (`panels.js` `share`), bir parça 5 saniye; tezgâhın menzili 5,4 m (`deploy.js`).
 - Yarı saydam (noktalı, `cover`) çizilen şeyler hareket edince kenar yumuşatmasında kaybolur: otojirin pervaneleri bu yüzden gerçek kanatlarıyla da çizilir (`flyer.js` `oj.rs`, `oj.p`).
 - "Yanına git" (`js/net/visit.js`): ilk iki ada gününde bir kez takım arkadaşının yanına geçer. Deneme `two26.mjs`; sunucu yenilenince herkesin geri gelmesi `two27.mjs`; 40 kişi yük denemesi `yuk.mjs`.
@@ -39,7 +41,7 @@ Kullanıcı 29 Aralık 13.00'e (Türkiye saati) kadar geliştirmeye devam edilme
 - Gün batımından sonra yer simsiyah kalıyordu: `world/weather.js` `uGlow` kalan ışığı verir. Ayarlar'da Parlaklık (`uGam`).
 
 ## Oyuncu başına ayrı kalanlar
-Görevler, keşfedilen yerler, deniz ağları.
+Toplanan malzemeyle ve hikâye parçalarıyla ilgili görevler, keşfedilen yerler, deniz ağları.
 
 ## Kalanlar
 1. Ana karakter (`RTC7d.fbx`): kaynağı bilinmiyor. Dosyada "Camille RTC" adı var. Kullanıcıya soruldu, yanıt yok. Lisansı uygun değilse serbest lisanslı bir karakterle değişecek (önce sor).

@@ -69,7 +69,7 @@ class Person {
 export class Camp {
   constructor(G) {
     const p = G.isl.pos.kervan; this.G = G; this.x = p[0]; this.z = p[2]; this.y = p[1]; this.day = -1; this.used = {}; this.met = new Set(); this.known = new Set(); this.on = false; this.t = 0; this.goats = []; this.play = true; this.people = ['a', 'b', 'c'].map((k) => new Person(this, k)); this.told = -99; const B = SPOTS.bed, S = SPOTS.gram;
-    G.use.add({ x: this.x + B[0], y: this.ground(this.x + B[0], this.z + B[1]) + 0.45, z: this.z + B[1], r: 0.8, name: 'Guest mattress', info: 'Rest here to pass the night', hint: 'Sleep', act: () => G.sleepIn({ x: this.x + B[0] + 1, y: this.y, z: this.z + B[1] + 1.4 }) });
+    G.use.add({ x: this.x + B[0], y: this.ground(this.x + B[0], this.z + B[1]) + 0.45, z: this.z + B[1], r: 0.8, name: 'Guest mattress', info: 'Rest here to pass the night', hint: 'Sleep', act: () => G.sleepIn({ x: this.x + B[0] + 1, y: this.y, z: this.z + B[1] + 1.4, lie: [this.x + B[0], this.y + 0.15, this.z + B[1], 0] }) });
     G.use.add({ x: this.x + S[0], y: this.y + 0.75, z: this.z + S[1], r: 0.4, name: 'Gramophone', hint: () => (this.play ? 'Stop' : 'Wind up and play'), act: () => { this.play = !this.play; G.audio.play(this.play ? 'mekanizma' : 'tik', [this.x + S[0], this.y + 0.7, this.z + S[1]], 0.4, 1.4); } });
   }
   ground(x, z) { return this.G.phys.support(x, z, this.G.isl.height(x, z) + 0.4, 0, 0.4).y; }
