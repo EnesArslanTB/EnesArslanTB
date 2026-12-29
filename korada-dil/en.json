@@ -907,7 +907,7 @@
 "Tarihsiz": "Undated",
 "Bu defteri bulan: ada kötü bir yer değil, sadece uykusu hafif. Ateşini söndürme.": "To whoever finds this book: the island is not a bad place, it only sleeps lightly. Don't let your fire go out.",
 "Oyun": "The game",
-"KAMODA özgün bir oyundur. Adası, hikâyesi, kuralları, arayüzü, müziği ve sesleri bu oyun için yapıldı.": "KAMODA is an original game. Its island, story, rules, interface, music and sounds were made for it.",
+"KAMODA özgün bir oyundur. Adası, hikâyesi, kuralları, arayüzü ve müziği bu oyun için yapıldı.": "KAMODA is an original game. Its island, story, rules, interface and music were made for it.",
 "Yoldaki araçlar": "Vehicles on the road",
 "“Burnt Car” robertmasiboda, “Car Old” Jeferson Porto Bergmam, “Rusted alfa romeo old car” mimekiru, “1938 Vairogs V8 flatbed truck (Ford based)” Libau Media, “Ford Model B Pickup” Batuhan13, “M725 Military Ambulance” Renafox, “Old Military Truck” Akbar.Shariff: Sketchfab, CC BY 4.0. Modeller sadeleştirildi, boyaları eskitildi; hurda araba “Rusted alfa romeo old car” modelinden yapıldı.": "“Burnt Car” robertmasiboda, “Car Old” Jeferson Porto Bergmam, “Rusted alfa romeo old car” mimekiru, “1938 Vairogs V8 flatbed truck (Ford based)” Libau Media, “Ford Model B Pickup” Batuhan13, “M725 Military Ambulance” Renafox, “Old Military Truck” Akbar.Shariff: Sketchfab, CC BY 4.0. The models were simplified and their paint aged; the scrap car was made from “Rusted alfa romeo old car”.",
 "Hayvanlar ve ağaçlar": "Animals and trees",
@@ -1724,5 +1724,8 @@
 "cephane yazısına dokunup": "by tapping the ammo count",
 "Yay ya da arbalet elindeyken {Xle} seç.": "Choose it {Xle} while you hold a bow or crossbow.",
 "game/notes.js|X ile": "with X",
-"Telefonda görevler, ipuçları ve düğme sayfası artık telefonun kendi düğmelerini anlatıyor. Görevlere dokununca defter açılır, cephaneye dokununca ok türü değişir.": "On a phone the tasks, the tips and the page of buttons now speak of the buttons of the phone. Tap the tasks to open the journal, tap the ammunition to change the arrow type."
+"Telefonda görevler, ipuçları ve düğme sayfası artık telefonun kendi düğmelerini anlatıyor. Görevlere dokununca defter açılır, cephaneye dokununca ok türü değişir.": "On a phone the tasks, the tips and the page of buttons now speak of the buttons of the phone. Tap the tasks to open the journal, tap the ammunition to change the arrow type.",
+"ui/sheets.js|{0}, sende {1}": "{0}, you have {1}",
+"ui/sheets.js|ve": "and",
+"ui/menus.js|{0} m uzakta": "{0} m away"
 }
