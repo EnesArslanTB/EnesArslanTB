@@ -27,7 +27,7 @@ export class Sleep {
     });
   }
   update() {
-    const a = this.at; if (!a) return; const G = this.G, P = G.player, I = G.input; if (P.sleepT <= 0 || P.dead || P.down || P.car || (this.D.nid && !G.deploy.list.has(this.D))) { this.up(); return; } P.sleepT = 1; if (this.turn) return;
+    const a = this.at; if (!a) return; const G = this.G, P = G.player, I = G.input; if (P.sleepT <= 0 || P.dead || P.down || P.car || (this.D.nid && !G.deploy.list.has(this.D))) { this.up(); return; } P.sleepT = 1; if (this.turn) return; const B = P.bed; for (const O of this.N.others.l.values()) if (O.here && O.sleepT > 0 && !O.down && O.pid < this.N.pid && B && Math.hypot(O.pos[0] - B[0], O.pos[2] - B[2]) < 0.5 && Math.abs(O.pos[1] - B[1]) < 1) { G.ui.toast(`Burada ${O.name} yatıyor`, 'no'); this.up(); return; } /* two at the same moment: whoever came to the island first keeps the bed */
     if (!dark(G.wx.hour)) { G.ui.toast('Sabah oldu', 'task'); this.up(); } else if (!G.busyUI && !G.ui.chat.on && (I.k.Space || I.touch.jump)) this.up();
   }
 }
