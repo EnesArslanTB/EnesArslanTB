@@ -1,5 +1,6 @@
 // What has changed, the newest version first. Shown on the page "Yenilikler".
 export const NEWS = [
+  ['0.20.0', ['Whoever is new on the island is protected for half an hour: nobody can harm them, nor they anybody. A shield stands beside their name.', 'While you and your team are away from the island your house is twice as strong. For that your Ember Hearth has to be burning.']],
   ['0.19.0', ['The island\'s job: every day there is one job that everybody finishes together. Whoever helps gets a reward and 10 points. The L key shows how much is left.', 'The names of players who sit or lie down now stay right above their heads.']],
   ['0.18.0', ['At night lie down in your bed with F: when more than half of those on the island do, morning comes for everybody.', 'Whatever one of your team builds beside you counts for your tasks as well.']],
   ['0.17.0', ['Ranking: the L key shows the best of the island. The name of the first one shines golden.', 'Iron smelts in two slots at once and is ready sooner.', 'You can craft up to five metres away from the workbench.', 'The blades of a flying autogyro can be seen now.']],

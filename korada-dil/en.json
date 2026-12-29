@@ -881,7 +881,7 @@
 "Ata eyersiz de binilir ama yalnızca tırıs gider. Tezgâhta eyer takımı yaparsan dörtnala kalkar, heybesinde de eşya taşır.": "You can ride without a saddle, but the horse only trots. Make a saddle at a workbench and it gallops and carries things in its saddlebag.",
 "Her doğuşunda adanın başka bir köşesinde uyanırsın. Uyku tulumu ya da yatak koyarsan ölünce orada uyanmayı da seçebilirsin. Gece yatağına F ile yat: adadakilerin yarısından fazlası yatınca sabah olur.": "Every time you start or die, you wake up in another corner of the island. Lay out a bedroll or a bed and you can choose to wake up there instead. At night lie down in your bed with F: when more than half of those on the island do so, morning comes.",
 "Geceleri ateş yak: yemek pişirir, ısıtır ve çevreyi aydınlatır. Meşaleni yanan ateşten tutuşturabilirsin.": "Light a fire at night: it cooks, warms you and lights up the surroundings. You can light your torch from it.",
-"Kor Ocağı üssünün kalbidir. İçinde yakıt oldukça duvarların çürümez.": "The Ember Hearth is the heart of your base. While it has fuel, your walls do not decay.",
+"Kor Ocağı üssünün kalbidir. İçinde yakıt oldukça duvarların çürümez. Sen ve takımın adada yokken de evin iki kat dayanıklı olur.": "The Ember Hearth is the heart of your base. While it has fuel, your walls do not decay, and your house is twice as strong whenever you and your team are away from the island.",
 "Dağ homurdandığında dışarıdaysan gökyüzüne bak. Kor taşları birkaç dakika içinde soğur.": "If you are outside when the mountain growls, look up. Ember stones go cold within a few minutes.",
 "Kıyılarda kürekli kayıklar durur. F ile suya it, bin, W ile kürek çek. Şamandıralı ağlarda her gün yeni balık olur, açıkta da sandıklar sürüklenir.": "Rowboats lie on the shores. Push one into the water with F, get in and row with W. The nets with buoys hold new fish every day, and crates drift further out.",
 "Çizgili rüzgâr tulumlarının dibinde keşif heyetinin otojirleri durur. Onarılınca adanın üstünden uçarsın. Motor sussa bile rotor seni yavaşça yere indirir.": "The expedition's autogyros stand beside striped windsocks. Once repaired, they fly you over the island. Even if the engine dies, the rotor lets you down slowly.",
@@ -1625,5 +1625,14 @@
   "Ada işi": "Jobs",
   "Bitti. Yeni iş {0} dakika sonra başlar.": "Done. The next job starts in {0} min.",
   "Herkes birlikte yapar. Senin payın: {0}. Bitince payı en az {1} olan herkes ödül ve 10 puan alır. {2} dakika kaldı.": "Everybody works on it together. Your share: {0}. When it is done, everybody with a share of at least {1} gets a reward and 10 points. {2} min left.",
-  "En çok yapan: {0} ({1})": "Most done by: {0} ({1})"
+  "En çok yapan: {0} ({1})": "Most done by: {0} ({1})",
+  "Yeni geldin: {0} dakika boyunca öteki oyuncular sana zarar veremez": "You are new here: for {0} minutes other players cannot harm you",
+  "Yeni geldin, koruma altındasın. Bunu bir daha yaparsan koruman biter": "You are new here and protected. Do that again and your protection ends",
+  "{0} yeni geldi, bir süre zarar göremez": "{0} is new here and cannot be harmed for a while",
+  "Koruman bitti, artık öteki oyuncular sana zarar verebilir": "Your protection is over, other players can harm you now",
+  "Koruma {0} dk": "Protected {0} min",
+  "Bu evin sahipleri adada değil, ocakları yanıyor. Duvarları iki kat dayanıklı": "The owners of this house are away and their hearth is burning. Its walls are twice as strong",
+  "Adaya ilk gelişinde yarım saat korunursun: öteki oyuncular sana, sen de onlara zarar veremezsin. Başkasına ya da evine ikinci kez vurursan koruman biter. Adında kalkan olan oyuncular da böyle korunur.": "When you first come to the island you are protected for half an hour: other players cannot harm you, nor you them. Strike somebody or their house a second time and your protection ends. Players with a shield beside their name are protected in the same way.",
+  "Adaya yeni gelen oyuncu yarım saat korunur: kimse ona, o da kimseye zarar veremez. Adının yanında kalkan durur.": "Whoever is new on the island is protected for half an hour: nobody can harm them, nor they anybody. A shield stands beside their name.",
+  "Sen ve takımın adada yokken evin iki kat dayanıklı olur. Bunun için Kor Ocağının yanması gerekir.": "While you and your team are away from the island your house is twice as strong. For that your Ember Hearth has to be burning."
 }
