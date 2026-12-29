@@ -1,0 +1,6 @@
+#!/bin/bash
+# four players on a server of their own (port 8788): pages y2 a2 c2 d2 = Deneme Ali, Bora, Cem, Derya; the scripts take them with at('c2') : [YAS=<seconds>] vier.sh
+S=/tmp/claude-0/s/501060920150/scratchpad; cd $S/stu; for d in y2 a2 c2 d2; do [ -d $d ] && echo STOP > $d/zz.js; done; sleep 0.8; for d in y2 a2 c2 d2; do [ -f $d/pid ] && kill $(cat $d/pid) 2>/dev/null; done
+[ -f $S/net/sunucu2.pid ] && kill $(cat $S/net/sunucu2.pid) 2>/dev/null; sleep 0.4; rm -rf $S/net/kayit2; mkdir -p $S/net/kayit2; [ -n "$YAS" ] && node -e 'const n=Date.now(); console.log(JSON.stringify([["ada",JSON.stringify({id:"deneme18",t0:n-1000*process.env.YAS,n:0,rot:n})]]))' > $S/net/kayit2/ada-1.json; (cd /home/user/EnesArslanTB/korada-sunucu; YONETICI=deneme-kodu-1234-abcd setsid nohup node yerel.mjs 8788 $S/net/kayit2 > $S/net/sunucu2.log 2>&1 & echo $! > $S/net/sunucu2.pid)
+P="online=1&sunucu=ws://127.0.0.1:8788&q=low&tex=0.25&res=0.4&dil=tr"; for d in y2 a2; do (./re.sh $d "$P" 960 540 > /dev/null) & done; wait; for d in c2 d2; do (./re.sh $d "$P" 960 540 > /dev/null) & done; wait
+n() { { echo "window.AD='$2';"; cat in/net/gir.js; } | bash do.sh $1 gir 60 | cut -c1-90; }; n y2 "Deneme Ali" & n a2 "Deneme Bora" & n c2 "Deneme Cem" & n d2 "Deneme Derya" & wait; tail -qn 1 y2/log.txt a2/log.txt c2/log.txt d2/log.txt
