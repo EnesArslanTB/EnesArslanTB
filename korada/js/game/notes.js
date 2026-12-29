@@ -28,7 +28,7 @@ export const NOTES = { // [what it is for, how it is used, where it is found]
   kazma: ['Kaya kırmanın en hızlı yolu. Taş kazmanın iki katına yakın taş ve cevher çıkarır.', ROCK],
   caki: ['Avladığın hayvanı yüzmek için. En çok et, deri ve yağı bu çıkarır.', 'Ölü hayvana bakıp {solla}.'],
   plan: ['Ev kurmak için: kare ve üçgen zemin, duvar, kapı, tavan, merdiven. Her parça odun harcar.', '{Sağ}: parça menüsü. {Sol}: yerleştir. {R}: döndür.'],
-  kilit: ['Kapıyı dört rakamlı bir şifreyle kilitler. Kilidi olmayan kapıyı herkes açar.', 'Kapıya bak, {T}: tak ve şifresini seç.'],
+  kilit: ['Kapıyı dört rakamlı bir şifreyle kilitler. Kilidi olmayan kapıyı herkes açar.', 'Kapıya bak, {T}: tak ve şifresini seç. Takımın şifresiz açar.'],
   cekic: ['Evini güçlendirir ve onarır. Duvarı, zemini ve kapıyı taşa ya da demire çevirirsin.', '{Sağ}: geliştirme menüsü, koyduğun eşyayı geri alma. {Sol}: onar.'],
   mesale: ['Geceyi aydınlatır, biraz ısıtır, kurtları uzak tutar. Kamp ateşini de yakar.', 'Yanan ateşin yanında ya da üstünde taş varken {solla}, yanar.'],
   fener: ['Karanlıkta önünü uzağa kadar aydınlatır. Araçtayken de yanar.', '{Sol} ya da {T}: aç, kapat.'],

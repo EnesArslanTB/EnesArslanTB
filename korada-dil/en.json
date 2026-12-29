@@ -1226,7 +1226,9 @@
 "Perçinli demir levha. En dayanıklısı.": "Riveted iron plate. The strongest there is.",
 "Uzun, açık yeşil lif otuna bakıp {fle} topla. Adanın her yerinde biter.": "Look at the tall, light green fiber plant and pick it {fle}. It grows all over the island.",
 "Kapıyı dört rakamlı bir şifreyle kilitler. Kilidi olmayan kapıyı herkes açar.": "Locks a door with a four-digit code. Anyone can open a door that has no lock.",
-"Kapıya bak, {T}: tak ve şifresini seç.": "Look at a door, {T}: fit it and choose the code.",
+"Kapıya bak, {T}: tak ve şifresini seç. Takımın şifresiz açar.": "Look at a door, {T}: fit it and choose the code. Your team opens it without the code.",
+"Dört rakam seç. Kapıyı yalnız bunu bilenler ve takımın açar.": "Choose four digits. Only those who know them and your team can open the door.",
+"Takımının kapısı, sen de açabilirsin": "Your team's door, you can open it too",
 "Lif otundan ve ekim kutusundan çıkar.": "Comes from fiber plants and planter boxes.",
 "Lif otundan ve mersin çalılarından çıkar.": "Come from fiber plants and bilberry bushes.",
 "Lif otu topla": "Gather fiber plants",
@@ -1564,5 +1566,11 @@
 "Uygulamada F12 ekranın resmini kaydeder.": "In the application F12 saves a picture of the screen.",
 "Yeni sürüm {0} hazır": "New version {0} is ready",
 "Oyunu kapatıp açınca kendiliğinden gelir.": "It comes by itself when you close the game and open it again.",
-"Arkadaşlarınla aynı sürümü kullan.": "Use the same version as your friends."
+"Arkadaşlarınla aynı sürümü kullan.": "Use the same version as your friends.",
+"{0} odun yapı için sende kaldı. Onu da koymak için yeniden bas.": "{0} wood stays with you for building. Press again to put it in as well.",
+"Düzeltildi: kapıya şifre koyunca kilit hemen geri sökülüyordu.": "Fixed: a lock came off again as soon as you had set its code.",
+"Takım arkadaşların kilitli kapını şifresiz açar.": "Your team opens your locked doors without the code.",
+"Yaban domuzu adadaki ilk gününde yalnız bir kez vurup kaçar.": "On your first day on the island a wild boar strikes only once and runs off.",
+"Kor Ocağına odun koyunca 200 odun yapı için sende kalır.": "When you put wood into the Ember Hearth, 200 stay with you for building.",
+"Ocağı yakınca çürüme uyarısı hemen gider.": "The warning that your base is decaying goes away as soon as the hearth is lit."
 }

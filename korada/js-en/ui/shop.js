@@ -17,13 +17,13 @@ export class ShopSheet {
   get mine() { return this.G.net.shop.ours(this.D); }
   open(D) { this.D = D; this.l = copy(D.want || D.deal); this.pick = null; this.t = 0; this.wait = this.go = false; this.$('.deals').scrollTop = 0; this.say(!this.mine ? 'Welcome. You can buy even when the owner is not here.' : this.l.length ? 'It also sells while you are not on the island. What you earn collects here.' : 'First choose what to sell, then what you want for it.'); }
   say(t) { const e = this.$('.says'); e.textContent = t; e.classList.remove('new'); void e.offsetWidth; e.classList.add('new'); }
-  done() { if (this.t > 0) this.save(); } // the window closes
+  closing() { if (this.t > 0) this.save(); } // the window closes
   save() { this.t = 0; this.G.net.shop.set(this.D, this.l); }
   // ---- what the buttons do
   click(b, five) {
     const S = this.G.net.shop, D = this.D, A = this.G.audio; if (b.a === 'kapat') { this.ui.close(); return; }
     if (b.b) { const d = D.deal[+b.b]; if (!d || this.wait) return; this.wait = true; this.draw(); S.buy(D, [...d], five ? 5 : 1, (n) => { this.wait = false; if (n > 0) { A.play('al'); this.say(`You bought ${num(d[1] * n, d[0])}. Enjoy it.`); } else A.play('olmaz', null, 0.4); if (this.ui.panel === this) this.draw(); }); return; }
-    if (!this.mine) return; A.play('tik', null, 0.4); if (b.a === 'ac') { this.done(); this.go = true; /* once the prices are written down */ return; } if (b.a === 'yeni') this.pick = {}; else if (b.a === 'vazgec') this.pick = null; else if (b.a === 'kazanc') S.fetch(D, this.l); else if (b.a === 'koy') S.fill(D, b.v);
+    if (!this.mine) return; A.play('tik', null, 0.4); if (b.a === 'ac') { this.closing(); this.go = true; /* once the prices are written down */ return; } if (b.a === 'yeni') this.pick = {}; else if (b.a === 'vazgec') this.pick = null; else if (b.a === 'kazanc') S.fetch(D, this.l); else if (b.a === 'koy') S.fill(D, b.v);
     else if (b.a === 'sil') { this.l.splice(+b.v, 1); this.save(); } else if (b.n) { const [i, k, up] = b.n.split(','), d = this.l[+i]; let j = STEPS.findIndex((s) => s >= d[+k]); if (STEPS[j] > d[+k] && +up > 0) j--; d[+k] = STEPS[clamp(j + +up, 0, STEPS.length - 1)]; this.t = 0.8; } else if (b.mal) this.pick = { id: b.mal };
     else if (b.para && this.pick?.id) { const id = this.pick.id, have = this.G.inv.count(id) + D.box.count(id); this.l.push([id, heap(id) ? STEPS.filter((s) => s <= clamp(have, 1, 10)).at(-1) : 1, b.para, b.para === 'kor' || ITEMS[b.para].stack < 40 ? 1 : 10]); this.pick = null; this.save(); this.say('Set the amounts with plus and minus, then put your goods in.'); } this.draw();
   }

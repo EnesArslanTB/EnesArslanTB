@@ -28,7 +28,7 @@ export const NOTES = { // [what it is for, how it is used, where it is found]
   kazma: ['The fastest way to break rocks. Gives almost twice as much stone and ore as a stone pick.', ROCK],
   caki: ['For skinning animals. Gets the most meat, leather and grease.', 'Look at a dead animal and {solla}.'],
   plan: ['For building a house: square and triangle floors, walls, doors, ceilings, stairs. Every part costs wood.', '{Sağ}: menu of parts. {Sol}: place. {R}: turn.'],
-  kilit: ['Locks a door with a four-digit code. Anyone can open a door that has no lock.', 'Look at a door, {T}: fit it and choose the code.'],
+  kilit: ['Locks a door with a four-digit code. Anyone can open a door that has no lock.', 'Look at a door, {T}: fit it and choose the code. Your team opens it without the code.'],
   cekic: ['Strengthens and repairs your house. It turns walls, floors and doors into stone or iron.', '{Sağ}: upgrade menu, and picking up things you placed. {Sol}: repair.'],
   mesale: ['Lights up the night, warms you a little and keeps wolves away. Also lights campfires.', 'Next to a burning fire, or with a stone on you, {solla} to light it.'],
   fener: ['Lights the dark far ahead of you. Also works while you drive.', '{Sol} or {T}: switch it on or off.'],

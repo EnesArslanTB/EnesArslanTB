@@ -99,7 +99,7 @@ export class Online {
   // ---- rows become things
   make(r, now) {
     const G = this.G, [id, k, x, z, hp, , who, t, d] = r; let o = null; if (this.bad.has(id)) return null; this.quiet++; try {
-      if (k === 'b') { const B = G.build, w = B.loading; B.loading = true; try { o = B.add(d[0], d[1], x, d[2], z, d[3], { hp, open: !!d[4], bars: !!d[5], code: d[7] ? this.codes[id] || '#' : '', know: !d[7] || d[8].includes(this.uid) }); } finally { B.loading = w; } if (now && o.pad !== undefined) { G.nat.refresh(x, z, 2); G.nat.spare(B, x, z); } if (now) G.audio.play('yerlestir', [x, d[2], z]); }
+      if (k === 'b') { const B = G.build, w = B.loading; B.loading = true; try { o = B.add(d[0], d[1], x, d[2], z, d[3], { hp, open: !!d[4], bars: !!d[5], code: d[7] ? this.codes[id] || '#' : '', know: !d[7] || d[8].includes(this.uid) }); o.by = d[7] ? d[8][0] : null; } finally { B.loading = w; } if (now && o.pad !== undefined) { G.nat.refresh(x, z, 2); G.nat.spare(B, x, z); } if (now) G.audio.play('yerlestir', [x, d[2], z]); }
       else if (k === 'i') { o = G.drops.drop({ ...d.s }, [x, d.y, z], d.v || [0, 0, 0]); o.yaw = d.w || 0; o.spin = d.o || 0; if (d.q) G.drops.pin(o, d.q); }
       else if (k === 's') { o = G.deploy.add('kese', x, d.y, z, d.a, { slots: d.n, name: d.p ? (who === this.uid ? 'Your bag' : `${d.p}: bag`) : d.m, s: copy(d.s) }); o.box.mine = !!d.p && who === this.uid; const w = G.isl.water(x, z); o.sea = w - d.y > 0 && w - d.y < 0.4; }
       else if (ITEMS[d.i]) { o = G.deploy.add(d.i, x, d.y, z, d.a, { hp, lit: !!d.l, burn: d.b, cook: d.c ? [...d.c] : undefined, water: d.w, grow: d.g, day: d.d, run: !!d.r, s: copy(d.s), ...this.shop.read(d) }); o.auth = d.k || []; this.seed(o, t); G.deploy.pass(o, this.since(t)); if (now) G.audio.play('yerlestir', [x, d.y, z]); }
@@ -111,7 +111,7 @@ export class Online {
     const G = this.G, [id, k, x, z, hp, , who, t, d] = r; o.own = who; this.quiet++; try {
       if (k === 'b') {
         const B = G.build, w = B.loading, a = [o.x, o.y + 1, o.z]; B.loading = true; try {
-          if (d[1] !== o.tier) { B.setTier(o, d[1]); G.audio.play(d[1] === 2 ? 'gelistas' : d[1] === 3 ? 'gelisdemir' : 'gelisodun', a); } else if (hp > o.hp + 1) G.audio.play('onar', a); o.hp = hp; const turn = Math.abs(wrapAngle(d[3] - o.yaw)) > 0.001, shut = !!d[7], bars = !!d[5]; if (turn) o.yaw = d[3]; o.know = !shut || d[8].includes(this.uid); if (!shut) delete this.codes[id]; const lock = shut !== !!o.code; if (shut) o.code = this.codes[id] || '#'; else o.code = ''; if (turn || lock || bars !== o.bars) { o.bars = bars; B.dress(o); if (o.type === 'cati') B.roofs(o); if (lock) G.audio.play('mekanizma', a, 0.7, 1.3); } else B.mark(o); if (!!d[4] !== o.open) B.toggle(o);
+          if (d[1] !== o.tier) { B.setTier(o, d[1]); G.audio.play(d[1] === 2 ? 'gelistas' : d[1] === 3 ? 'gelisdemir' : 'gelisodun', a); } else if (hp > o.hp + 1) G.audio.play('onar', a); o.hp = hp; const turn = Math.abs(wrapAngle(d[3] - o.yaw)) > 0.001, shut = !!d[7], bars = !!d[5]; if (turn) o.yaw = d[3]; o.know = !shut || d[8].includes(this.uid); o.by = shut ? d[8][0] : null; if (!shut) delete this.codes[id]; const lock = shut !== !!o.code; if (shut) o.code = this.codes[id] || '#'; else o.code = ''; if (turn || lock || bars !== o.bars) { o.bars = bars; B.dress(o); if (o.type === 'cati') B.roofs(o); if (lock) G.audio.play('mekanizma', a, 0.7, 1.3); } else B.mark(o); if (!!d[4] !== o.open) B.toggle(o);
         } finally { B.loading = w; }
       } else if (k === 'i') { o.st = { ...d.s }; } else if (k === 's') { o.box.s = this.fill(o.box, d.s); }
       else {
@@ -189,6 +189,7 @@ export class Online {
   claim(D) { D.auth = this.lord(D) ? [this.uid] : [...(D.auth || []), this.uid].slice(-20); this.touch(D); this.G.audio.play('mekanizma', [D.x, D.y + 0.5, D.z], 0.7); } // whoever stands at the hearth of a house may join in, or throw the others out
   // ---- locks
   lock(p, code, done) { const G = this.G, had = !!p.code; if (this.dirty.has(p)) { this.dirty.delete(p); this.write(p); } this.ask('c', p.nid, (ok, why) => { if (!ok) { G.ui.toast(WHY[why] || WHY.izin, 'no'); return; } if (code && !had && !G.free) G.inv.take('kilit', 1); if (!code && had) G.inv.give('kilit', 1); this.known(p, code); if (code) G.build.last = code; G.emit('locked', p); done?.(); }, code ? 'kur' : 'sok', code); }
+  mate(p) { return this.ready && !!p.by && this.team.has(p.by); } // somebody of the team has locked this door: it opens for all of them
   guess(p, code, f) { this.ask('c', p.nid, (ok, why) => { if (ok) this.known(p, code); f(ok, WHY[why] || ''); }, 'dene', code); }
   known(p, code) { if (code) this.codes[p.nid] = code; else delete this.codes[p.nid]; p.code = code; p.know = true; this.soon(0.5); }
   // ---- what is far away and still matters: own beds, hearths and bags
