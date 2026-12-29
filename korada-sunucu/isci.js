@@ -6,14 +6,14 @@ const SEZON = 'a', ADALAR = 5, HEAD = { 'content-type': 'application/json', 'acc
 export class Hesap extends DurableObject {
   constructor(ctx, env) { super(ctx, env); const sql = ctx.storage.sql; sql.exec('CREATE TABLE IF NOT EXISTS hesap(ad TEXT PRIMARY KEY, d TEXT NOT NULL) WITHOUT ROWID'); this.h = new Hesaplar({ now: () => Date.now(), get: (k) => { const r = sql.exec('SELECT d FROM hesap WHERE ad = ?', k).toArray()[0]; return r ? JSON.parse(r.d) : null; }, put: (k, v) => { sql.exec('INSERT OR REPLACE INTO hesap(ad, d) VALUES(?, ?)', k, JSON.stringify(v)); } }); }
   gir(ad, key, from) { return this.h.gir(ad, key, from); }
-  yonet(ad) { return this.h.yonet(ad); }
+  yonet(ad, iz) { return this.h.yonet(ad, iz); }
   yasak(ad, till) { return this.h.yasak(ad, till); }
 }
 const kapi = (env) => env.HESAP.get(env.HESAP.idFromName('hesap'), { locationHint: 'eeur' });
 export class Ada extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env); const sql = ctx.storage.sql; sql.exec('CREATE TABLE IF NOT EXISTS ada(c TEXT PRIMARY KEY, d TEXT NOT NULL) WITHOUT ROWID'); sql.exec('CREATE TABLE IF NOT EXISTS kisi(u TEXT PRIMARY KEY, d TEXT NOT NULL) WITHOUT ROWID');
-    this.oda = new Oda({ now: () => Date.now(), load: () => sql.exec('SELECT c, d FROM ada').toArray().map((r) => [r.c, r.d]), body: (u) => sql.exec('SELECT d FROM kisi WHERE u = ?', u).toArray()[0]?.d ?? null, hesap: (ad, key, from) => kapi(env).gir(ad, key, from), yonet: (ad) => kapi(env).yonet(ad), yasak: (ad, till) => kapi(env).yasak(ad, till), kod: env.YONETICI || '', save: (l, b) => ctx.storage.transactionSync(() => { for (const [c, d] of l) if (d === null) sql.exec('DELETE FROM ada WHERE c = ?', c); else sql.exec('INSERT OR REPLACE INTO ada(c, d) VALUES(?, ?)', c, d); for (const [u, d] of b) sql.exec('INSERT OR REPLACE INTO kisi(u, d) VALUES(?, ?)', u, d); }) });
+    this.oda = new Oda({ now: () => Date.now(), load: () => sql.exec('SELECT c, d FROM ada').toArray().map((r) => [r.c, r.d]), body: (u) => sql.exec('SELECT d FROM kisi WHERE u = ?', u).toArray()[0]?.d ?? null, hesap: (ad, key, from) => kapi(env).gir(ad, key, from), yonet: (ad, iz) => kapi(env).yonet(ad, iz), yasak: (ad, till) => kapi(env).yasak(ad, till), kod: env.YONETICI || '', save: (l, b) => ctx.storage.transactionSync(() => { for (const [c, d] of l) if (d === null) sql.exec('DELETE FROM ada WHERE c = ?', c); else sql.exec('INSERT OR REPLACE INTO ada(c, d) VALUES(?, ?)', c, d); for (const [u, d] of b) sql.exec('INSERT OR REPLACE INTO kisi(u, d) VALUES(?, ?)', u, d); }) });
   }
   async fetch(req) {
     if (req.headers.get('Upgrade') !== 'websocket') return new Response(JSON.stringify(this.oda.state()), { headers: HEAD }); const [a, b] = Object.values(new WebSocketPair()); b.accept(); const c = this.oda.open((s) => { try { b.send(s); } catch { this.oda.close(c); } }, (n, why) => { try { b.close(n, why); } catch { /* already gone */ } }, req.headers.get('CF-Connecting-IP') || '');
