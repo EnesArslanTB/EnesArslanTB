@@ -30,6 +30,9 @@ Kullanıcı 29 Aralık 13.00'e (Türkiye saati) kadar geliştirmeye devam edilme
 - Sıralama (L tuşu): sayılar oyuncunun kaydında (`P.stat`: `kul`, `hay`, `us`, `gemi`, `sag`, `uzun`), oyun onları harf `n` ile söyler (`js/net/rank.js`), sunucu adanın kaydında tutar (`korada-sunucu/sira.js`): sayılar yalnız artar, olabileceğinden hızlı artana inanılmaz, oyuncu yenmeyi sunucu kendi sayar (takım arkadaşı sayılmaz). Pencere `js/ui/rank.js`, birincinin adı altın renkte (`others.js`). Puan ağırlıkları `sira.js` `WORTH`; değişirse pencerenin altındaki yazı da değişmeli. Deneme `two29.mjs`.
 - Gece birlikte uyku: `js/net/sleep.js`, harf `y` (oyun: yattım 1 / kalktım 0), `v` (sunucu: yatan, gereken, sabah olunca adanın yeni başlangıç zamanı `t0`). Adadakilerin yarısından fazlası yatınca sunucu (`oda.js` `night`) adayı gecenin kalanı kadar yaşlandırır, saat herkeste aynı kalır. Oyunu eski olan biri adadaysa gereken 0 gelir ve sabah olmaz. Bağlantı kopunca `again()` yeniden söyler. Deneme `two30.mjs` (ada ilk gecesinde olmalı: `YAS=1400 ./zwei.sh`).
 - Takım görevleri: `net/team.js` `did`/`helped`, söz `['q', pid, 'T', olay, kelime]`; 120 m içindeki takım arkadaşının kurduğu, yaktığı, güçlendirdiği, aradığı ve onardığı da görev listesinde sayılır. Malzeme toplama, hikâye parçaları ve yer keşfi bilerek ayrı kaldı.
+- Adanın işi (0.19.0): her ada gününde herkesin birlikte bitirdiği tek iş. Sunucu `korada-sunucu/is.js` (`meta.is`; tür sırayla değişir, hedef o an adada olan kişi sayısına göre, `WORK`), oyun `js/net/job.js` (`JOBS` hangi sayaca bakılacağı, `PRIZE` ödüller), harf `n`, sözler `is` ve `odul`. Oyun yalnız `['n','is']` diye sorarsa sunucu ona anlatır (eski sürümler hiç duymaz). Payı hedefin yirmide birine varan herkes ödül ve 10 puan alır; o an adada olmayan geri gelince alır. Ekrandaki satır `hud.js` `tasks` (ilk bölüm bitince görünür), ayrıntısı L penceresinde. Deneme `two31.mjs` ve `dene.mjs`.
+- Oturan, yatan ya da araçtaki oyuncunun adı başının yüksekliğini izler (`others.js` `names`).
+- Uzun deneme: `denemeler/uygulama/uzun.mjs <dakika>` (iki paketlenmiş oyun gerçek sunucuda dolaşır, keser, yazışır, uyur; dakikada bir satır). 0.18.0 ile 22 dakika: kopma yok, hata yok, bellek 155-180 MB arasında sabit, geride hiçbir şey kalmadı. Windows'ta kendini yenileme: `winyol.sh` (programın kendi kodu Windows Electron içinde, penceresi taklit), 0.16.0 → 0.18.0 oldu.
 - Eritme ocağına cevher koyunca iki göze bölünür (`panels.js` `share`), bir parça 5 saniye; tezgâhın menzili 5,4 m (`deploy.js`).
 - Yarı saydam (noktalı, `cover`) çizilen şeyler hareket edince kenar yumuşatmasında kaybolur: otojirin pervaneleri bu yüzden gerçek kanatlarıyla da çizilir (`flyer.js` `oj.rs`, `oj.p`).
 - "Yanına git" (`js/net/visit.js`): ilk iki ada gününde bir kez takım arkadaşının yanına geçer. Deneme `two26.mjs`; sunucu yenilenince herkesin geri gelmesi `two27.mjs`; 40 kişi yük denemesi `yuk.mjs`.
@@ -45,7 +48,7 @@ Toplanan malzemeyle ve hikâye parçalarıyla ilgili görevler, keşfedilen yerl
 
 ## Kalanlar
 1. Ana karakter (`RTC7d.fbx`): kaynağı bilinmiyor. Dosyada "Camille RTC" adı var. Kullanıcıya soruldu, yanıt yok. Lisansı uygun değilse serbest lisanslı bir karakterle değişecek (önce sor).
-2. itch.io sayfası: kapak 630x500, ekran resimleri, Türkçe + İngilizce tanıtım. CrazyGames yalnız tarayıcı oyunu alır.
+2. itch.io sayfası hazır: `korada-itch/` (kapak, 12 resim, Türkçe + İngilizce yazı, `REHBER.txt`), kullanıcıya gönderildi. Karakterin lisansı belli olana kadar sayfa taslak kalmalı. CrazyGames yalnız tarayıcı oyunu alır. Resim araçları `denemeler/resim/itch/`.
 3. Tam Unity (C#) sürümü, aşağıda.
 
 ## Tam Unity sürümü (ara verildi)
