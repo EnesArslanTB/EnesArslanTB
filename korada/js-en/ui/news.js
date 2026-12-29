@@ -1,5 +1,6 @@
 // What has changed, the newest version first. Shown on the page "Yenilikler".
 export const NEWS = [
+  ['0.19.0', ['The island\'s job: every day there is one job that everybody finishes together. Whoever helps gets a reward and 10 points. The L key shows how much is left.', 'The names of players who sit or lie down now stay right above their heads.']],
   ['0.18.0', ['At night lie down in your bed with F: when more than half of those on the island do, morning comes for everybody.', 'Whatever one of your team builds beside you counts for your tasks as well.']],
   ['0.17.0', ['Ranking: the L key shows the best of the island. The name of the first one shines golden.', 'Iron smelts in two slots at once and is ready sooner.', 'You can craft up to five metres away from the workbench.', 'The blades of a flying autogyro can be seen now.']],
   ['0.16.1', ['Fixed: a lock came off again as soon as you had set its code.', 'Your team opens your locked doors without the code.', 'On your first day on the island a wild boar strikes only once and runs off.', 'When you put wood into the Ember Hearth, 200 stay with you for building.', 'The warning that your base is decaying goes away as soon as the hearth is lit.']],

@@ -7,7 +7,7 @@
 // Row: { id, k: kind, x, z, h: hit points, u: until (ms, 0 = for good), o: owner, t: time of the last change, d: whatever the game keeps in it, s: the code of a lock, which never leaves this place }
 // A piece of a building (kind b) has d = [type, tier, y, yaw, open, bars, max, locked, [who may open it], ...]; only the last two are kept here and not by the games.
 // A player: the account (hesap.js) says who it is, the character (bag, health, place, tasks) is a text the game sends now and then. It is written together with the island, so that nothing exists twice after a breakdown.
-import { adOlur, adTemizle } from './ad.js'; import { soz, yazabilir } from './soz.js'; import { Takimlar } from './takim.js'; import { Yonetim } from './yonetim.js'; import { Sirala } from './sira.js';
+import { adOlur, adTemizle } from './ad.js'; import { soz, yazabilir } from './soz.js'; import { Takimlar } from './takim.js'; import { Yonetim } from './yonetim.js'; import { Sirala } from './sira.js'; import { Is } from './is.js';
 
 export const PROTO = 2, OLDEST = 1, MAX = 40, BODY = 40000; // BODY: letters a character may take
 const CELL = 128, EDGE = 1300, SEE = 450, HERD = 330, HEARTH = 26, MIN = 60e3, HOUR = 60 * MIN;
@@ -25,7 +25,7 @@ export class Oda {
   constructor(io) { // io: now(), load() -> [[cell, text]], save([[cell, text or null]], [[who, text]]), body(who) -> text or null, hesap(name, key, from) -> { ok, uid, ad, yon, neden, sn }, yonet(name, print), yasak(name, till), kod: the code of the owner
     this.io = io; this.E = new Map(); this.P = new Map(); this.locks = new Map(); this.dirty = new Set(); this.cells = new Map(); this.mine = new Map(); this.hearths = new Set(); this.loose = new Set(); this.meta = null; this.B = new Map(); this.bd = new Set(); // B: characters of those who are here, bd: which of them are not written yet
     for (const [c, s] of io.load()) { if (c === 'ada') { this.meta = JSON.parse(s); continue; } for (const r of JSON.parse(s)) this.keep({ id: r[0], k: r[1], x: r[2], z: r[3], h: r[4], u: r[5], o: r[6], t: r[7], d: r[8], s: r[9] || '' }); }
-    const now = io.now(); this.dirty.clear(); if (!this.meta) { this.meta = { id: token(8), t0: now, n: 0, rot: now }; this.dirty.add('ada'); } this.flushT = this.lookT = now; this.nightT = this.lie = 0; this.nightS = ''; /* when to count those who lie in bed; how many there were */ this.takim = new Takimlar(this); this.yonetim = new Yonetim(this); this.sira = new Sirala(this);
+    const now = io.now(); this.dirty.clear(); if (!this.meta) { this.meta = { id: token(8), t0: now, n: 0, rot: now }; this.dirty.add('ada'); } this.flushT = this.lookT = now; this.nightT = this.lie = 0; this.nightS = ''; /* when to count those who lie in bed; how many there were */ this.takim = new Takimlar(this); this.yonetim = new Yonetim(this); this.sira = new Sirala(this); this.is = new Is(this);
   }
   // ---- the table
   cell(x, z) { return `${Math.floor(x / CELL)}_${Math.floor(z / CELL)}`; }
@@ -69,7 +69,7 @@ export class Oda {
   on_a(c, m) { const r = num(m[1], 0, 3000, 0); if (r) this.near(c, r, ['a', c.pid, ...m.slice(2)]); else this.all(['a', c.pid, ...m.slice(2)], c); }
   on_g(c, m, now) { this.takim.hear(c, m, now); }
   on_z(c, m, now) { this.yonetim.hear(c, m, now).catch(() => {}); }
-  on_n(c, m, now) { this.sira.hear(c, m, now); }
+  on_n(c, m, now) { if (m[1] === 'is') this.is.hear(c, m, now); else this.sira.hear(c, m, now); }
   on_y(c, m, now) { c.lies = m[1] ? 1 : 0; this.nightT = now + 250; if (c.lies) this.nightS = ''; } // in bed, or up again. Whoever never says either has a game too old to know of a night slept through
   on_i(c, m, now) { // something written, to everybody or to the team (soz.js)
     const k = m[1] === 1 ? 1 : 0, s = typeof m[2] === 'string' ? soz(m[2].slice(0, 600)) : '', no = (why) => c.send(JSON.stringify(['i', 0, why])); if (!s) return; if (k && !this.takim.of.has(c.uid)) return no('takim'); if (!yazabilir(c, now)) return no('hizli');
@@ -103,7 +103,7 @@ export class Oda {
   // ---- time passing. There is no clock running here: somebody is always sending something, and with nobody on the island nothing has to happen
   tick(now) {
     if (now - this.lookT > 5000) { this.lookT = now; this.sweep(false); const out = []; for (const e of this.E.values()) { if (!e.u || e.u > now) continue; const K = KINDS[e.k]; if (K.stay || this.locks.has(e.id)) continue; if (K.clear && this.busy(e, K)) { e.u = now + 30e3; continue; } out.push(e); if (out.length > 300) break; } for (const e of out) { this.drop(e); this.all(['d', 0, e.id, 3]); } }
-    if (this.nightT && now > this.nightT) this.night(now); this.takim.tick(now); if (now - this.meta.rot > 5 * MIN) { this.rot(now); this.takim.old(now); } if (now - this.flushT > (this.P.size > 12 ? 90e3 : 40e3)) { this.flushT = now; this.flush(); }
+    if (this.nightT && now > this.nightT) this.night(now); this.takim.tick(now); this.is.tick(now); if (now - this.meta.rot > 5 * MIN) { this.rot(now); this.takim.old(now); } if (now - this.flushT > (this.P.size > 12 ? 90e3 : 40e3)) { this.flushT = now; this.flush(); }
   }
   busy(e, K) { for (const p of this.P.values()) if ((p.x - e.x) ** 2 + (p.z - e.z) ** 2 < K.clear * K.clear) return true; if (K.free) for (const c of new Set([[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => this.cell(e.x + a * K.free, e.z + b * K.free)))) for (const o of this.cells.get(c) || []) if ((o.k === 'b' || o.k === 'd') && (o.x - e.x) ** 2 + (o.z - e.z) ** 2 < K.free * K.free) return true; return false; }
   rot(now) { // walls and things far from a burning hearth wear away, also while nobody was on the island

@@ -24,6 +24,7 @@ import { Pings } from './ping.js';
 import { Owner } from './owner.js';
 import { Shops } from './shop.js';
 import { Ranks } from './rank.js';
+import { Jobs } from './job.js';
 import { Sleep, dark } from './sleep.js';
 import { Team } from './team.js';
 import { settings, store } from '../core/settings.js';
@@ -41,7 +42,7 @@ const WHY = { bekle: 'Too many wrong tries, wait a moment', yanlis: 'Wrong code'
 
 export class Online {
   constructor(G) {
-    this.G = G; this.live = this.ready = this.broken = this.left = false; this.quiet = 0; this.made = new Map(); this.codes = {}; this.no = 1; this.pid = 0; this.uid = ''; this.name = ''; this.body = null; this.born = 0; this.bodyT = 1e9; this.bad = new Set(); this.clear(); this.team = new Team(this); this.others = new Others(this); this.herd = new Herd(this.others); this.others.ticks.push((dt) => this.herd.update(dt)); this.fleet = new Fleet(this); this.bases = new Bases(this); this.sky = new Sky(this); this.ash = new Ash(this); this.lamp = new Lamp(this); this.rescue = new Rescue(this); this.alarm = new Alarm(this); this.ping = new Pings(this); this.visit = new Visit(this); this.others.ticks.push(() => this.ping.update()); this.owner = new Owner(this); this.shop = new Shops(this); this.rank = new Ranks(this); this.others.ticks.push((dt) => this.rank.update(dt)); this.sleep = new Sleep(this);
+    this.G = G; this.live = this.ready = this.broken = this.left = false; this.quiet = 0; this.made = new Map(); this.codes = {}; this.no = 1; this.pid = 0; this.uid = ''; this.name = ''; this.body = null; this.born = 0; this.bodyT = 1e9; this.bad = new Set(); this.clear(); this.team = new Team(this); this.others = new Others(this); this.herd = new Herd(this.others); this.others.ticks.push((dt) => this.herd.update(dt)); this.fleet = new Fleet(this); this.bases = new Bases(this); this.sky = new Sky(this); this.ash = new Ash(this); this.lamp = new Lamp(this); this.rescue = new Rescue(this); this.alarm = new Alarm(this); this.ping = new Pings(this); this.visit = new Visit(this); this.others.ticks.push(() => this.ping.update()); this.owner = new Owner(this); this.shop = new Shops(this); this.rank = new Ranks(this); this.others.ticks.push((dt) => this.rank.update(dt)); this.job = new Jobs(this); this.others.ticks.push((dt) => this.job.update(dt)); this.sleep = new Sleep(this);
     G.on('inv', () => this.soon(3)); G.on('picked', () => this.soon(0.2)); addEventListener('pagehide', () => { if (this.ready && !this.left) { this.fleet.park(); this.keep(); this.link.flush(); } });
   }
   clear() { this.rows = new Map(); this.cells = new Map(); this.hearths = new Set(); this.stalls = new Set(); this.mine = new Set(); this.dirty = new Set(); this.hits = new Map(); this.shown = new Set(); this.waits = new Map(); this.sent = new Map(); this.strong = new Set(); this.want = []; this.at = 0; this.held = this.asked = null; this.full = false; this.scanT = 0; this.settleT = 0; }
@@ -51,7 +52,7 @@ export class Online {
   land() { // the island has arrived: what stands near is built up, and the player goes to where they were
     const G = this.G; let d = null; try { d = JSON.parse(this.body || 'null'); } catch { /* as if there was none */ } G.wx.given = (w) => this.clock(w); this.clock(G.wx); G.inv.load({}); this.fleet.list(); this.ash.land(); for (const r of this.rows.values()) if (FIXED[r[1]]) this.change(r, true); for (const D of G.deploy.list) if (D.fixed) { D.nid = 'x' + D.fixed; this.made.set(D.nid, D); const r = this.rows.get(D.nid); if (r) this.apply(D, r); }
     if (d && d.v === 1) { this.codes = d.codes || {}; this.born = d.born || 0; found(G, d.gr, d.gt, this.name); G.inv.load(d.inv || {}); G.events.load(d.ev); G.camp.load(d.kv); G.boats.load({ b: [], t: d.bt?.[0] === G.wx.day ? d.bt[1] : [] }); for (const k in d.sq || {}) G.sites.setQuest(k, d.sq[k], true); G.player.load(d.p); } else { this.born = G.wx.day; found(G, 0, 0, this.name); G.save.fresh(); this.clock(G.wx); }
-    G.events.next = this.quake(); G.events.breathT = 0; this.ready = true; this.stream(0, true); G.nat.spare(G.build); if (!(G.player.hp > 0)) G.save.wake(null); this.bases.land(d?.ft); this.others.land(); this.alarm.land(d?.bn); this.visit.land(d); this.shop.land(d?.sn); this.rank.land(); this.sleep.land(); this.news(); this.keep();
+    G.events.next = this.quake(); G.events.breathT = 0; this.ready = true; this.stream(0, true); G.nat.spare(G.build); if (!(G.player.hp > 0)) G.save.wake(null); this.bases.land(d?.ft); this.others.land(); this.alarm.land(d?.bn); this.visit.land(d); this.shop.land(d?.sn); this.rank.land(); this.job.land(); this.sleep.land(); this.news(); this.keep();
   }
   clock(w) { // everybody has the same hour: it follows from the age of the island
     const s = (this.link.now() - this.t0) / SEC + 328.7, n = Math.floor(s / DAY), u = s - n * DAY; w.day = n; if (u < LIGHT) w.hour = 5.4 + (u * 13.8) / LIGHT; else { w.hour = 19.2 + ((u - LIGHT) * 10.2) / (DAY - LIGHT); if (w.hour >= 24) { w.hour -= 24; w.day++; } }
@@ -78,7 +79,7 @@ export class Online {
   on_c(id, ok, why) { this.answer('c' + id, ok, why); }
   on_g(...m) { this.team.hear(...m); }
   on_z(...m) { this.owner.hear(...m); }
-  on_n(...m) { this.rank.hear(...m); }
+  on_n(...m) { if (m[0] === 'is') this.job.hear(m[1]); else if (m[0] === 'odul') this.job.prize(m[1], m[2]); else this.rank.hear(...m); }
   on_v(...m) { if (this.ready) this.sleep.hear(...m); else if (m[2]) this.t0 = m[2]; }
   on_i(pid, k, s) { if (this.ready) this.G.ui.chat.hear(pid, k, s); } // somebody has written
   ask(k, id, f, ...x) { this.waits.set(k + id, f); this.say(k, id, ...x); }
@@ -222,6 +223,6 @@ export class Online {
   }
   resume(old) { // back again: what others have done meanwhile is put on, what of ours did not get through is said again
     const G = this.G, now = this.link.now(), again = new Set([...old.sent.keys(), ...[...old.dirty].map((o) => o.nid)]); this.broken = false; this.ready = true; G.paused = false; for (const [id, r] of old.rows) { const n = this.rows.get(id), late = now - r[7] < 120e3 && r[6] === this.uid; if (FIXED[r[1]]) { if (!n) { if (again.has(id) || late) { this.store(r); this.say('e', id, r[1], r[2], r[3], r[4], r[5], r[8], 0); } else this.back(id); } else if (r[1] === 'q' && again.has(id)) { if (id.includes('.')) { this.store(r); this.say('e', id, r[1], r[2], r[3], 1, 0, r[8], 0); } else { this.change(n, true); this.bases.touch(G.forts.list[+id.slice(1)], true); } } else if (r[1] === 'v') { const T = this.fleet.l.get(id); if (T && again.has(id)) this.dirty.add(T); else if (n[7] !== r[7]) this.change(n, true); } else if (n[7] !== r[7] || n[4] !== r[4]) this.change(n, true); continue; } const o = this.made.get(id); if (!n && (again.has(id) || late)) { if (o) { o.whole = true; this.dirty.add(o); } else this.say('e', id, r[1], r[2], r[3], r[4], r[5], r[8], 0); } else if (n && again.has(id) && o) { if (old.strong.has(id)) o.whole = true; this.dirty.add(o); } }
-    for (const r of this.rows.values()) if (FIXED[r[1]] && !old.rows.has(r[0])) this.change(r, true); for (const [id, o] of [...this.made]) { o.busy = false; if (o.sky || o.beacon) continue; const n = this.rows.get(id), w = old.rows.get(id); if (this.dirty.has(o)) continue; if (!n) { if (o.fixed) continue; this.made.delete(id); o.nid = null; this.unmake(o); } else if (!w || n[7] !== w[7] || n[4] !== w[4]) this.apply(o, n); } this.stream(0, true); this.body = null; this.keep(); this.others.land(); this.herd.again(); this.fleet.again(); this.ash.again(old.pid); this.sleep.again(); G.ui.toast('Connected again', 'task'); this.news();
+    for (const r of this.rows.values()) if (FIXED[r[1]] && !old.rows.has(r[0])) this.change(r, true); for (const [id, o] of [...this.made]) { o.busy = false; if (o.sky || o.beacon) continue; const n = this.rows.get(id), w = old.rows.get(id); if (this.dirty.has(o)) continue; if (!n) { if (o.fixed) continue; this.made.delete(id); o.nid = null; this.unmake(o); } else if (!w || n[7] !== w[7] || n[4] !== w[4]) this.apply(o, n); } this.stream(0, true); this.body = null; this.keep(); this.others.land(); this.herd.again(); this.fleet.again(); this.ash.again(old.pid); this.sleep.again(); this.job.again(); G.ui.toast('Connected again', 'task'); this.news();
   }
 }

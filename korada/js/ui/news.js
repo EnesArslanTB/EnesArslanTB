@@ -1,5 +1,6 @@
 // What has changed, the newest version first. Shown on the page "Yenilikler".
 export const NEWS = [
+  ['0.19.0', ['Adanın işi: her gün herkesin birlikte bitirdiği bir iş var. Yardım eden ödül ve 10 puan alır. L tuşu ne kadar kaldığını gösterir.', 'Oturan ve yatan oyuncuların adı başlarının hemen üstünde durur.']],
   ['0.18.0', ['Gece yatağına F ile yat: adadakilerin yarısından fazlası yatınca herkese sabah olur.', 'Takım arkadaşının yanında kurduğu her şey senin görevlerinde de sayılır.']],
   ['0.17.0', ['Sıralama: L tuşu adanın en iyilerini gösterir. Birincinin adı altın renkte görünür.', 'Demir iki gözde birden erir ve daha çabuk hazır olur.', 'Tezgâhtan beş metre uzakta da üretim yapabilirsin.', 'Uçan otojirin pervaneleri artık görünüyor.']],
   ['0.16.1', ['Düzeltildi: kapıya şifre koyunca kilit hemen geri sökülüyordu.', 'Takım arkadaşların kilitli kapını şifresiz açar.', 'Yaban domuzu adadaki ilk gününde yalnız bir kez vurup kaçar.', 'Kor Ocağına odun koyunca 200 odun yapı için sende kalır.', 'Ocağı yakınca çürüme uyarısı hemen gider.']],
