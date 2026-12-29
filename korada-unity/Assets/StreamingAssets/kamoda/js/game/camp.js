@@ -15,7 +15,7 @@ const TRADERS = {
     rare: [[K, 7, 'posu', 1, 1], [K, 14, 'kepenek', 1, 1], [K, 6, 'dolak', 1, 1], [K, 6, 'yatak', 1, 1], [K, 5, 'ekim', 1, 1]],
     wish: [['mersin', 24, 3], ['balik_cig', 6, 4], ['et_cig', 10, 5], ['lif', 160, 4], ['yag', 18, 4], ['kokpis', 8, 4], ['deri', 24, 6]],
     first: 'Hoş geldin. Burada silah çekilmez, aç gelen de boş çevrilmez.',
-    talk: ['Deri, et, balık, ne getirirsen değerini veririm.', 'Geceyi dışarıda geçirme. Çadırda boş bir döşek var, uzan.', 'Kurt ateşten çekinir. Hava kararınca meşaleni elinden bırakma.', 'Uzun otların arasında yumru çıkar. Közde pişir, tok tutar.', 'Kor taşı elimi ısıtıyor. Yaşlılık işte, ondan topluyorum.', 'Kepeneğin içine soğuk işlemez. Ağırdır ama değer.'],
+    talk: ['Deri, et, balık, ne getirirsen değerini veririm.', 'Geceyi dışarıda geçirme. Çadırda boş bir döşek var, uzan.', 'Kurt ateşten çekinir. Hava kararınca meşaleni elinden bırakma.', 'Lif otunun dibinde yumru çıkar. Közde pişir, tok tutar.', 'Kor taşı elimi ısıtıyor. Yaşlılık işte, ondan topluyorum.', 'Kepeneğin içine soğuk işlemez. Ağırdır ama değer.'],
     bye: ['Hayrını gör.', 'Güle güle kullan.', 'Bereketli olsun.', 'Eline sağlık.'],
   },
   b: {
@@ -69,7 +69,7 @@ class Person {
 export class Camp {
   constructor(G) {
     const p = G.isl.pos.kervan; this.G = G; this.x = p[0]; this.z = p[2]; this.y = p[1]; this.day = -1; this.used = {}; this.met = new Set(); this.known = new Set(); this.on = false; this.t = 0; this.goats = []; this.play = true; this.people = ['a', 'b', 'c'].map((k) => new Person(this, k)); this.told = -99; const B = SPOTS.bed, S = SPOTS.gram;
-    G.use.add({ x: this.x + B[0], y: this.ground(this.x + B[0], this.z + B[1]) + 0.45, z: this.z + B[1], r: 0.8, name: 'Misafir döşeği', info: 'Dinlenip geceyi geçirebilirsin', hint: 'Uyu', act: () => G.sleepIn({ x: this.x + B[0] + 1, y: this.y, z: this.z + B[1] + 1.4 }) });
+    G.use.add({ x: this.x + B[0], y: this.ground(this.x + B[0], this.z + B[1]) + 0.45, z: this.z + B[1], r: 0.8, name: 'Misafir döşeği', info: 'Dinlenip geceyi geçirebilirsin', hint: 'Uyu', act: () => G.sleepIn({ x: this.x + B[0] + 1, y: this.y, z: this.z + B[1] + 1.4, lie: [this.x + B[0], this.y + 0.15, this.z + B[1], 0] }) });
     G.use.add({ x: this.x + S[0], y: this.y + 0.75, z: this.z + S[1], r: 0.4, name: 'Gramofon', hint: () => (this.play ? 'Durdur' : 'Kur ve çal'), act: () => { this.play = !this.play; G.audio.play(this.play ? 'mekanizma' : 'tik', [this.x + S[0], this.y + 0.7, this.z + S[1]], 0.4, 1.4); } });
   }
   ground(x, z) { return this.G.phys.support(x, z, this.G.isl.height(x, z) + 0.4, 0, 0.4).y; }

@@ -9,18 +9,18 @@ export const CHAPTERS = [
     { k: 'ara', t: 'Search the crates on the beach', d: 'Look at a crate and press F. The compass at the top of the screen points to the nearest one.', n: 2, on: { searched: () => 1 } },
     { k: 'arac', t: 'Search the vehicles on the old road', d: 'The old road runs around the whole island. Look into the trunks, cabs and beds of abandoned vehicles with F. The compass points to the nearest one.', n: 2, on: { searched: (C) => +!!C?.car } },
     { k: 'odun', t: 'Gather wood', d: 'Hit a tree, a log or driftwood on the beach with your shovel. Keep hitting the same notch for more wood.', n: 120, on: got('odun') },
-    { k: 'lif', t: 'Gather fiber from tall grass', d: 'Look at tall grass and press F.', n: 30, on: got('lif') },
+    { k: 'lif', t: 'Gather fiber plants', d: 'Look at the tall, light green plant and press F.', n: 30, on: got('lif') },
     { k: 'tas', t: 'Break some stone', d: 'Hit the rocks on the ground with your shovel.', n: 80, on: got('tas') },
     { k: 'balta', t: 'Make a stone axe', d: 'Open the inventory with E and click Stone axe under quick crafting on the right.', n: 1, on: made('balta_tas') },
     { k: 'kazma', t: 'Make a stone pick', d: 'A pick breaks rock twice as fast as a shovel.', n: 1, on: made('kazma_tas') },
-    { k: 'ates', t: 'Light a campfire', d: 'Craft it, place it, put wood in and light it with T.', n: 1, on: { lit: (D) => +(D.id === 'ates') } },
+    { k: 'ates', t: 'Light a campfire', d: 'Craft the campfire in the inventory. Press its number on the belt and left click to put it down. Open it with F, put in wood, light it with T.', n: 1, on: { lit: (D) => +(D.id === 'ates') } },
     { k: 'pisir', t: 'Cook food on the fire', d: 'Put a wild root, a fish or raw meat on the fire. Tall grass sometimes gives wild roots.', n: 1, on: { cooked: (x) => +!!ITEMS[x].eat } } ] },
   { t: 'Four walls', d: 'Wolves and Ashmen roam at night. Build yourself a base.', q: [
-    { k: 'plan', t: 'Make a builder\'s sketch', d: 'Take the sketch in hand. Right click opens the list of parts, left click places, R turns.', n: 1, on: made('plan') },
-    { k: 'temel', t: 'Lay a foundation', d: 'Square and triangle foundations snap together edge to edge.', n: 1, on: { built: (p) => +(p.type === 'temel' || p.type === 'ucgen') } },
-    { k: 'duvar', t: 'Put up walls', d: 'Don\'t forget a doorway on one side.', n: 4, on: { built: (p) => +(p.type === 'duvar' || p.type === 'kapi' || p.type === 'pencere') } },
-    { k: 'tavan', t: 'Add a ceiling and a door', d: 'Here a ceiling or roof keeps out wolves, not rain.', n: 2, on: { built: (p) => +(p.type === 'tavan' || p.type === 'tavanu' || p.type === 'cati' || p.type === 'kapik') } },
-    { k: 'cekic', t: 'Upgrade a part to log with the hammer', d: 'Make a hammer, look at a wall and right click. With enough materials you can also choose stone or iron.', n: 1, on: { upgraded: () => 1 } },
+    { k: 'plan', t: 'Make a Builder', d: 'Craft it in the inventory and press its number on the belt to take it in hand. Right click opens the menu of parts, left click places, R turns.', n: 1, on: made('plan') },
+    { k: 'temel', t: 'Lay a floor', d: 'Square and triangle floors snap to each other at the edges.', n: 1, on: { built: (p) => +(p.type === 'temel' || p.type === 'ucgen') } },
+    { k: 'duvar', t: 'Put up walls', d: 'Don\'t forget a door on one side.', n: 4, on: { built: (p) => +(p.type === 'duvar' || p.type === 'kapi' || p.type === 'kapig' || p.type === 'pencere') } },
+    { k: 'tavan', t: 'Add a ceiling and a door', d: 'Here a ceiling or roof keeps out wolves, not rain.', n: 2, on: { built: (p) => +(p.type === 'tavan' || p.type === 'tavanu' || p.type === 'cati' || p.type === 'kapik' || p.type === 'kapic') } },
+    { k: 'cekic', t: 'Upgrade a part with the Mender', d: 'Make the Mender from stone and iron, look at a wall and right click. Iron comes from the wrecked vehicles on the road.', n: 1, on: { upgraded: () => 1 } },
     { k: 'uyku', t: 'Lay out a bedroll', d: 'You wake up here if you die. You can also sleep through the night.', n: 1, on: { placed: (D) => +(D.id === 'uyku' || D.id === 'yatak') } },
     { k: 'takas', opt: true, t: 'Visit the Trading Camp and make a trade', d: 'Travelers live behind the flagged gate by the road on the south coast. No weapons are drawn there, you trade materials for goods.', n: 1, on: { traded: () => 1 } },
     { k: 'deniz', opt: true, t: 'Row to Gull Rock', d: 'South of the island a rock stands in the open sea. Look at a rowboat on the shore, push it into the water with F, get in and row with W.', n: 1, on: { found: (z) => +(z === 'marti') } },
@@ -47,6 +47,8 @@ export const CHAPTERS = [
     { k: 'tak', t: 'Fit the three parts into the lighthouse', d: 'With the parts in your bag, press F at the lamp mechanism.', n: 3, on: { lampset: () => 1 }, at: 'lighthouse' },
     { k: 'yak', t: 'Light the lamp in the evening and protect the generator', d: 'Every Ashman who sees the light will come. Have ammo and bandages ready.', n: 1, on: { lamplit: () => 1 }, at: 'lighthouse' } ] },
 ];
+export const word = (e, x) => (e === 'built' ? x.type : e === 'placed' || e === 'lit' ? x.id : e === 'searched' ? (x?.car ? 'arac' : '') : typeof x === 'string' ? x : ''); // an event as one word, to tell another game of it
+export const thing = (e, w) => (e === 'built' ? { type: w } : e === 'placed' || e === 'lit' ? { id: w } : e === 'searched' ? { car: w === 'arac' } : w); // and back, as much of it as the tasks look at
 export class Quests {
   constructor(G) { this.G = G; this.p = {}; const E = new Set(); for (const c of CHAPTERS) for (const q of c.q) for (const e in q.on) E.add(e); for (const e of E) G.on(e, (...a) => this.feed(e, a)); this.ch = 0; }
   done(q) { return (this.p[q.k] || 0) >= q.n; }

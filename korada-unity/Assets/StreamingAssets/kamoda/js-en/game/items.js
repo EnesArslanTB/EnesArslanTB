@@ -7,7 +7,7 @@ const def = (id, name, cat, o = {}) => { I[id] = { id, name, cat, stack: 1, orde
 def('odun', 'Wood', 'ham', { stack: 1000, fuel: 14 });
 def('tas', 'Stone', 'ham', { stack: 1000 });
 def('lif', 'Fiber', 'ham', { stack: 500 });
-def('demirc', 'Iron ore', 'ham', { stack: 500, smelt: ['demir', 7] });
+def('demirc', 'Iron ore', 'ham', { stack: 500, smelt: ['demir', 5] });
 def('kukurt', 'Sulfur', 'ham', { stack: 500 });
 def('komur', 'Charcoal', 'ham', { stack: 500, fuel: 22 });
 def('demir', 'Iron', 'ham', { stack: 500 });
@@ -30,8 +30,9 @@ def('kazma_tas', 'Stone pick', 'alet', { held: 'tool', dur: 160, reach: 2.3, wai
 def('balta', 'Iron axe', 'alet', { held: 'tool', dur: 420, reach: 2.2, wait: 0.85, dmg: 32, wood: 1.9, stone: 0.3, flesh: 1.1 });
 def('kazma', 'Iron pick', 'alet', { held: 'tool', dur: 420, reach: 2.4, wait: 1, dmg: 28, wood: 0.3, stone: 1.9, flesh: 0.4, two: 0.36 });
 def('caki', 'Sailor\'s knife', 'alet', { held: 'tool', dur: 200, reach: 1.9, wait: 0.55, dmg: 16, wood: 0.15, stone: 0, flesh: 1.6 });
-def('plan', 'Builder\'s sketch', 'alet', { held: 'plan' });
-def('cekic', 'Hammer', 'alet', { held: 'tool', reach: 3.2, wait: 0.6, dmg: 12 });
+def('plan', 'Builder', 'alet', { held: 'plan' });
+def('kilit', 'Lock', 'alet', { held: 'lock', stack: 5 });
+def('cekic', 'Mender', 'alet', { held: 'tool', reach: 3.2, wait: 0.6, dmg: 12 });
 def('mesale', 'Torch', 'alet', { held: 'torch', dur: 600, reach: 2, wait: 0.9, dmg: 14, wood: 0.05, flesh: 0 });
 def('fener', 'Flashlight', 'alet', { held: 'torch', dur: 1500 });
 def('durbun', 'Binoculars', 'alet', { held: 'scope', zoom: 6 });
@@ -66,7 +67,7 @@ def('sayfa', 'Explorer\'s page', 'gorev', { stack: 20 }); def('mercek', 'Lightho
 // things to put down: hp and footprint, model comes from deploy.js
 const put = (id, name, o) => def(id, name, 'yerlestir', { held: 'place', place: true, stack: 1, ...o });
 put('ates', 'Campfire', { stack: 3, hp: 120 }); put('ocak', 'Ember Hearth', { hp: 900 }); put('tezgah1', 'Workbench', { hp: 400, bench: 1 }); put('tezgah2', 'Smith\'s bench', { hp: 700, bench: 2 }); put('firin', 'Smelter', { hp: 500 });
-put('sandik', 'Chest', { hp: 300, slots: 18 }); put('sandikb', 'Large chest', { hp: 500, slots: 36 }); put('uyku', 'Bedroll', { hp: 120, bed: 1 }); put('yatak', 'Bed', { hp: 250, bed: 2 }); put('fici', 'Rain barrel', { hp: 250 }); put('ekim', 'Planter box', { hp: 200 }); put('kazik', 'Stake barrier', { stack: 5, hp: 260 }); put('nobetci', 'Auto harpoon', { hp: 450 }); put('sokum', 'Breaker machine', { hp: 800 }); put('telsiz', 'Radio', { hp: 200 });
+put('sandik', 'Chest', { hp: 300, slots: 30 }); put('sandikb', 'Large chest', { hp: 500, slots: 54 }); put('uyku', 'Bedroll', { hp: 120, bed: 1 }); put('yatak', 'Bed', { hp: 250, bed: 2 }); put('fici', 'Rain barrel', { hp: 250 }); put('ekim', 'Planter box', { hp: 200 }); put('kazik', 'Stake barrier', { stack: 5, hp: 260 }); put('nobetci', 'Auto harpoon', { hp: 450 }); put('sokum', 'Breaker machine', { hp: 800 }); put('telsiz', 'Radio', { hp: 200 }); put('dukkan', 'Shop', { hp: 900, slots: 12 }); put('tabela', 'Sign', { hp: 150 });
 
 def('eyer', 'Saddle', 'alet');
 
@@ -74,12 +75,13 @@ for (const id in I) { const n = NOTES[id]; I[id].d = n[0]; I[id].u = n[1]; I[id]
 export const ITEMS = I;
 export const CATS = { ham: 'Raw materials', parca: 'Parts', alet: 'Tools', silah: 'Weapons', cephane: 'Ammo', yemek: 'Food', saglik: 'Healing', giysi: 'Clothing', gorev: 'Quest items', yerlestir: 'Placeables' };
 
-// recipes: what comes out, cost, seconds, bench level, and whether a journal page has to be spent on it first
+// recipes: what comes out, cost, seconds, bench level, whether a journal page has to be spent on it first, and net: only of use on the shared island
 const R = (out, cost, t, bench = 0, o = {}) => ({ id: out, n: 1, cost, t, bench, ...o });
+export const LOCK_STONE = 60;
 export const RECIPES = [
-  R('balta_tas', { odun: 50, tas: 30, lif: 10 }, 6), R('kazma_tas', { odun: 50, tas: 40, lif: 10 }, 6), R('mizrak', { odun: 60, tas: 20, lif: 10 }, 6), R('mesale', { odun: 30, lif: 10, bez: 1 }, 3), R('plan', { odun: 20, lif: 10 }, 3), R('cekic', { odun: 60, tas: 30 }, 5), R('yay', { odun: 120, lif: 30, kemik: 4 }, 12), R('ok', { odun: 10, tas: 5 }, 3, 0, { n: 4 }), R('bez', { lif: 20 }, 3), R('halat', { lif: 30 }, 4), R('sargi', { bez: 3 }, 4),
-  R('ates', { odun: 80, tas: 10 }, 5), R('uyku', { bez: 12 }, 12), R('sandik', { odun: 150 }, 10), R('ocak', { odun: 300, tas: 200, deri: 5 }, 20), R('tezgah1', { odun: 250, tas: 120 }, 20), R('fici', { odun: 180, bez: 4 }, 12), R('ekim', { odun: 120, lif: 20 }, 8), R('matara', { deri: 6, demir: 5 }, 8), R('sapka', { bez: 5 }, 6),
-  R('firin', { tas: 350, odun: 100, yag: 15 }, 20, 1), R('kazik', { odun: 120, halat: 1 }, 8, 1), R('eyer', { deri: 20, bez: 8, demir: 10, halat: 2 }, 22, 1), R('barutf', { odun: 60, barut: 50, halat: 1 }, 14, 1), R('balta', { odun: 80, demir: 60, deri: 4 }, 16, 1), R('kazma', { odun: 80, demir: 75, deri: 4 }, 16, 1), R('pala', { odun: 30, demir: 50, deri: 3 }, 14, 1), R('caki', { odun: 10, demir: 20 }, 6, 1), R('posu', { bez: 8, deri: 3, demir: 4 }, 10, 1), R('kepenek', { bez: 18, deri: 8, lif: 60 }, 20, 1), R('dolak', { bez: 6, deri: 4 }, 8, 1), R('sandikb', { odun: 300, demir: 40 }, 16, 1), R('yatak', { odun: 150, bez: 25, demir: 30 }, 18, 1), R('barut', { komur: 20, kukurt: 15 }, 4, 1, { n: 15 }), R('gaz', { yag: 20, bez: 1 }, 6, 1), R('fener', { demir: 30, disli: 2, yaycelik: 1 }, 14, 1), R('zipkin', { odun: 60, demir: 60, yaycelik: 1 }, 20, 1), R('sis', { demir: 12 }, 4, 1), R('arbalet', { odun: 150, demir: 60, halat: 2, yaycelik: 1 }, 22, 1), R('okkor', { ok: 4, barut: 8, bez: 1 }, 4, 1, { n: 4 }), R('tezgah2', { odun: 400, demir: 250, disli: 6 }, 40, 1), R('ilkyardim', { bez: 8, mantar: 6, yag: 5 }, 14, 1), R('nobetci', { odun: 100, demir: 150, disli: 4, yaycelik: 2 }, 30, 1, { page: 1 }),
+  R('balta_tas', { odun: 50, tas: 30, lif: 10 }, 6), R('kazma_tas', { odun: 50, tas: 40, lif: 10 }, 6), R('mizrak', { odun: 60, tas: 20, lif: 10 }, 6), R('mesale', { odun: 30, lif: 10, bez: 1 }, 3), R('plan', { odun: 40 }, 3), R('kilit', { tas: LOCK_STONE }, 4), R('cekic', { tas: 40, demir: 20 }, 5), R('yay', { odun: 120, lif: 30, kemik: 4 }, 12), R('ok', { odun: 10, tas: 5 }, 3, 0, { n: 4 }), R('bez', { lif: 20 }, 3), R('halat', { lif: 30 }, 4), R('sargi', { bez: 3 }, 4),
+  R('ates', { odun: 80, tas: 10 }, 5), R('uyku', { bez: 12 }, 12), R('sandik', { odun: 150 }, 10), R('ocak', { odun: 300, tas: 200, deri: 5 }, 20), R('tezgah1', { odun: 250, tas: 120 }, 20), R('fici', { odun: 180, bez: 4 }, 12), R('ekim', { odun: 120, lif: 20 }, 8), R('matara', { deri: 6, demir: 5 }, 8), R('sapka', { bez: 5 }, 6), R('tabela', { odun: 60 }, 6),
+  R('firin', { tas: 350, odun: 100, yag: 15 }, 20, 1), R('kazik', { odun: 120, halat: 1 }, 8, 1), R('eyer', { deri: 20, bez: 8, demir: 10, halat: 2 }, 22, 1), R('barutf', { odun: 60, barut: 50, halat: 1 }, 14, 1), R('balta', { odun: 80, demir: 60, deri: 4 }, 16, 1), R('kazma', { odun: 80, demir: 75, deri: 4 }, 16, 1), R('pala', { odun: 30, demir: 50, deri: 3 }, 14, 1), R('caki', { odun: 10, demir: 20 }, 6, 1), R('posu', { bez: 8, deri: 3, demir: 4 }, 10, 1), R('kepenek', { bez: 18, deri: 8, lif: 60 }, 20, 1), R('dolak', { bez: 6, deri: 4 }, 8, 1), R('sandikb', { odun: 300, demir: 40 }, 16, 1), R('dukkan', { odun: 250, bez: 6, demir: 20 }, 16, 1, { net: true }), R('yatak', { odun: 150, bez: 25, demir: 30 }, 18, 1), R('barut', { komur: 20, kukurt: 15 }, 4, 1, { n: 15 }), R('gaz', { yag: 20, bez: 1 }, 6, 1), R('fener', { demir: 30, disli: 2, yaycelik: 1 }, 14, 1), R('zipkin', { odun: 60, demir: 60, yaycelik: 1 }, 20, 1), R('sis', { demir: 12 }, 4, 1), R('arbalet', { odun: 150, demir: 60, halat: 2, yaycelik: 1 }, 22, 1), R('okkor', { ok: 4, barut: 8, bez: 1 }, 4, 1, { n: 4 }), R('tezgah2', { odun: 400, demir: 250, disli: 6 }, 40, 1), R('ilkyardim', { bez: 8, mantar: 6, yag: 5 }, 14, 1), R('nobetci', { odun: 100, demir: 150, disli: 4, yaycelik: 2 }, 30, 1, { page: 1 }),
   R('celik', { demir: 30, komur: 20 }, 8, 2, { n: 10 }), R('sokum', { demir: 220, celik: 20, disli: 6, boru: 2 }, 40, 2, { page: 1 }), R('tabanca', { demir: 120, boru: 1, yaycelik: 1 }, 30, 2, { page: 1 }), R('m9', { demir: 10, barut: 10 }, 4, 2, { n: 8 }), R('cifte', { odun: 100, demir: 120, boru: 2, yaycelik: 1 }, 34, 2, { page: 1 }), R('fisek', { demir: 8, barut: 14, bez: 1 }, 4, 2, { n: 4 }), R('zimba', { demir: 200, boru: 2, disli: 3, yaycelik: 2 }, 45, 2, { page: 2 }), R('mavzer', { odun: 150, celik: 60, boru: 2, yaycelik: 2 }, 50, 2, { page: 2 }), R('tarama', { odun: 120, celik: 140, boru: 3, disli: 4, yaycelik: 4 }, 60, 2, { page: 3 }), R('mtufek', { demir: 12, barut: 16 }, 4, 2, { n: 6 }), R('zirh', { demir: 160, deri: 12, halat: 2 }, 30, 2, { page: 1 }), R('kbaslik', { demir: 90, disli: 2, boru: 1 }, 30, 2, { page: 1 }), R('ktulum', { bez: 30, deri: 16, yag: 25, boru: 1 }, 34, 2, { page: 1 }), R('kcizme', { deri: 14, yag: 10, demir: 20 }, 18, 2, { page: 1 }), R('bomba', { demir: 30, barut: 40, yaycelik: 1 }, 14, 2, { page: 1 }), R('korbomba', { barut: 120, kor: 6, deri: 5, halat: 1 }, 26, 2, { page: 2 }), R('isaret', { barut: 30, kor: 3, demir: 10 }, 14, 2, { page: 1 }), R('telsiz', { demir: 150, disli: 5, yaycelik: 3, boru: 2 }, 40, 2, { page: 2 }),
 ];
 export const recipeOf = Object.fromEntries(RECIPES.map((r) => [r.id, r]));
@@ -88,8 +90,9 @@ const SCRAP = { disli: { demir: 14 }, boru: { demir: 12 }, yaycelik: { demir: 10
 export function scrapOf(id) { if (SCRAP[id]) return SCRAP[id]; const r = recipeOf[id]; if (!r || !(BREAKS.includes(I[id].cat) || id === 'sargi' || id === 'ilkyardim' || id === 'matara')) return null; const o = {}; for (const c in r.cost) if (I[c].cat !== 'yemek') o[c] = (r.cost[c] * 0.5) / r.n; return o; }
 
 // building: four materials, each piece costs its share
-export const TIERS = [{ id: 0, name: 'Wattle', mat: 'odun', mul: 1, hp: 40, d: 'Quick to build, a kick brings it down.' }, { id: 1, name: 'Log', mat: 'odun', mul: 4, hp: 260, d: 'Stands up to animals and arrows.' }, { id: 2, name: 'Stone', mat: 'tas', mul: 5, hp: 620, d: 'Basalt masonry. Bullets don\'t hurt it.' }, { id: 3, name: 'Iron', mat: 'demir', mul: 3, hp: 1300, d: 'Riveted iron plate. Only explosives get through.' }];
-export const PIECE_COST = { temel: 50, ucgen: 28, duvar: 40, kapi: 34, pencere: 36, yarim: 22, tavan: 36, tavanu: 20, merdiven: 44, cati: 38, kapik: 30 };
+export const TIERS = [{ id: 0, name: 'Wattle', mat: 'odun', mul: 1, hp: 40, d: 'Quick to build, a kick brings it down.' }, { id: 1, name: 'Log', mat: 'odun', mul: 4, hp: 260, d: 'Holds off animals. Bullets and axes break it.' }, { id: 2, name: 'Stone', mat: 'tas', mul: 5, hp: 620, d: 'Laid basalt. Takes a lot of bullets.' }, { id: 3, name: 'Iron', mat: 'demir', mul: 3, hp: 1300, d: 'Riveted iron plate. The strongest there is.' }];
+export const PIECE_COST = { temel: 50, ucgen: 28, duvar: 40, kapi: 34, kapig: 30, pencere: 36, yarim: 22, tavan: 36, tavanu: 20, merdiven: 44, cati: 38 };
+export const DOOR_COST = { kapik: { 1: { odun: 60 }, 2: { odun: 90 }, 3: { demir: 75 } }, kapic: { 3: { demir: 140 } } }; // by material: boards or iron; the wide door is made of iron only
 
 // loot: [item, chance, min, max]
 export const LOOT = {

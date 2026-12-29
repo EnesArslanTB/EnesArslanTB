@@ -9,18 +9,18 @@ export const CHAPTERS = [
     { k: 'ara', t: 'Kumsaldaki sandıkları ara', d: 'Sandığa bak ve F tuşuna bas. En yakın sandığın yönü ekranın üstündeki pusulada yazar.', n: 2, on: { searched: () => 1 } },
     { k: 'arac', t: 'Eski yoldaki araçları ara', d: 'Eski yol bütün adayı dolaşır. Terk edilmiş araçların bagajına, kabinine ve kasasına F ile bak. En yakını pusulada yazar.', n: 2, on: { searched: (C) => +!!C?.car } },
     { k: 'odun', t: 'Odun topla', d: 'Ağaca, kütüğe ya da sahildeki tomruğa kürekle vur. Aynı çentiğe vurdukça daha çok odun çıkar.', n: 120, on: got('odun') },
-    { k: 'lif', t: 'Sazlık otlardan lif topla', d: 'Uzun otlara bak ve F tuşuna bas.', n: 30, on: got('lif') },
+    { k: 'lif', t: 'Lif otu topla', d: 'Uzun, açık yeşil bitkiye bak ve F tuşuna bas.', n: 30, on: got('lif') },
     { k: 'tas', t: 'Taş kır', d: 'Yerdeki kayalara kürekle vur.', n: 80, on: got('tas') },
     { k: 'balta', t: 'Taş balta yap', d: 'E tuşuyla envanteri aç, sağdaki hızlı üretimden Taş baltaya tıkla.', n: 1, on: made('balta_tas') },
     { k: 'kazma', t: 'Taş kazma yap', d: 'Kazma kayayı kürekten iki kat hızlı kırar.', n: 1, on: made('kazma_tas') },
-    { k: 'ates', t: 'Kamp ateşi yak', d: 'Ateşi üret, yere koy, içine odun at ve T ile yak.', n: 1, on: { lit: (D) => +(D.id === 'ates') } },
+    { k: 'ates', t: 'Kamp ateşi yak', d: 'Envanterde Kamp ateşini üret. Kemerdeki numarasına bas, sol tıkla yere koy. F ile aç, içine odun koy, T ile yak.', n: 1, on: { lit: (D) => +(D.id === 'ates') } },
     { k: 'pisir', t: 'Ateşte yemek pişir', d: 'Yumru, balık ya da çiğ eti ateşin tavasına koy. Otlar bazen yumru verir.', n: 1, on: { cooked: (x) => +!!ITEMS[x].eat } } ] },
   { t: 'Dört duvar', d: 'Geceleri kurtlar ve Külcüler dolaşır. Kendine bir üs kur.', q: [
-    { k: 'plan', t: 'Yapı planı yap', d: 'Planı eline al. Sağ tık parça menüsünü açar, sol tık yerleştirir, R döndürür.', n: 1, on: made('plan') },
-    { k: 'temel', t: 'Temel at', d: 'Kare ve üçgen temeller birbirine kenarından yapışır.', n: 1, on: { built: (p) => +(p.type === 'temel' || p.type === 'ucgen') } },
-    { k: 'duvar', t: 'Duvarları dik', d: 'Bir kenara kapı boşluğu koymayı unutma.', n: 4, on: { built: (p) => +(p.type === 'duvar' || p.type === 'kapi' || p.type === 'pencere') } },
-    { k: 'tavan', t: 'Tavanı ört ve kapıyı tak', d: 'Tavan ya da çatı yağmur yerine kurdu dışarıda tutar.', n: 2, on: { built: (p) => +(p.type === 'tavan' || p.type === 'tavanu' || p.type === 'cati' || p.type === 'kapik') } },
-    { k: 'cekic', t: 'Çekiçle bir parçayı kütüğe geliştir', d: 'Çekiç yap, duvara bak ve sağ tıkla. Yeterli malzemen varsa taş ve demir de seçebilirsin.', n: 1, on: { upgraded: () => 1 } },
+    { k: 'plan', t: 'Yapıcı yap', d: 'Envanterde üret, kemerdeki numarasına basıp eline al. Sağ tık parça menüsünü açar, sol tık yerleştirir, R döndürür.', n: 1, on: made('plan') },
+    { k: 'temel', t: 'Zemin koy', d: 'Kare ve üçgen zeminler birbirine kenarından yapışır.', n: 1, on: { built: (p) => +(p.type === 'temel' || p.type === 'ucgen') } },
+    { k: 'duvar', t: 'Duvarları dik', d: 'Bir kenara kapı koymayı unutma.', n: 4, on: { built: (p) => +(p.type === 'duvar' || p.type === 'kapi' || p.type === 'kapig' || p.type === 'pencere') } },
+    { k: 'tavan', t: 'Tavanı ört ve kapıyı tak', d: 'Tavan ya da çatı yağmur yerine kurdu dışarıda tutar.', n: 2, on: { built: (p) => +(p.type === 'tavan' || p.type === 'tavanu' || p.type === 'cati' || p.type === 'kapik' || p.type === 'kapic') } },
+    { k: 'cekic', t: 'Tamirciyle bir parçayı geliştir', d: 'Tamirciyi taş ve demirle yap, duvara bak ve sağ tıkla. Demir, yoldaki hurda araçlardan sökülür.', n: 1, on: { upgraded: () => 1 } },
     { k: 'uyku', t: 'Uyku tulumu ser', d: 'Ölürsen burada uyanırsın. Gece uyuyup sabahı getirebilirsin.', n: 1, on: { placed: (D) => +(D.id === 'uyku' || D.id === 'yatak') } },
     { k: 'takas', opt: true, t: 'Takas Kampına uğra ve bir takas yap', d: 'Adanın güney kıyısında, yolun kenarındaki bayraklı kapının ardında gezginler var. Orada silah çekilmez, malzeme verip eşya alırsın.', n: 1, on: { traded: () => 1 } },
     { k: 'deniz', opt: true, t: 'Martı Kayasına kürek çek', d: 'Adanın güneyinde, denizin ortasında bir kaya var. Kıyıda duran bir kayığa bakıp F ile suya it, sonra bin ve W ile kürek çek.', n: 1, on: { found: (z) => +(z === 'marti') } },
@@ -47,6 +47,8 @@ export const CHAPTERS = [
     { k: 'tak', t: 'Üç parçayı fenere yerleştir', d: 'Parçalar çantandayken fener düzeneğine F ile bas.', n: 3, on: { lampset: () => 1 }, at: 'lighthouse' },
     { k: 'yak', t: 'Akşam feneri yak ve jeneratörü koru', d: 'Işığı gören bütün Külcüler gelecek. Cephane ve sargı hazırla.', n: 1, on: { lamplit: () => 1 }, at: 'lighthouse' } ] },
 ];
+export const word = (e, x) => (e === 'built' ? x.type : e === 'placed' || e === 'lit' ? x.id : e === 'searched' ? (x?.car ? 'arac' : '') : typeof x === 'string' ? x : ''); // an event as one word, to tell another game of it
+export const thing = (e, w) => (e === 'built' ? { type: w } : e === 'placed' || e === 'lit' ? { id: w } : e === 'searched' ? { car: w === 'arac' } : w); // and back, as much of it as the tasks look at
 export class Quests {
   constructor(G) { this.G = G; this.p = {}; const E = new Set(); for (const c of CHAPTERS) for (const q of c.q) for (const e in q.on) E.add(e); for (const e of E) G.on(e, (...a) => this.feed(e, a)); this.ch = 0; }
   done(q) { return (this.p[q.k] || 0) >= q.n; }

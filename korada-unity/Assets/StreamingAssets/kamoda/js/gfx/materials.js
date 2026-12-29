@@ -30,6 +30,9 @@ flat out float vHide;
 #ifdef BEAST
 flat out float vCoat;
 #endif
+#ifdef DYE
+flat out vec2 vDye;
+#endif
 out vec3 vP,vN; out vec2 vUv; flat out float vL; out vec4 vC,vT; flat out vec4 vM; out vec3 vR; out float vSh;
 ${HEAD.includes('qrot') ? '' : ''}
 void main(){ vec3 p=position,n=normal.xyz; vUv=uv; vL=layer; vC=color; vT=vec4(.5,.5,.5,1.); vM=vec4(1.,0.,0.,0.); vR=p; vSh=0.;
@@ -37,6 +40,9 @@ void main(){ vec3 p=position,n=normal.xyz; vUv=uv; vL=layer; vC=color; vT=vec4(.
  vec3 q=vec3(0.),m=vec3(0.); int row=int(modelMatrix[3].x+.5); 
 #ifdef BEAST
  vCoat=modelMatrix[3].z;
+#endif
+#ifdef DYE
+ vDye=vec2(modelMatrix[3].z,color.g*255.);
 #endif
 #ifdef HIDE
  vHide=(int(modelMatrix[3].y+.5)&int(color.g*255.+.5))!=0?1.:0.; vC.g=0.;
@@ -68,7 +74,7 @@ const FS = `
 #ifdef BAKE
 #define FBIAS 1.
 #else
-#define FBIAS .42
+#define FBIAS .52
 #endif
 #ifdef HIDE
 flat in float vHide;
@@ -76,23 +82,36 @@ flat in float vHide;
 #ifdef BEAST
 flat in float vCoat;
 #endif
+#ifdef DYE
+flat in vec2 vDye; uniform vec3 uDye[40]; // the colours somebody has chosen for themselves (three bits each) and the part of the body
+#endif
 in vec3 vP,vN; in vec2 vUv; flat in float vL; in vec4 vC,vT; flat in vec4 vM; in vec3 vR; in float vSh; layout(location=0) out vec4 o;
 #ifdef BAKE
 layout(location=1) out vec4 o2;
 #endif
 uniform sampler2DArray uA,uB; uniform vec3 uGlow;
 #ifdef PROP
-uniform vec3 uPal[32];
+uniform vec3 uPal[36];
 #endif
 #ifdef TREE
 uniform sampler2DArray uFA,uFB;
+#endif
+#ifdef DYE
+vec3 dyed(vec3 a){ int q=int(vDye.x+.5),rg=int(vDye.y+.5),i=0; if(q==0)return a; float mx=max(a.r,max(a.g,a.b)),mn=min(a.r,min(a.g,a.b)),lu=dot(a,vec3(.30,.55,.15));
+#ifndef VIEWMODEL
+ if(vL>1.5){ i=(q>>3)&7; if(i==0)return a; return uDye[8+i]*mix(vec3(lu/.082),a/uDye[8],.3); } // hair
+ if(vL>.5){ float st=(mx-mn)/max(mx,1e-4); if((rg&32)!=0||((rg&4)!=0&&vR.y<1.1)){ i=(q>>12)&7; if(i>0)a=mix(a,uDye[32+i]*mix(vec3(lu/.078),a/uDye[32],.25),smoothstep(.22,.32,st)*(1.-smoothstep(1.085,1.1,vR.y))); } // the trousers up to the belt, but for the grey pads on the knees
+  else if((rg&6)!=0&&vR.y>1.2){ i=(q>>9)&7; if(i>0)a=mix(a,uDye[24+i]*lu/.32,(1.-smoothstep(.36,.50,st))*smoothstep(.06,.14,mx)); } return a; } // what is white of the top
+ float bl=smoothstep(1.15,1.5,a.b/max(a.r,1e-4)); if(bl>0.){ i=(q>>6)&7; if(i>0)a=mix(a,uDye[16+i]*lu/.123,bl); return a; } // ear muffs
+#endif
+ i=q&7; if(i>0)a*=mix(vec3(1.),uDye[i]/uDye[0],smoothstep(1.12,1.4,a.r/max(a.g,1e-4))*smoothstep(.03,.10,a.r)); return a; } // skin
 #endif
 void main(){
 #ifdef HIDE
  if(vHide>.5)discard;
 #endif
  if(vM.x<.995){ float d=ign(gl_FragCoord.xy+uFrame*3.1); if(vM.x>.5?d>(vM.x-.5)*2.:d<1.-vM.x*2.)discard; }
- vec2 t=vec2(vUv.x,1.-vUv.y); vec2 gx=dFdx(t),gy=dFdy(t); vec3 N=normalize(vN),V=normalize(uCam-vP); float vd=distance(uCam,vP); Surf s; s.spec=1.; s.trans=0.; s.emis=vec3(0.); s.metal=0.; s.sky=1.; float ao=1.-vC.r; vec4 A,B;
+ vec2 t=vec2(vUv.x,1.-vUv.y); vec2 gx=dFdx(t)*uMip,gy=dFdy(t)*uMip; vec3 N=normalize(vN),V=normalize(uCam-vP); float vd=distance(uCam,vP); Surf s; s.spec=1.; s.trans=0.; s.emis=vec3(0.); s.metal=0.; s.sky=1.; float ao=1.-vC.r; vec4 A,B;
 #ifdef TREE
  if(vL>199.5){
 #ifndef BAKE
@@ -124,6 +143,9 @@ void main(){
  s.rough=ro; s.metal=B.z;
 #endif
  s.N=perturb(N,vP,vUv,B.xy); s.alb=A.rgb;
+#ifdef DYE
+ s.alb=dyed(s.alb);
+#endif
  }
 #ifdef BEAST
  if(abs(vL-5.)<.5){ // the horses' coats: chestnut, bay, grey, black
@@ -141,6 +163,9 @@ void main(){
  s.alb*=mix(1.,.62,smoothstep(.0,.3,vC.a));
 #endif
 #else
+#ifdef REED
+ { float m=abs(vUv.x-.5)*2.; vec3 c=mix(vec3(.085,.30,.03),vec3(.34,.80,.10),vC.g); c=mix(c,vec3(.60,.95,.28),smoothstep(.30,.0,m)*.50+smoothstep(.80,1.,m)*.30); if(vUv.y>9.)c=vec3(.80,.90,.52); s.alb=c*(.84+.32*vnoise(vec2(vUv.x*19.,vUv.y*2.+vT.a*9.))); s.rough=.5; s.metal=0.; s.spec=.6; s.trans=.9*(1.-vC.r); s.N=N; ao=1.-vC.r*.8; }
+#endif
 #ifndef TREE
  s.alb*=vT.rgb*2.;
 #else
@@ -188,19 +213,28 @@ void main(){
  if(CUTL&&texture(uA,vec3(vUv.x,1.-vUv.y,vL)).a<.4)discard;
 #endif
 }`;
-export const PAL = { ore: 1, sulphur: 2, ember: 3, raw: 4, cooked: 5, berry: 6, leaf: 7, straw: 8, cloth: 9, leather: 10, fat: 11, bone: 12, coal: 13, powder: 14, steel: 15, brass: 16, red: 17, green: 18, paper: 19, ink: 20, copper: 21, orange: 22, glass: 23, white: 24, fish: 25, root: 26, herb: 27, dark: 28, cel: 29, wood: 30, soil: 31 }; // recolours for plain materials
-const PALC = [[1, 1, 1], [0.30, 0.13, 0.065], [0.72, 0.52, 0.06], [0.95, 0.2, 0.03], [0.42, 0.05, 0.045], [0.16, 0.062, 0.026], [0.05, 0.06, 0.24], [0.1, 0.2, 0.04], [0.42, 0.33, 0.15], [0.44, 0.39, 0.29], [0.19, 0.095, 0.045], [0.7, 0.64, 0.48], [0.6, 0.54, 0.4], [0.014, 0.014, 0.016], [0.05, 0.05, 0.055], [0.33, 0.35, 0.38], [0.55, 0.38, 0.12], [0.36, 0.03, 0.02], [0.05, 0.125, 0.065], [0.6, 0.54, 0.4], [0.12, 0.27, 0.28], [0.6, 0.26, 0.13], [0.82, 0.25, 0.05], [0.28, 0.5, 0.5], [0.74, 0.74, 0.7], [0.33, 0.4, 0.43], [0.44, 0.29, 0.13], [0.12, 0.27, 0.1], [0.04, 0.042, 0.045], [0.16, 0.2, 0.26], [0.24, 0.115, 0.045], [0.06, 0.042, 0.028]];
-export const shared = { uPal: { value: PALC.map((c) => new THREE.Vector3(...c)) }, uVmProj: { value: new THREE.Matrix4() }, uBones: { value: null } };
+export const PAL = { ore: 1, sulphur: 2, ember: 3, raw: 4, cooked: 5, berry: 6, leaf: 7, straw: 8, cloth: 9, leather: 10, fat: 11, bone: 12, coal: 13, powder: 14, steel: 15, brass: 16, red: 17, green: 18, paper: 19, ink: 20, copper: 21, orange: 22, glass: 23, white: 24, fish: 25, root: 26, herb: 27, dark: 28, cel: 29, wood: 30, soil: 31, blue: 32, pale: 33, chalk: 34, stone: 35 }; // recolours for plain materials
+const PALC = [[1, 1, 1], [0.30, 0.13, 0.065], [0.72, 0.52, 0.06], [0.95, 0.2, 0.03], [0.42, 0.05, 0.045], [0.16, 0.062, 0.026], [0.05, 0.06, 0.24], [0.1, 0.2, 0.04], [0.42, 0.33, 0.15], [0.44, 0.39, 0.29], [0.19, 0.095, 0.045], [0.7, 0.64, 0.48], [0.6, 0.54, 0.4], [0.014, 0.014, 0.016], [0.05, 0.05, 0.055], [0.33, 0.35, 0.38], [0.55, 0.38, 0.12], [0.36, 0.03, 0.02], [0.05, 0.125, 0.065], [0.6, 0.54, 0.4], [0.12, 0.27, 0.28], [0.6, 0.26, 0.13], [0.82, 0.25, 0.05], [0.28, 0.5, 0.5], [0.74, 0.74, 0.7], [0.33, 0.4, 0.43], [0.44, 0.29, 0.13], [0.12, 0.27, 0.1], [0.04, 0.042, 0.045], [0.16, 0.2, 0.26], [0.24, 0.115, 0.045], [0.06, 0.042, 0.028], [0.018, 0.095, 0.25], [0.12, 0.28, 0.48], [0.95, 0.97, 1], [0.33, 0.32, 0.3]];
+// The colours a castaway can choose, up to eight for each part; the first is the one they came with. Six figures: the mean colour of that part on the body, as on a screen.
+export const DYES = [
+  ['ten', 'Ten', ['e2ae98', 'c58d68', '95603f', '5e3a28']],
+  ['sac', 'Saç', ['6b4726', '1e1c1f', '3a281b', 'c9a05a', '97381b', '9c9b99', '2c5fa3', 'bb5282']],
+  ['kulaklik', 'Kulaklık', ['4f6183', 'a5281f', '3f7a3c', 'd6a021', '26262b', 'd9d4c8', 'cf6a24', 'c0608f']],
+  ['ust', 'Üst', ['9f9c8c', '2b2b30', '9c2f23', '2d5791', '4a763b', 'c8962a', 'bf5a22', '65488a']],
+  ['pantolon', 'Pantolon', ['535140', '26272a', '9a8056', '2b3a5a', '573f2c', 'a3a8a6', '652430', '2b4a35']],
+];
+const linear = (h) => new THREE.Vector3(...[0, 2, 4].map((i) => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }));
+export const shared = { uDye: { value: DYES.flatMap(([, , l]) => Array.from({ length: 8 }, (_, i) => linear(l[i] || l[0]))) }, uPal: { value: PALC.map((c) => new THREE.Vector3(...c)) }, uVmProj: { value: new THREE.Matrix4() }, uBones: { value: null } };
 export const LOOK = { // every kind of surface in the game
-  prop: { inst: true, defines: { PROP: 1 } }, two: { inst: true, defines: { PROP: 1, TWOSIDE: 1 }, side: 2 }, one: { defines: { PROP: 1, TWOSIDE: 1 }, side: 2 }, ghost: { defines: { PROP: 1, GHOST: 1, TWOSIDE: 1 }, side: 2, ghost: true, noDepth: true },
-  tree: { inst: true, defines: { WIND: 1, TREE: 1 }, side: 2 }, bake: { defines: { TREE: 1, BAKE: 1 }, side: 2, noDepth: true },
-  hero: { skin: true, side: 2, defines: { CUT: 1, CUTL: '(vL>1.5)', TWOSIDE: 1, HIDE: 1 } }, folk: { skin: true, side: 2, defines: { CUT: 1, CUTL: '(vL>1.5)', TWOSIDE: 1 } }, man: { skin: true }, cloth: { skin: true, side: 2, defines: { TWOSIDE: 1 } },
+  prop: { inst: true, defines: { PROP: 1 } }, two: { inst: true, defines: { PROP: 1, TWOSIDE: 1 }, side: 2 }, one: { defines: { PROP: 1, TWOSIDE: 1 }, side: 2 }, ghost: { defines: { PROP: 1, GHOST: 1, TWOSIDE: 1 }, side: 2, ghost: true, noDepth: true }, paint: { inst: true, defines: { PROP: 1, CUT: 1, CUTL: '(true)' } },
+  tree: { inst: true, defines: { WIND: 1, TREE: 1 }, side: 2 }, reed: { inst: true, defines: { WIND: 1, REED: 1, TWOSIDE: 1 }, side: 2 }, bake: { defines: { TREE: 1, BAKE: 1 }, side: 2, noDepth: true },
+  hero: { skin: true, side: 2, defines: { CUT: 1, CUTL: '(vL>1.5)', TWOSIDE: 1, HIDE: 1, DYE: 1 } }, folk: { skin: true, side: 2, defines: { CUT: 1, CUTL: '(vL>1.5)', TWOSIDE: 1 } }, man: { skin: true }, cloth: { skin: true, side: 2, defines: { TWOSIDE: 1 } },
   beast: { skin: true, side: 2, defines: { BEAST: 1, CUT: 1, CUTL: '(abs(vL-1.)<.5||abs(vL-5.)<.5)', TWOSIDE: 1 } }, fur: { skin: true, noDepth: true, defines: { BEAST: 1, FUR: 1 } },
-  arm: { skin: true, side: 2, noDepth: true, defines: { VIEWMODEL: 1, TWOSIDE: 1 } }, held: { side: 2, noDepth: true, defines: { VIEWMODEL: 1, TWOSIDE: 1, PROP: 1 } },
+  arm: { skin: true, side: 2, noDepth: true, defines: { VIEWMODEL: 1, TWOSIDE: 1, DYE: 1 } }, held: { side: 2, noDepth: true, defines: { VIEWMODEL: 1, TWOSIDE: 1, PROP: 1 } },
 };
 early.push(() => Object.values(LOOK).flatMap((k) => { const m = makeMat(k); return [m, m.userData.depth]; }));
 export function makeMat(o) { // {a,n, fa,fn, inst, skin, defines:{}, side}
-  const d = { ...(o.defines || {}) }; if (o.inst) d.INST = 1; if (o.skin) d.SKIN = 1; const u = { uA: { value: o.a }, uB: { value: o.n }, uFA: { value: o.fa || null }, uFB: { value: o.fn || null }, uGlow: { value: o.glow || new THREE.Vector3(1, 0.62, 0.28) }, uObjA: { value: new THREE.Vector4(0, 0, 0, 1) }, uObjQ: { value: new THREE.Vector4(0, 0, 0, 1) }, uRow: { value: 0 }, uShells: { value: 10 }, uBones: shared.uBones, uVmProj: shared.uVmProj, uPal: shared.uPal };
+  const d = { ...(o.defines || {}) }; if (o.inst) d.INST = 1; if (o.skin) d.SKIN = 1; const u = { uA: { value: o.a }, uB: { value: o.n }, uFA: { value: o.fa || null }, uFB: { value: o.fn || null }, uGlow: { value: o.glow || new THREE.Vector3(1, 0.62, 0.28) }, uObjA: { value: new THREE.Vector4(0, 0, 0, 1) }, uObjQ: { value: new THREE.Vector4(0, 0, 0, 1) }, uRow: { value: 0 }, uShells: { value: 10 }, uBones: shared.uBones, uVmProj: shared.uVmProj, uPal: shared.uPal, uDye: shared.uDye };
   const vs = HEAD + VS.replace('uniform float uTime; uniform vec3 uWind,uCam;', 'uniform float uTime; uniform vec3 uWind,uCam;'), side = o.side ?? THREE.FrontSide; const m = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vs, fragmentShader: HEAD + WORLD + LIGHT + AUTUMN + FS, uniforms: lit(u), defines: d, side, ...(o.ghost ? { transparent: true, depthWrite: false } : {}) });
   const depth = o.noDepth ? null : new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vs, fragmentShader: HEAD + DFS, uniforms: { ...u, uTime: U.uTime, uWind: U.uWind, uCam: U.uCam }, defines: d, side: o.shadowSide ?? THREE.DoubleSide, colorWrite: false }); for (const x of [m, depth]) if (x) x.defaultAttributeValues = { color: [0, 0, 0, 0], layer: [0], uv: [0, 0] }; m.userData.depth = depth; return m;
 }

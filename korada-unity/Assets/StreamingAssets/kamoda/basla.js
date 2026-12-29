@@ -6,5 +6,8 @@
   document.documentElement.lang = d;
   document.querySelector('#load p').textContent = d === 'tr' ? 'Volkanik bir adada hayatta kal, üssünü kur, sönmüş feneri yeniden yak.' : 'Survive a volcanic island, build your base, relight the dead lighthouse.';
   document.getElementById('loadtext').textContent = d === 'tr' ? 'Ada yükleniyor' : 'Loading the island';
-  import(d === 'tr' ? './js/main.js' : './js-en/main.js');
+  import(d === 'tr' ? './js/main.js' : './js-en/main.js').catch((e) => { // a file is missing or this browser is too old
+    const t = (d === 'tr' ? 'Oyun yüklenemedi: ' : 'The game could not be loaded: ') + (e?.message || e); console.error(e);
+    document.getElementById('load').classList.add('bad'); document.getElementById('loadtext').textContent = t; window.KORADA_APP?.tell?.('hata', t);
+  });
 })();

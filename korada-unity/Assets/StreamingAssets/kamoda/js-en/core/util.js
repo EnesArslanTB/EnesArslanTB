@@ -7,6 +7,7 @@ export const damp = (a, b, rate, dt) => a + (b - a) * (1 - Math.exp(-rate * dt))
 export const wrapAngle = (a) => { a = (a + Math.PI) % TAU; return (a < 0 ? a + TAU : a) - Math.PI; };
 export const dampAngle = (a, b, rate, dt) => a + wrapAngle(b - a) * (1 - Math.exp(-rate * dt));
 export const dist2 = (ax, az, bx, bz) => (ax - bx) * (ax - bx) + (az - bz) * (az - bz);
+const falls = new Map(); export function stumble(k, e) { const n = (falls.get(k) || 0) + 1; falls.set(k, n); if (n < 4 || n % 3600 === 0) console.error(`${k} (${n})`, e?.stack || e); } // a fault in one part of the game is told a few times, not in every frame
 
 export function rng(seed) { // mulberry32
   let s = seed >>> 0;
