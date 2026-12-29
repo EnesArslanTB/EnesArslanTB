@@ -1,0 +1,5 @@
+// one of the strongholds at dusk with its people (several angles)
+clearFig(); await SIZE(640, 360); K.wx.day = 0; K.settings.bright = 1.15; const out = [], F = K.forts.list[1]; K.player.spawn(F.x, F.z + 34, 0); go(2); K.ai.clear(); K.noWild = true; let i = 0; const yw = F.yaw; const at = (a, d) => { const f = yw + a; return [F.x + Math.sin(f) * d, F.z + Math.cos(f) * d]; };
+const A = [[0.78, 9.6, -0.2, 'rifle-idle', 'mavzer', 'raider_b'], [0.42, 10.8, 1.2, 'rifle-idle', 'cifte', 'raider_a'], [1.05, 8.2, 0.7, 'idle-torch', 'mesale', 'raider_c']]; for (const [a, d, ya, clip, item, type] of A) { const [x, z] = at(a, d); stand(type, x, z, yw + a + ya, clip, 0.5 + a, item === 'mesale' ? { item, lit: true } : { gun: item, up: 0.2 }); }
+for (const [a, d, h, ta, td, th, fov, hour] of [[0.6, 18, 1.55, 0.3, 2, 2.4, 52, 18.7], [0.85, 15, 1.3, 0.55, 3, 2.2, 56, 18.9], [0.45, 16.5, 1.4, 0.55, 3, 2.1, 50, 19.2], [0.7, 13.5, 1.6, 0.6, 4, 2.0, 58, 18.4]]) { const [x, z] = at(a, d), [tx, tz] = at(ta, td); cam([x, gy(x, z) + h, z], [tx, F.y + th, tz], fov, hour); go(0.4); out.push([Math.round(x), Math.round(z), await snap('b2_' + i++, 3)]); }
+return out;

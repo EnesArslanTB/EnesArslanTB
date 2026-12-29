@@ -7,6 +7,7 @@ import { TAU, clamp, damp, dampAngle, lerp, norm, qaxis, qmul, qrot, wrapAngle }
 
 const R = Math.random, pick = (l) => l[Math.floor(R() * l.length)], SEEN = (c) => !c.pass && !c.water && !(c.node && c.t === 1 && c.r < 0.22);
 // body: [height, radius, half length] of the trunk; speeds in m/s
+export const isMan = (k) => !!KIND[k]?.man; // one of the ash people, not an animal
 const KIND = {
   wolf: { name: 'Kurt', type: 'wolf', hp: 85, v: [0.9, 2.5, 6.7], dmg: 13, reach: 1.75, wait: 1.25, sight: 44, body: [0.58, 0.24, 0.42], bite: 'bite', meat: { et_cig: 4, deri: 8, kemik: 5, yag: 5 }, turn: 5.5, foe: true, snd: 'havla' },
   bear: { name: 'Ayı', type: 'bear', hp: 430, v: [0.9, 2.4, 6.1], dmg: 34, reach: 2.4, wait: 1.9, sight: 26, body: [0.95, 0.5, 0.72], bite: 'slash', meat: { et_cig: 12, deri: 26, kemik: 14, yag: 26 }, turn: 3.2, foe: true, snd: 'kukre', r: 0.55 },

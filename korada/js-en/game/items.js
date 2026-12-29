@@ -7,7 +7,7 @@ const def = (id, name, cat, o = {}) => { I[id] = { id, name, cat, stack: 1, orde
 def('odun', 'Wood', 'ham', { stack: 1000, fuel: 14 });
 def('tas', 'Stone', 'ham', { stack: 1000 });
 def('lif', 'Fiber', 'ham', { stack: 500 });
-def('demirc', 'Iron ore', 'ham', { stack: 500, smelt: ['demir', 7] });
+def('demirc', 'Iron ore', 'ham', { stack: 500, smelt: ['demir', 5] });
 def('kukurt', 'Sulfur', 'ham', { stack: 500 });
 def('komur', 'Charcoal', 'ham', { stack: 500, fuel: 22 });
 def('demir', 'Iron', 'ham', { stack: 500 });

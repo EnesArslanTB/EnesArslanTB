@@ -7,7 +7,7 @@
 // Row: { id, k: kind, x, z, h: hit points, u: until (ms, 0 = for good), o: owner, t: time of the last change, d: whatever the game keeps in it, s: the code of a lock, which never leaves this place }
 // A piece of a building (kind b) has d = [type, tier, y, yaw, open, bars, max, locked, [who may open it], ...]; only the last two are kept here and not by the games.
 // A player: the account (hesap.js) says who it is, the character (bag, health, place, tasks) is a text the game sends now and then. It is written together with the island, so that nothing exists twice after a breakdown.
-import { adOlur, adTemizle } from './ad.js'; import { soz, yazabilir } from './soz.js'; import { Takimlar } from './takim.js'; import { Yonetim } from './yonetim.js';
+import { adOlur, adTemizle } from './ad.js'; import { soz, yazabilir } from './soz.js'; import { Takimlar } from './takim.js'; import { Yonetim } from './yonetim.js'; import { Sirala } from './sira.js';
 
 export const PROTO = 2, OLDEST = 1, MAX = 40, BODY = 40000; // BODY: letters a character may take
 const CELL = 128, EDGE = 1300, SEE = 450, HERD = 330, HEARTH = 26, MIN = 60e3, HOUR = 60 * MIN;
@@ -24,7 +24,7 @@ export class Oda {
   constructor(io) { // io: now(), load() -> [[cell, text]], save([[cell, text or null]], [[who, text]]), body(who) -> text or null, hesap(name, key, from) -> { ok, uid, ad, yon, neden, sn }, yonet(name, print), yasak(name, till), kod: the code of the owner
     this.io = io; this.E = new Map(); this.P = new Map(); this.locks = new Map(); this.dirty = new Set(); this.cells = new Map(); this.mine = new Map(); this.hearths = new Set(); this.loose = new Set(); this.meta = null; this.B = new Map(); this.bd = new Set(); // B: characters of those who are here, bd: which of them are not written yet
     for (const [c, s] of io.load()) { if (c === 'ada') { this.meta = JSON.parse(s); continue; } for (const r of JSON.parse(s)) this.keep({ id: r[0], k: r[1], x: r[2], z: r[3], h: r[4], u: r[5], o: r[6], t: r[7], d: r[8], s: r[9] || '' }); }
-    const now = io.now(); this.dirty.clear(); if (!this.meta) { this.meta = { id: token(8), t0: now, n: 0, rot: now }; this.dirty.add('ada'); } this.flushT = this.lookT = now; this.takim = new Takimlar(this); this.yonetim = new Yonetim(this);
+    const now = io.now(); this.dirty.clear(); if (!this.meta) { this.meta = { id: token(8), t0: now, n: 0, rot: now }; this.dirty.add('ada'); } this.flushT = this.lookT = now; this.takim = new Takimlar(this); this.yonetim = new Yonetim(this); this.sira = new Sirala(this);
   }
   // ---- the table
   cell(x, z) { return `${Math.floor(x / CELL)}_${Math.floor(z / CELL)}`; }
@@ -64,11 +64,12 @@ export class Oda {
   on_a(c, m) { const r = num(m[1], 0, 3000, 0); if (r) this.near(c, r, ['a', c.pid, ...m.slice(2)]); else this.all(['a', c.pid, ...m.slice(2)], c); }
   on_g(c, m, now) { this.takim.hear(c, m, now); }
   on_z(c, m, now) { this.yonetim.hear(c, m, now).catch(() => {}); }
+  on_n(c, m, now) { this.sira.hear(c, m, now); }
   on_i(c, m, now) { // something written, to everybody or to the team (soz.js)
     const k = m[1] === 1 ? 1 : 0, s = typeof m[2] === 'string' ? soz(m[2].slice(0, 600)) : '', no = (why) => c.send(JSON.stringify(['i', 0, why])); if (!s) return; if (k && !this.takim.of.has(c.uid)) return no('takim'); if (!yazabilir(c, now)) return no('hizli');
     const t = JSON.stringify(['i', c.pid, k, s]); for (const p of this.P.values()) if (!k || this.takim.bir(c.uid, p.uid)) p.send(t);
   }
-  on_q(c, m) { const p = this.P.get(m[1]); if (p && p !== c && !(m[2] === 'v' && this.takim.bir(c.uid, p.uid))) /* a blow against somebody of the same team goes nowhere */ p.send(JSON.stringify(['q', c.pid, ...m.slice(2)])); }
+  on_q(c, m, now) { const p = this.P.get(m[1]); if (p && p !== c && m[2] === 'k') this.sira.won(p, c, now); if (p && p !== c && !(m[2] === 'v' && this.takim.bir(c.uid, p.uid))) /* a blow against somebody of the same team goes nowhere */ p.send(JSON.stringify(['q', c.pid, ...m.slice(2)])); }
   truth(c, id) { const e = this.E.get(id); c.send(JSON.stringify(e ? ['e', 0, this.row(e)] : ['d', 0, id, 0])); } // refused: this is how it really is
   on_e(c, m, now) {
     const id = str(m[1], 24), k = m[2], K = KINDS[k]; if (!id || !Object.hasOwn(KINDS, k)) return; const x = num(m[3], -EDGE, EDGE), z = num(m[4], -EDGE, EDGE), o = this.E.get(id), lk = this.locks.get(id); if ((lk && lk !== c.pid) || (!o && m[8])) return this.truth(c, id); // m[8]: a change to something that stood there, not a new thing: if it is gone by now it stays gone

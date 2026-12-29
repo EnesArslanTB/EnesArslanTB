@@ -1,0 +1,7 @@
+// deer drinking at the lake (only where the shore is flat)
+clearFig(); await SIZE(640, 360); K.wx.day = 0; K.settings.bright = 1.12; const out = [], L = { x: 170, z: 95, y: 43.27 }; K.player.spawn(170, 200, 0); go(0.2); let i = 0;
+const shore = (a) => { for (let r = 30; r < 95; r += 0.4) { const x = L.x + Math.sin(a) * r, z = L.z + Math.cos(a) * r; if (gy(x, z) > L.y + 0.1) return [x, z, r]; } return null; }; const flat = []; for (let a = 0; a < 6.28; a += 0.06) { const s = shore(a); if (!s) continue; const [x, z] = s, o = [x + Math.sin(a) * 5, z + Math.cos(a) * 5], rise = gy(...o) - L.y; if (rise < 1.6 && rise > 0) flat.push([+a.toFixed(2), Math.round(s[2]), +rise.toFixed(1)]); } out.push(flat.map((f) => f.join('/')).join(' '));
+const pick = []; for (const f of flat) if (!pick.length || f[0] - pick.at(-1)[0] > 0.7) pick.push(f); 
+for (const [a] of pick.slice(0, 5)) { clearFig(); const s = shore(a), D = [[0.0, 0.9, Math.PI + 0.5, 1], [0.05, 2.6, 1.2, 0.93], [-0.05, 4.2, -1.9, 1.04]]; for (const [da, k, ya, sc] of D) { const q = shore(a + da) || s; stand('deer', q[0] + Math.sin(a) * k, q[1] + Math.cos(a) * k, a + ya, 'idle', 0.5 + k, { scale: sc }); }
+  for (const side of [1]) { const e = shore(a + 0.12 * side) || s, p = [e[0] + Math.sin(a) * 1.2, 0, e[1] + Math.cos(a) * 1.2]; p[1] = Math.max(L.y, gy(p[0], p[2])) + 0.75; cam(p, [s[0] + Math.sin(a) * 1.5, L.y + 1.0, s[1] + Math.cos(a) * 1.5], 46, 6.9); go(0.2); out.push([a, s.map(Math.round), await snap('g2_' + i++, 3)]); } }
+return out;

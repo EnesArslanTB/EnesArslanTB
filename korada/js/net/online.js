@@ -23,6 +23,7 @@ import { Visit } from './visit.js';
 import { Pings } from './ping.js';
 import { Owner } from './owner.js';
 import { Shops } from './shop.js';
+import { Ranks } from './rank.js';
 import { Team } from './team.js';
 import { settings, store } from '../core/settings.js';
 import { found } from '../game/looks.js';
@@ -39,7 +40,7 @@ const WHY = { bekle: 'Çok fazla yanlış deneme, biraz bekle', yanlis: 'Şifre 
 
 export class Online {
   constructor(G) {
-    this.G = G; this.live = this.ready = this.broken = this.left = false; this.quiet = 0; this.made = new Map(); this.codes = {}; this.no = 1; this.pid = 0; this.uid = ''; this.name = ''; this.body = null; this.born = 0; this.bodyT = 1e9; this.bad = new Set(); this.clear(); this.team = new Team(this); this.others = new Others(this); this.herd = new Herd(this.others); this.others.ticks.push((dt) => this.herd.update(dt)); this.fleet = new Fleet(this); this.bases = new Bases(this); this.sky = new Sky(this); this.ash = new Ash(this); this.lamp = new Lamp(this); this.rescue = new Rescue(this); this.alarm = new Alarm(this); this.ping = new Pings(this); this.visit = new Visit(this); this.others.ticks.push(() => this.ping.update()); this.owner = new Owner(this); this.shop = new Shops(this);
+    this.G = G; this.live = this.ready = this.broken = this.left = false; this.quiet = 0; this.made = new Map(); this.codes = {}; this.no = 1; this.pid = 0; this.uid = ''; this.name = ''; this.body = null; this.born = 0; this.bodyT = 1e9; this.bad = new Set(); this.clear(); this.team = new Team(this); this.others = new Others(this); this.herd = new Herd(this.others); this.others.ticks.push((dt) => this.herd.update(dt)); this.fleet = new Fleet(this); this.bases = new Bases(this); this.sky = new Sky(this); this.ash = new Ash(this); this.lamp = new Lamp(this); this.rescue = new Rescue(this); this.alarm = new Alarm(this); this.ping = new Pings(this); this.visit = new Visit(this); this.others.ticks.push(() => this.ping.update()); this.owner = new Owner(this); this.shop = new Shops(this); this.rank = new Ranks(this); this.others.ticks.push((dt) => this.rank.update(dt));
     G.on('inv', () => this.soon(3)); G.on('picked', () => this.soon(0.2)); addEventListener('pagehide', () => { if (this.ready && !this.left) { this.fleet.park(); this.keep(); this.link.flush(); } });
   }
   clear() { this.rows = new Map(); this.cells = new Map(); this.hearths = new Set(); this.stalls = new Set(); this.mine = new Set(); this.dirty = new Set(); this.hits = new Map(); this.shown = new Set(); this.waits = new Map(); this.sent = new Map(); this.strong = new Set(); this.want = []; this.at = 0; this.held = this.asked = null; this.full = false; this.scanT = 0; this.settleT = 0; }
@@ -49,7 +50,7 @@ export class Online {
   land() { // the island has arrived: what stands near is built up, and the player goes to where they were
     const G = this.G; let d = null; try { d = JSON.parse(this.body || 'null'); } catch { /* as if there was none */ } G.wx.given = (w) => this.clock(w); this.clock(G.wx); G.inv.load({}); this.fleet.list(); this.ash.land(); for (const r of this.rows.values()) if (FIXED[r[1]]) this.change(r, true); for (const D of G.deploy.list) if (D.fixed) { D.nid = 'x' + D.fixed; this.made.set(D.nid, D); const r = this.rows.get(D.nid); if (r) this.apply(D, r); }
     if (d && d.v === 1) { this.codes = d.codes || {}; this.born = d.born || 0; found(G, d.gr, d.gt, this.name); G.inv.load(d.inv || {}); G.events.load(d.ev); G.camp.load(d.kv); G.boats.load({ b: [], t: d.bt?.[0] === G.wx.day ? d.bt[1] : [] }); for (const k in d.sq || {}) G.sites.setQuest(k, d.sq[k], true); G.player.load(d.p); } else { this.born = G.wx.day; found(G, 0, 0, this.name); G.save.fresh(); this.clock(G.wx); }
-    G.events.next = this.quake(); G.events.breathT = 0; this.ready = true; this.stream(0, true); G.nat.spare(G.build); if (!(G.player.hp > 0)) G.save.wake(null); this.bases.land(d?.ft); this.others.land(); this.alarm.land(d?.bn); this.visit.land(d); this.shop.land(d?.sn); this.news(); this.keep();
+    G.events.next = this.quake(); G.events.breathT = 0; this.ready = true; this.stream(0, true); G.nat.spare(G.build); if (!(G.player.hp > 0)) G.save.wake(null); this.bases.land(d?.ft); this.others.land(); this.alarm.land(d?.bn); this.visit.land(d); this.shop.land(d?.sn); this.rank.land(); this.news(); this.keep();
   }
   clock(w) { // everybody has the same hour: it follows from the age of the island
     const s = (this.link.now() - this.t0) / SEC + 328.7, n = Math.floor(s / DAY), u = s - n * DAY; w.day = n; if (u < LIGHT) w.hour = 5.4 + (u * 13.8) / LIGHT; else { w.hour = 19.2 + ((u - LIGHT) * 10.2) / (DAY - LIGHT); if (w.hour >= 24) { w.hour -= 24; w.day++; } }
@@ -76,6 +77,7 @@ export class Online {
   on_c(id, ok, why) { this.answer('c' + id, ok, why); }
   on_g(...m) { this.team.hear(...m); }
   on_z(...m) { this.owner.hear(...m); }
+  on_n(...m) { this.rank.hear(...m); }
   on_i(pid, k, s) { if (this.ready) this.G.ui.chat.hear(pid, k, s); } // somebody has written
   ask(k, id, f, ...x) { this.waits.set(k + id, f); this.say(k, id, ...x); }
   answer(k, ...a) { const f = this.waits.get(k); if (!f) return; this.waits.delete(k); f(...a); }

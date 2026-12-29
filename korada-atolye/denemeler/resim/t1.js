@@ -1,0 +1,4 @@
+// the truck on the road in the late afternoon
+clearFig(); await SIZE(640, 360); K.wx.day = 0; K.settings.bright = 1.12; const V = K.trucks.list[0], out = []; const P = K.player; if (P.car) P.car.own.leave(P, true); V.ok = true; V.gas = 100; V.hp = 100; V.on = true; const spots = [[-14, 492], [250, 300], [404, -300], [-300, 105], [480, 440], [110, 470]]; let i = 0;
+for (const [x, z] of spots) { const b = K.trucks.berth(x, z, false); if (!b) { out.push(null); continue; } V.p = [b[0], gy(b[0], b[1]), b[1]]; V.yaw = b[2]; K.trucks.settle(V); P.spawn(b[0] + 2, b[1], 0); go(0.2); K.trucks.enter(V); P.third = true; KEY('KeyW', true); go(2.6); KEY('KeyW', false); eye(V.p, V.yaw, 7.5, 3.2, 1.5, 1.0, 46, 17.3); go(0.1); out.push([V.p.map(Math.round), +V.yaw.toFixed(2), Math.round(V.f || 0), await snap('t1_' + i++, 3)]); P.car.own.leave(P, true); K.fly(null); }
+return out;

@@ -7,13 +7,14 @@ import { TAU, clamp, damp, dampAngle, lerp, norm, qaxis, qmul, qrot, wrapAngle }
 
 const R = Math.random, pick = (l) => l[Math.floor(R() * l.length)], SEEN = (c) => !c.pass && !c.water && !(c.node && c.t === 1 && c.r < 0.22);
 // body: [height, radius, half length] of the trunk; speeds in m/s
+export const isMan = (k) => !!KIND[k]?.man; // one of the ash people, not an animal
 const KIND = {
   wolf: { name: 'Wolf', type: 'wolf', hp: 85, v: [0.9, 2.5, 6.7], dmg: 13, reach: 1.75, wait: 1.25, sight: 44, body: [0.58, 0.24, 0.42], bite: 'bite', meat: { et_cig: 4, deri: 8, kemik: 5, yag: 5 }, turn: 5.5, foe: true, snd: 'havla' },
   bear: { name: 'Bear', type: 'bear', hp: 430, v: [0.9, 2.4, 6.1], dmg: 34, reach: 2.4, wait: 1.9, sight: 26, body: [0.95, 0.5, 0.72], bite: 'slash', meat: { et_cig: 12, deri: 26, kemik: 14, yag: 26 }, turn: 3.2, foe: true, snd: 'kukre', r: 0.55 },
   boar: { name: 'Wild boar', type: 'boar', hp: 120, v: [0.8, 1.9, 5.8], dmg: 17, reach: 1.6, wait: 1.5, sight: 20, body: [0.5, 0.28, 0.4], bite: 'bite', meat: { et_cig: 6, deri: 7, kemik: 6, yag: 16 }, turn: 3.6, foe: true, snd: 'homur', angry: true },
   deer: { name: 'Deer', type: 'deer', hp: 75, v: [0.8, 2.6, 7.6], sight: 46, body: [0.95, 0.27, 0.5], meat: { et_cig: 7, deri: 14, kemik: 8, yag: 5 }, turn: 5, shy: true, snd: 'geyik' },
   goat: { name: 'Goat', type: 'goat', hp: 60, v: [0.7, 2.2, 6], sight: 32, body: [0.55, 0.23, 0.34], meat: { et_cig: 4, deri: 7, kemik: 5, yag: 3 }, turn: 6, shy: true, snd: 'mele' },
-  kulcu: { name: 'Ashman', type: 'raider', hp: 100, v: [1.15, 2.9, 4.9], sight: 62, armor: 0.06, foe: true, man: true, loot: 'kulcu', snd: 'bagir' },
+  kulcu: { name: 'Ashmen', type: 'raider', hp: 100, v: [1.15, 2.9, 4.9], sight: 62, armor: 0.06, foe: true, man: true, loot: 'kulcu', snd: 'bagir' },
   surgun: { name: 'Exile', type: 'raider', hp: 75, v: [1, 2.5, 4.7], sight: 46, foe: true, man: true, loot: 'surgun', snd: 'bagir' },
   nobetci: { name: 'Plant guard', type: 'guard', hp: 150, v: [1.1, 2.6, 4.4], sight: 66, armor: 0.3, foe: true, man: true, loot: 'asker', snd: 'telsizses' },
 };
