@@ -11,6 +11,11 @@ Adadakilere yazmak için Enter tuşuna bas; Tab tuşu "Herkes" ile "Takım" aras
 Biri evine saldırırsa nerede olursan ol haber gelir, yer haritada kırmızı görünür. Ölünce takım arkadaşının yatağında da uyanabilirsin.
 O tuşu hareketleri açar: el salla, bir yeri göster, alkışla, selam ver, otur, ellerini kaldır. Yakındakiler görür.
 Yay: sol tuşu basılı tut, bırakınca ok gider. Sağ tuşla gerip sol tıkla da atabilirsin; sağ tuşu bırakırsan ok geri alınır.
+L tuşu "Adanın işi ve sıralama" penceresini açar: her ada gününde herkesin birlikte bitirdiği bir iş vardır, ödülü ve puanı olur.
+Adaya ilk gelişinde yarım saat korunursun: öteki oyuncular sana zarar veremez, sen de onlara veremezsin.
+Gece yatağına F ile yat. Adadakilerin yarısından fazlası yatınca sabah olur.
+Takım arkadaşın kamyonu ya da kayığı sürerken yanına gelip F ile binebilirsin. O inerse T ile sen sürersin.
+Masa, raf ve silahlık üstüne koyduğun eşyayı gösterir. Tabureye ve sedire F ile oturulur.
 Dükkân (tezgâhta yapılır) evinin yanında durur, sen adada yokken de mal satar. Fiyatı sen koyarsın, herkes haritada görür. Tabelanın üstüne yazı yazabilirsin.
 Gece çok karanlık gelirse Ayarlar'da "Parlaklık" çubuğunu sağa çek.
 Yeni sürüm için dosya indirmen gerekmez: oyun açılırken yenisi varsa kendisi alır. Ana menünün altındaki sürüm yazısına basınca neyin değiştiğini görürsün.
@@ -30,6 +35,11 @@ For a team press B, look for a friend's name and press "Invite". They accept wit
 If a teammate goes down, walk over to them and press F to get them up. Your team also sees the marks you set on the map. K or a middle click points out to them what you are looking at.
 Enter writes to everybody on the island, Tab switches to your team only. Somebody can be muted in the B window.
 If somebody attacks your house you hear of it wherever you are, and the place is red on the map. After dying you can also wake up in the bed of a teammate.
+L opens "The island's job and the ranking": every island day there is one job for everybody together, with a reward and points.
+When you come to the island for the first time you are protected for half an hour: other players cannot hurt you, nor you them.
+At night lie down in your bed with F. When more than half of those on the island do so, morning comes.
+While a teammate is driving a truck or rowing a boat, walk up to it and get in with F. When they get out, T puts you in their place.
+A table, a shelf and a weapon rack show what you put on them. Sit down on a stool or a sofa with F.
 A shop (made at a workbench) stands beside your house and sells goods even while you are away. You set the prices, everybody sees it on the map. You can write on a sign.
 O opens the signs: wave, point, clap, salute, sit down, hands up. Everybody near you sees them.
 The bow: hold the left button and let go. Or draw with the right button and shoot with the left; letting go of the right button puts the arrow back.
