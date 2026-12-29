@@ -15,11 +15,12 @@ import { Bases } from './bases.js';
 import { Sky } from './sky.js';
 import { Ash } from './ash.js';
 import { Lamp, LAMP } from './lamp.js';
+import { Rescue } from './rescue.js';
 import { Team } from './team.js';
 import { store } from '../core/settings.js';
 import { ITEMS } from '../game/items.js';
 import { el } from '../ui/hud.js';
-import { hash2, wrapAngle } from '../core/util.js';
+import { hash2, stumble, wrapAngle } from '../core/util.js';
 
 const ISLANDS = 5, GROUND = 26, CELL = 64, SEC = 1000, IN = { b: 320, d: 320, s: 130, i: 90 }, OUT = { b: 420, d: 420, s: 170, i: 120 }, FIRST = { b: 0, d: 1, s: 2, i: 3 }, FIXED = { n: 1, f: 1, c: 1, p: 1, v: 1, q: 1, w: 1, y: 1, g: 1 }; // in metres: from where on a thing is made, and from where on it is put away again
 const LIE = 900, REST = { mush: 620, berry: 620, fibre: 620, pine: 1500, birch: 1500 }, DAY = 2280, LIGHT = 1620; // seconds: how long things lie about and plants need to come back; the length of a day and of its light
@@ -30,7 +31,7 @@ const WHY = { bekle: 'Too many wrong tries, wait a moment', yanlis: 'Wrong code'
 
 export class Online {
   constructor(G) {
-    this.G = G; this.live = this.ready = this.broken = this.left = false; this.quiet = 0; this.made = new Map(); this.codes = {}; this.no = 1; this.pid = 0; this.uid = ''; this.name = ''; this.body = null; this.born = 0; this.bodyT = 1e9; this.bad = new Set(); this.clear(); this.team = new Team(this); this.others = new Others(this); this.herd = new Herd(this.others); this.others.ticks.push((dt) => this.herd.update(dt)); this.fleet = new Fleet(this); this.bases = new Bases(this); this.sky = new Sky(this); this.ash = new Ash(this); this.lamp = new Lamp(this);
+    this.G = G; this.live = this.ready = this.broken = this.left = false; this.quiet = 0; this.made = new Map(); this.codes = {}; this.no = 1; this.pid = 0; this.uid = ''; this.name = ''; this.body = null; this.born = 0; this.bodyT = 1e9; this.bad = new Set(); this.clear(); this.team = new Team(this); this.others = new Others(this); this.herd = new Herd(this.others); this.others.ticks.push((dt) => this.herd.update(dt)); this.fleet = new Fleet(this); this.bases = new Bases(this); this.sky = new Sky(this); this.ash = new Ash(this); this.lamp = new Lamp(this); this.rescue = new Rescue(this);
     G.on('inv', () => this.soon(3)); G.on('picked', () => this.soon(0.2)); addEventListener('pagehide', () => { if (this.ready && !this.left) { this.fleet.park(); this.keep(); this.link.flush(); } });
   }
   clear() { this.rows = new Map(); this.cells = new Map(); this.hearths = new Set(); this.mine = new Set(); this.dirty = new Set(); this.hits = new Map(); this.shown = new Set(); this.waits = new Map(); this.sent = new Map(); this.strong = new Set(); this.want = []; this.at = 0; this.held = this.asked = null; this.full = false; this.scanT = 0; this.settleT = 0; }
@@ -47,7 +48,7 @@ export class Online {
   }
   quake() { const t = this.G.wx.time; for (let d = Math.floor(t / 24); ; d++) if (hash2(d, 77) < 0.75) { const a = d * 24 + 8 + 8 * hash2(d, 78); if (a > t) return a; } } // the mountain breathes at the same hour for everybody: on three days out of four, between eight and sixteen o'clock
   // ---- what comes in
-  hear(m) { const f = this['on_' + m[0]]; try { if (f) f.apply(this, m.slice(1)); else this.others.hear(m); } catch (e) { console.warn('online', m[0], e); } }
+  hear(m) { const f = this['on_' + m[0]]; try { if (f) f.apply(this, m.slice(1)); else this.others.hear(m); } catch (e) { stumble('online ' + m[0], e); } }
   on_w(w, l, body) { Object.assign(this, { pid: w.pid, uid: w.uid, name: w.ad, ada: w.ada, t0: w.t0 }); if (this.ready || this.broken) this.theirs = body; else this.body = body; this.tag = w.uid.slice(0, 6) + Math.floor(Date.now() / SEC).toString(36); this.n = 0; this.others.list(l); this.team.fresh(); }
   on_E(l) { for (const r of l) this.store(r); }
   on_W() { /* the link knows */ }
@@ -93,7 +94,7 @@ export class Online {
       else if (k === 'i') { o = G.drops.drop({ ...d.s }, [x, d.y, z], d.v || [0, 0, 0]); o.yaw = d.w || 0; o.spin = d.o || 0; if (d.q) G.drops.pin(o, d.q); }
       else if (k === 's') { o = G.deploy.add('kese', x, d.y, z, d.a, { slots: d.n, name: d.p ? (who === this.uid ? 'Your bag' : `${d.p}: bag`) : d.m, s: copy(d.s) }); o.box.mine = !!d.p && who === this.uid; const w = G.isl.water(x, z); o.sea = w - d.y > 0 && w - d.y < 0.4; }
       else if (ITEMS[d.i]) { o = G.deploy.add(d.i, x, d.y, z, d.a, { hp, lit: !!d.l, burn: d.b, cook: d.c ? [...d.c] : undefined, water: d.w, grow: d.g, day: d.d, run: !!d.r, s: copy(d.s) }); o.auth = d.k || []; this.seed(o, t); G.deploy.pass(o, this.since(t)); if (now) G.audio.play('yerlestir', [x, d.y, z]); }
-    } catch (e) { console.warn('online', id, e); this.bad.add(id); } finally { this.quiet--; } if (o) { o.nid = id; o.own = who; this.made.set(id, o); } return o;
+    } catch (e) { stumble('online ' + r[1], e); this.bad.add(id); } finally { this.quiet--; } if (o) { o.nid = id; o.own = who; this.made.set(id, o); } return o;
   }
   since(t) { return Math.max(0, (this.link.now() - t) / SEC); }
   seed(o, t) { o.seed = t % 1e9; o.cnt = 0; } // chance is the same in every game that works out what a fire or a machine has made since
@@ -195,11 +196,11 @@ export class Online {
   leave() { if (this.left) return; if (this.ready) this.fleet.park(); this.left = true; this.keep(); this.link.close(); this.live = this.ready = false; setTimeout(() => location.reload(), 250); }
   menu(word) { this.left = true; store.set('korada.soz', word); location.reload(); }
   async down(why) { // the line is cut: the island stands still until it is back
-    if (this.left || !this.live) return; const G = this.G; if (!this.ready) { this.menu('Connection lost.'); return; } if (why === 'cift') { this.menu('Somebody signed in to your account from somewhere else.'); return; } this.broken = true; this.ready = false; G.ui.shut(); G.input.release(); const d = el('<div id="cut" role="alert"><b>Connection lost</b><span>Connecting again, please wait.</span></div>'); G.ui.root.append(d); G.paused = true; const old = { rows: this.rows, sent: this.sent, dirty: this.dirty, strong: this.strong };
+    if (this.left || !this.live) return; const G = this.G; if (!this.ready) { this.menu('Connection lost.'); return; } if (why === 'cift') { this.menu('Somebody signed in to your account from somewhere else.'); return; } this.broken = true; this.ready = false; G.ui.shut(); G.input.release(); const d = el('<div id="cut" role="alert"><b>Connection lost</b><span>Connecting again, please wait.</span></div>'); G.ui.root.append(d); G.paused = true; const old = { pid: this.pid, rows: this.rows, sent: this.sent, dirty: this.dirty, strong: this.strong };
     for (const s of [0.5, 2, 4, 7, 10, 12, 15]) { await new Promise((f) => setTimeout(f, s * SEC)); const r = await this.knock(this.no); if (r.ok) { d.remove(); this.resume(old); return; } if (r.neden !== 'ulasma' && r.neden !== 'dolu') break; } this.menu('Connection lost. Check your internet and come in again.');
   }
   resume(old) { // back again: what others have done meanwhile is put on, what of ours did not get through is said again
     const G = this.G, now = this.link.now(), again = new Set([...old.sent.keys(), ...[...old.dirty].map((o) => o.nid)]); this.broken = false; this.ready = true; G.paused = false; for (const [id, r] of old.rows) { const n = this.rows.get(id), late = now - r[7] < 120e3 && r[6] === this.uid; if (FIXED[r[1]]) { if (!n) { if (again.has(id) || late) { this.store(r); this.say('e', id, r[1], r[2], r[3], r[4], r[5], r[8], 0); } else this.back(id); } else if (r[1] === 'q' && again.has(id)) { if (id.includes('.')) { this.store(r); this.say('e', id, r[1], r[2], r[3], 1, 0, r[8], 0); } else { this.change(n, true); this.bases.touch(G.forts.list[+id.slice(1)], true); } } else if (r[1] === 'v') { const T = this.fleet.l.get(id); if (T && again.has(id)) this.dirty.add(T); else if (n[7] !== r[7]) this.change(n, true); } else if (n[7] !== r[7] || n[4] !== r[4]) this.change(n, true); continue; } const o = this.made.get(id); if (!n && (again.has(id) || late)) { if (o) { o.whole = true; this.dirty.add(o); } else this.say('e', id, r[1], r[2], r[3], r[4], r[5], r[8], 0); } else if (n && again.has(id) && o) { if (old.strong.has(id)) o.whole = true; this.dirty.add(o); } }
-    for (const r of this.rows.values()) if (FIXED[r[1]] && !old.rows.has(r[0])) this.change(r, true); for (const [id, o] of [...this.made]) { o.busy = false; if (o.sky || o.lamp) continue; const n = this.rows.get(id), w = old.rows.get(id); if (this.dirty.has(o)) continue; if (!n) { if (o.fixed) continue; this.made.delete(id); o.nid = null; this.unmake(o); } else if (!w || n[7] !== w[7] || n[4] !== w[4]) this.apply(o, n); } this.stream(0, true); this.body = null; this.keep(); this.others.land(); this.herd.again(); this.fleet.again(); this.ash.again(); G.ui.toast('Connected again', 'task');
+    for (const r of this.rows.values()) if (FIXED[r[1]] && !old.rows.has(r[0])) this.change(r, true); for (const [id, o] of [...this.made]) { o.busy = false; if (o.sky || o.lamp) continue; const n = this.rows.get(id), w = old.rows.get(id); if (this.dirty.has(o)) continue; if (!n) { if (o.fixed) continue; this.made.delete(id); o.nid = null; this.unmake(o); } else if (!w || n[7] !== w[7] || n[4] !== w[4]) this.apply(o, n); } this.stream(0, true); this.body = null; this.keep(); this.others.land(); this.herd.again(); this.fleet.again(); this.ash.again(old.pid); G.ui.toast('Connected again', 'task');
   }
 }

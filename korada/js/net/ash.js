@@ -38,7 +38,7 @@ export class Ash {
   }
   away(O, no) { const A = this.G.ash; if (no !== this.no || this.mine) return; this.done = no; if (A.s && A.s.mode !== 'dus') A.gone(); }
   follow(S, dt) { // our picture of it: on its way, and drawn towards where it is said to be
-    const r = this.r, u = clamp((this.N.link.now() - r.t) / 1000, 0, 6), m = r.yaw + (r.w * u) / 2, to = [r.p[0] + Math.sin(m) * r.v * u, r.p[1] + r.vy * u, r.p[2] + Math.cos(m) * r.v * u], far = Math.hypot(to[0] - S.p[0], to[2] - S.p[2]) > 120; S.yaw = far ? r.yaw : dampAngle(wrapAngle(S.yaw + r.w * dt), r.yaw + r.w * u, 1.8, dt);
+    const r = this.r; if (!r) return; /* nobody has said yet where it is */ const u = clamp((this.N.link.now() - r.t) / 1000, 0, 6), m = r.yaw + (r.w * u) / 2, to = [r.p[0] + Math.sin(m) * r.v * u, r.p[1] + r.vy * u, r.p[2] + Math.cos(m) * r.v * u], far = Math.hypot(to[0] - S.p[0], to[2] - S.p[2]) > 120; S.yaw = far ? r.yaw : dampAngle(wrapAngle(S.yaw + r.w * dt), r.yaw + r.w * u, 1.8, dt);
     const v = [Math.sin(S.yaw) * r.v, r.vy, Math.cos(S.yaw) * r.v]; for (let i = 0; i < 3; i++) S.p[i] = far ? to[i] : damp(S.p[i] + v[i] * dt, to[i], 1.8, dt);
   }
   // ---- what our player has to do with it
@@ -66,7 +66,7 @@ export class Ash {
   // ---- coming to the island, somebody leaving, and once per frame
   land() { const A = this.G.ash; if (A.s) A.gone(); if (!A.w?.id) A.clear(); A.next = this.due(this.G.wx.time); this.lateT = 0; }
   lost(pid) { const S = this.G.ash.s; if (!S) return; S.T.delete(pid); if (pid === this.pid) this.heard = Math.min(this.heard, this.N.link.now() - GONE); }
-  again() { if (this.G.ash.s && !this.mine) this.heard = this.N.link.now(); } // after a cut line
+  again(was) { if (!this.G.ash.s) return; const now = this.N.link.now(); if (this.pid === was) { this.pid = 0; this.r = null; this.heard = now - GONE + 1600; } else this.heard = now; } // after a cut line. was: our number before it. If we flew the ship, somebody else may do so by now: we listen for a moment, and go on when nobody says anything
   update(dt) {
     const N = this.N, G = this.G, A = G.ash, S = A.s; if (!N.ready) return; if ((this.sweepT -= dt) < 0) { this.sweepT = 2; this.sweep(); } if (!S || S.mode === 'dus') { this.blows.clear(); return; } if (this.blows.size && (this.blowT -= dt) < 0) { this.blowT = 0.1; const l = [...this.blows]; this.blows.clear(); for (const [part, h] of l) if (this.mine) A.harm(h[0], part, h[1]); else N.say('q', this.pid, 'G', 'h', r1(h[0]), part, h[1] ? 1 : 0); if (A.s !== S || S.mode === 'dus') return; }
     if (this.mine) { if ((this.sayT -= dt) < 0) { this.sayT = S.mode === 'av' ? 0.5 : 1; this.tell(S); } return; } if (N.link.now() - this.heard > GONE + this.rank(this.pid) * 900) { this.pid = N.pid; this.gen++; this.sayT = 0; A.adopt(S); } // nobody flies it any more: we do

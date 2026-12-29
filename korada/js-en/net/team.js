@@ -1,6 +1,7 @@
 // The team: people who have found each other by name. They cannot hurt each other, know where the others are and build at each other's houses. Who belongs together is kept by the server
 // (korada-sunucu/takim.js); here is what this game knows of it and what it says about it. What one sees of it is in ui/team.js.
 import { kok } from './giris.js';
+import { clamp } from '../core/util.js';
 
 export const FULL = 8; // so many may belong together, the same number as in the server
 const now = () => performance.now();
@@ -9,7 +10,7 @@ const why = (w, n) => { // what stands in the way, in words; n: the name of the 
 };
 
 export class Team {
-  constructor(N) { this.N = N; this.G = N.G; this.t = null; this.u = new Set(); this.at = new Map(); this.asks = []; this.sent = new Map(); this.since = 0; this.ver = 0; this.going = false; } // t: { id, ad, l: [[uid, name, pid or 0], ...] }, the first one leads; at: pid -> [x, z]; asks: who wants us; sent: pid -> until when an invitation of ours holds
+  constructor(N) { this.N = N; this.G = N.G; this.t = null; this.u = new Set(); this.at = new Map(); this.asks = []; this.sent = new Map(); this.since = 0; this.ver = 0; this.going = false; this.pins = new Map(); this.told = ''; this.pinT = 0; } // t: { id, ad, l: [[uid, name, pid or 0], ...] }, the first one leads; at: pid -> [x, z]; asks: who wants us; sent: pid -> until when an invitation of ours holds; pins: pid -> the marks they have set on their chart; told: which of ours we have passed on, and to whom
   has(uid) { return this.u.has(uid); }
   get leads() { return !!this.t && this.t.l[0][0] === this.N.uid; }
   set(t) { this.t = t; this.u = new Set(t ? t.l.map((m) => m[0]) : []); if (!t) this.at.clear(); this.ver++; }
@@ -38,7 +39,11 @@ export class Team {
   find(s) { const q = kok(s), l = []; for (const O of this.N.others.l.values()) { const n = kok(O.name), i = q ? n.indexOf(q) : 0; if (i >= 0) l.push([i ? 1 : 0, n, O]); } return l.sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : 1)).map((a) => a[2]); } // by name, a part of it is enough; whoever is not on the island is not found
   // ---- where they are
   place(pid) { const O = this.N.others.l.get(pid); return O && O.here && O.buf.length ? [O.pos[0], O.pos[2]] : this.at.get(pid) || null; }
-  mates() { const o = []; if (this.t) for (const [u, n, pid] of this.t.l) if (pid && u !== this.N.uid) { const p = this.place(pid), q = this.G.player.pos; o.push({ pid, n, p, d: p ? Math.hypot(p[0] - q[0], p[1] - q[2]) : -1 }); } return o; }
-  marks() { return this.mates().filter((m) => m.p).map((m) => ({ x: m.p[0], z: m.p[1], k: 'dost', t: m.n })); }
-  update() { const t = now(); for (let i = this.asks.length - 1; i >= 0; i--) if (this.asks[i].end < t) { this.asks.splice(i, 1); this.ver++; } for (const [pid, e] of this.sent) if (e < t || !this.N.others.l.has(pid)) { this.sent.delete(pid); this.ver++; } }
+  mates() { const o = []; if (this.t) for (const [u, n, pid] of this.t.l) if (pid && u !== this.N.uid) { const p = this.place(pid), q = this.G.player.pos; o.push({ pid, n, p, d: p ? Math.hypot(p[0] - q[0], p[1] - q[2]) : -1, down: !!this.N.others.l.get(pid)?.down }); } return o; }
+  marks() { const o = this.mates().filter((m) => m.p).map((m) => ({ x: m.p[0], z: m.p[1], k: m.down ? 'yarali' : 'dost', t: m.down ? `${m.n} (down)` : m.n })); for (const [pid, l] of this.pins) { const O = this.N.others.l.get(pid); if (!O || !O.mate) { this.pins.delete(pid); continue; } for (const p of l) o.push({ x: p[0], z: p[1], k: 'takimisaret', t: `${O.name} ${p[2]}` }); } return o; }
+  pinned(O, l) { if (!O?.mate) return; const o = []; for (let i = 0; i + 2 < l.length && o.length < 5; i += 3) if (Math.abs(l[i]) <= 1000 && Math.abs(l[i + 1]) <= 1000) o.push([l[i], l[i + 1], clamp(l[i + 2] | 0, 1, 9)]); if (o.length) this.pins.set(O.pid, o); else this.pins.delete(O.pid); } // somebody has set or taken away a mark on their chart
+  share(t) { // ours go to the others of the team, again whenever something about them or about who is there changes
+    if (t < this.pinT) return; this.pinT = t + 600; if (!this.t || !this.N.ready) { this.told = ''; return; } const l = this.t.l.filter((m) => m[2] && m[0] !== this.N.uid).map((m) => m[2]), p = this.G.events.pins.slice(0, 5), k = l.join() + '|' + p.map((q) => q.join()).join(';'); if (k === this.told) return; const had = this.told && !this.told.endsWith('|'); this.told = k; if (p.length || had) for (const pid of l) this.N.say('q', pid, 'M', ...p.flatMap((q) => [q[0], q[1], q[2]]));
+  }
+  update() { const t = now(); this.share(t); for (let i = this.asks.length - 1; i >= 0; i--) if (this.asks[i].end < t) { this.asks.splice(i, 1); this.ver++; } for (const [pid, e] of this.sent) if (e < t || !this.N.others.l.has(pid)) { this.sent.delete(pid); this.ver++; } }
 }

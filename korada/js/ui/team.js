@@ -2,6 +2,7 @@
 import { glyph } from './glyphs.js';
 import { el } from './hud.js';
 import { FULL } from '../net/team.js';
+import { LIES, LIFT } from '../net/rescue.js';
 import { clamp } from '../core/util.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -10,7 +11,7 @@ const metres = (d) => (d < 0 ? '' : d > 950 ? `${(d / 1000).toFixed(1)} km` : `$
 export class TeamSheet {
   constructor(ui) {
     this.ui = ui; this.G = ui.G; this.sure = false; this.shown = {}; this.sayT = 0; this.secT = 0;
-    const r = this.root = el(`<section class="team" aria-label="Takım"><button class="x" data-a="kapat" aria-label="Kapat">${glyph('kapat')}</button><h2></h2><p class="word" role="status"></p><div class="cols"><div class="mine"><h3></h3><ul class="us"></ul><form class="kur"><label><span>Takımına ad ver, istersen boş bırak</span><input name="takim" maxlength="16" autocomplete="off" spellcheck="false" enterkeyhint="done"></label><button type="submit">Takım kur</button></form><div class="acts"></div></div><div class="find"><h3>Adadaki oyuncular</h3><form class="ara"><label><span>Arkadaşının adını yaz</span><input name="oyuncu" maxlength="16" autocomplete="off" spellcheck="false" enterkeyhint="search"></label><button type="submit">Ara</button></form><ul class="hits"></ul></div></div><p class="note">Takımdakiler birbirine zarar veremez. Birbirinizin adını uzaktan, yerini haritada ve pusulada görür, aynı evi birlikte kurarsınız.</p></section>`);
+    const r = this.root = el(`<section class="team" aria-label="Takım"><button class="x" data-a="kapat" aria-label="Kapat">${glyph('kapat')}</button><h2></h2><p class="word" role="status"></p><div class="cols"><div class="mine"><h3></h3><ul class="us"></ul><form class="kur"><label><span>Takımına ad ver, istersen boş bırak</span><input name="takim" maxlength="16" autocomplete="off" spellcheck="false" enterkeyhint="done"></label><button type="submit">Takım kur</button></form><div class="acts"></div></div><div class="find"><h3>Adadaki oyuncular</h3><form class="ara"><label><span>Arkadaşının adını yaz</span><input name="oyuncu" maxlength="16" autocomplete="off" spellcheck="false" enterkeyhint="search"></label><button type="submit">Ara</button></form><ul class="hits"></ul></div></div><p class="note">Takımdakiler birbirine zarar veremez. Birbirinizin adını uzaktan, yerini ve işaretlerini haritada görür, aynı evi birlikte kurarsınız. Yaralanan arkadaşını yanına gidip yerden kaldırabilirsin.</p></section>`);
     this.$ = (s) => r.querySelector(s); this.q = this.$('[name=oyuncu]'); r.addEventListener('contextmenu', (e) => e.preventDefault()); r.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && b.dataset.a) this.click(b.dataset.a, b.dataset.v); });
     r.addEventListener('submit', (e) => { e.preventDefault(); if (e.target.className === 'kur') { this.G.net.team.found(e.target.takim.value); e.target.takim.value = ''; } else this.look(true); }); this.q.addEventListener('input', () => { this.word('', false); this.look(false); });
     r.addEventListener('keydown', (e) => { if (e.code !== 'Escape' || e.target.tagName !== 'INPUT') return; e.preventDefault(); this.G.input.k.Escape = true; /* the mouse comes back when the key comes up */ ui.escT = performance.now(); e.target.blur(); ui.close(); });
@@ -46,6 +47,14 @@ export class Crew { // while playing: an invitation that has come, with its two 
     const T = this.G.net.team, a = (this.G.net.ready && T.asks[0]) || null; if (a === this.a) return; this.a = a; this.box.hidden = !a; if (!a) return; this.box.querySelector('b').textContent = a.by; this.box.querySelector('p').textContent = a.ad ? `seni ${a.ad} takımına çağırıyor` : 'seni takımına çağırıyor';
   }
   update(dt) {
-    const T = this.G.net.team; T.update(); this.show(); if (this.a) this.box.querySelector('u').style.transform = `scaleX(${clamp((this.a.end - performance.now()) / this.a.all).toFixed(3)})`; if ((this.t -= dt) > 0) return; this.t = 0.5; const s = this.G.net.ready ? T.mates().map((m) => `<p>${esc(m.n)}<i>${metres(m.d)}</i></p>`).join('') : ''; if (s !== this.last) { this.last = s; this.list.innerHTML = s ? '<h3>Takımın</h3>' + s : ''; }
+    const T = this.G.net.team; T.update(); this.show(); if (this.a) this.box.querySelector('u').style.transform = `scaleX(${clamp((this.a.end - performance.now()) / this.a.all).toFixed(3)})`; if ((this.t -= dt) > 0) return; this.t = 0.5; const s = this.G.net.ready ? T.mates().map((m) => `<p class="${m.down ? 'down' : ''}">${esc(m.n)}<i>${m.down ? 'yaralı ' : ''}${metres(m.d)}</i></p>`).join('') : ''; if (s !== this.last) { this.last = s; this.list.innerHTML = s ? '<h3>Takımın</h3>' + s : ''; }
+  }
+}
+
+export class Fallen { // our player lies on the ground and waits for somebody of the team, or gets one of them up
+  constructor(ui) { this.ui = ui; this.G = ui.G; this.last = ''; this.box = el('<div id="down" role="status" hidden><b></b><i><u></u></i><p></p><span></span></div>'); ui.hud.root.append(this.box); this.$ = (s) => this.box.querySelector(s); }
+  update() {
+    const G = this.G, P = G.player, d = P.dead ? null : P.down, a = d ? null : G.net.rescue.at, on = !!(d || a); if (this.box.hidden === on) { this.box.hidden = !on; this.last = ''; } if (!on) return; this.$('u').style.transform = `scaleX(${clamp(d ? d.t / LIES : a.t / LIFT).toFixed(3)})`;
+    const t = d ? ['Yaralandın', d.by ? `${d.by} seni kaldırıyor` : d.h ? `En yakın arkadaşın ${d.h.n}, ${metres(d.h.d)}` : 'Yakında seni kaldıracak kimse yok', d.let > 0 ? 'Vazgeçiyorsun' : this.ui.pad ? 'Vazgeçmek için Zıpla düğmesini basılı tut' : 'Vazgeçmek için Boşluk tuşunu basılı tut'] : [a.O.name, 'Kaldırıyorsun, yanından ayrılma', '']; const k = t.join('|'); if (k === this.last) return; this.last = k; this.box.className = a ? 'lift' : ''; this.$('b').textContent = t[0]; this.$('p').textContent = t[1]; this.$('span').textContent = t[2];
   }
 }

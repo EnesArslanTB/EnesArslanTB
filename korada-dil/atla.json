@@ -22,6 +22,7 @@
 ".all span",
 "(any-pointer: fine)",
 "game/player.js|acı",
+"net/rescue.js|acı",
 "translate({0}px,{1}px) translate(-50%,-100%) scale({2})",
 ".hits button"
 ]

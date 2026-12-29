@@ -5,6 +5,7 @@ Bu klasördeki KAMODA.exe tek başına başka yere taşınırsa açılmaz, yanı
 İsmini ve şifreni yazıp giriş yap, sonra "Oyna" düğmesine bas. İsmin yeniyse hesabın hemen açılır.
 Karakterin ve evin internetteki ortak adada durur. Aynı isim ve şifreyle başka bir bilgisayardan da girebilirsin.
 Takım kurmak için oyunda B tuşuna bas, arkadaşının adını ara ve "Davet et" düğmesine bas. O da Y tuşuyla kabul eder.
+Takım arkadaşın yere düşerse yanına git, F tuşuyla ayağa kaldır. Haritaya koyduğun işaretleri takımın da görür.
 Adadakilere yazmak için Enter tuşuna bas; Tab tuşu "Herkes" ile "Takım" arasında geçer. Rahatsız eden birini B penceresinde "Sustur" ile susturabilirsin.
 Gece çok karanlık gelirse Ayarlar'da "Parlaklık" çubuğunu sağa çek.
 F11 tam ekranı açıp kapatır. Oyundan çıkmak için ana menüde "Çık" düğmesine bas.
@@ -19,6 +20,7 @@ The KAMODA.exe in this folder does not work without the files next to it.
 Write your name and password, then press "Play". A new name opens an account at once.
 Your character and your house are kept on the shared island on the internet.
 For a team press B, look for a friend's name and press "Invite". They accept with Y.
+If a teammate goes down, walk over to them and press F to get them up. Your team also sees the marks you set on the map.
 Enter writes to everybody on the island, Tab switches to your team only. Somebody can be muted in the B window.
 If the nights are too dark for you, move the slider "Brightness" in the settings.
 If Windows says "protected your PC": press "More info", then "Run anyway".

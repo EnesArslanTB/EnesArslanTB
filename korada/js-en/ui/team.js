@@ -2,6 +2,7 @@
 import { glyph } from './glyphs.js';
 import { el } from './hud.js';
 import { FULL } from '../net/team.js';
+import { LIES, LIFT } from '../net/rescue.js';
 import { clamp } from '../core/util.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -10,7 +11,7 @@ const metres = (d) => (d < 0 ? '' : d > 950 ? `${(d / 1000).toFixed(1)} km` : `$
 export class TeamSheet {
   constructor(ui) {
     this.ui = ui; this.G = ui.G; this.sure = false; this.shown = {}; this.sayT = 0; this.secT = 0;
-    const r = this.root = el(`<section class="team" aria-label="Team"><button class="x" data-a="kapat" aria-label="Close">${glyph('kapat')}</button><h2></h2><p class="word" role="status"></p><div class="cols"><div class="mine"><h3></h3><ul class="us"></ul><form class="kur"><label><span>Give your team a name, or leave it empty</span><input name="takim" maxlength="16" autocomplete="off" spellcheck="false" enterkeyhint="done"></label><button type="submit">Found a team</button></form><div class="acts"></div></div><div class="find"><h3>Players on the island</h3><form class="ara"><label><span>Type the name of your friend</span><input name="oyuncu" maxlength="16" autocomplete="off" spellcheck="false" enterkeyhint="search"></label><button type="submit">Search</button></form><ul class="hits"></ul></div></div><p class="note">People of a team cannot hurt each other. You see each other's names from afar and each other's place on the map and the compass, and build the same house together.</p></section>`);
+    const r = this.root = el(`<section class="team" aria-label="Team"><button class="x" data-a="kapat" aria-label="Close">${glyph('kapat')}</button><h2></h2><p class="word" role="status"></p><div class="cols"><div class="mine"><h3></h3><ul class="us"></ul><form class="kur"><label><span>Give your team a name, or leave it empty</span><input name="takim" maxlength="16" autocomplete="off" spellcheck="false" enterkeyhint="done"></label><button type="submit">Found a team</button></form><div class="acts"></div></div><div class="find"><h3>Players on the island</h3><form class="ara"><label><span>Type the name of your friend</span><input name="oyuncu" maxlength="16" autocomplete="off" spellcheck="false" enterkeyhint="search"></label><button type="submit">Search</button></form><ul class="hits"></ul></div></div><p class="note">Teammates cannot hurt each other. You see each other's names from far away and each other's places and marks on the map, and you build at the same house. A teammate who is down can be got up again: walk over to them.</p></section>`);
     this.$ = (s) => r.querySelector(s); this.q = this.$('[name=oyuncu]'); r.addEventListener('contextmenu', (e) => e.preventDefault()); r.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && b.dataset.a) this.click(b.dataset.a, b.dataset.v); });
     r.addEventListener('submit', (e) => { e.preventDefault(); if (e.target.className === 'kur') { this.G.net.team.found(e.target.takim.value); e.target.takim.value = ''; } else this.look(true); }); this.q.addEventListener('input', () => { this.word('', false); this.look(false); });
     r.addEventListener('keydown', (e) => { if (e.code !== 'Escape' || e.target.tagName !== 'INPUT') return; e.preventDefault(); this.G.input.k.Escape = true; /* the mouse comes back when the key comes up */ ui.escT = performance.now(); e.target.blur(); ui.close(); });
@@ -46,6 +47,14 @@ export class Crew { // while playing: an invitation that has come, with its two 
     const T = this.G.net.team, a = (this.G.net.ready && T.asks[0]) || null; if (a === this.a) return; this.a = a; this.box.hidden = !a; if (!a) return; this.box.querySelector('b').textContent = a.by; this.box.querySelector('p').textContent = a.ad ? `wants you in the team ${a.ad}` : 'wants you in their team';
   }
   update(dt) {
-    const T = this.G.net.team; T.update(); this.show(); if (this.a) this.box.querySelector('u').style.transform = `scaleX(${clamp((this.a.end - performance.now()) / this.a.all).toFixed(3)})`; if ((this.t -= dt) > 0) return; this.t = 0.5; const s = this.G.net.ready ? T.mates().map((m) => `<p>${esc(m.n)}<i>${metres(m.d)}</i></p>`).join('') : ''; if (s !== this.last) { this.last = s; this.list.innerHTML = s ? '<h3>Your team</h3>' + s : ''; }
+    const T = this.G.net.team; T.update(); this.show(); if (this.a) this.box.querySelector('u').style.transform = `scaleX(${clamp((this.a.end - performance.now()) / this.a.all).toFixed(3)})`; if ((this.t -= dt) > 0) return; this.t = 0.5; const s = this.G.net.ready ? T.mates().map((m) => `<p class="${m.down ? 'down' : ''}">${esc(m.n)}<i>${m.down ? 'down ' : ''}${metres(m.d)}</i></p>`).join('') : ''; if (s !== this.last) { this.last = s; this.list.innerHTML = s ? '<h3>Your team</h3>' + s : ''; }
+  }
+}
+
+export class Fallen { // our player lies on the ground and waits for somebody of the team, or gets one of them up
+  constructor(ui) { this.ui = ui; this.G = ui.G; this.last = ''; this.box = el('<div id="down" role="status" hidden><b></b><i><u></u></i><p></p><span></span></div>'); ui.hud.root.append(this.box); this.$ = (s) => this.box.querySelector(s); }
+  update() {
+    const G = this.G, P = G.player, d = P.dead ? null : P.down, a = d ? null : G.net.rescue.at, on = !!(d || a); if (this.box.hidden === on) { this.box.hidden = !on; this.last = ''; } if (!on) return; this.$('u').style.transform = `scaleX(${clamp(d ? d.t / LIES : a.t / LIFT).toFixed(3)})`;
+    const t = d ? ['You are down', d.by ? `${d.by} is getting you up` : d.h ? `Your nearest teammate is ${d.h.n}, ${metres(d.h.d)}` : 'Nobody is near who could get you up', d.let > 0 ? 'Giving up' : this.ui.pad ? 'Hold the jump button to give up' : 'Hold the space bar to give up'] : [a.O.name, 'Getting them up, stay close', '']; const k = t.join('|'); if (k === this.last) return; this.last = k; this.box.className = a ? 'lift' : ''; this.$('b').textContent = t[0]; this.$('p').textContent = t[1]; this.$('span').textContent = t[2];
   }
 }

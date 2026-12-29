@@ -15,6 +15,8 @@ Kullanıcı 29 Aralık 13.00'e (Türkiye saati) kadar geliştirmeye devam edilme
 - Kül Gemisi (zeplin) herkes için aynı: `js/net/ash.js` (kim yönetir, kimi avlar, isabetler, enkaz ve sandıkları), satır türü `g`. Yöneten oyuncu düşerse sıradaki devralır.
 - Yazışma: Enter, `js/ui/chat.js`; sunucuda `soz.js` (kötü söz ve bağlantı süzgeci, hız sınırı; hiçbir şey saklanmaz), harf `i`. Susturma B penceresinde, kapatma Ayarlar'da.
 - Fener savaşı herkes için aynı: `js/net/lamp.js`, tek satır `gfener`. Yakan kişinin çekirdeği biter, fener iki ada günü yanar; başında duranlar birlikte korur, yöneten düşerse sıradaki devralır. Denemeler `two16.mjs` (iki kişi), `fener1.js` (tek kişi).
+- Takım arkadaşını kaldırma ve ortak harita işaretleri: `js/net/rescue.js` (yere düşenin oyunu süreyi sayar: 45 saniye, kaldırma 4,5 saniye), `Team.share/pinned` (`js/net/team.js`), gösterge `Fallen` (`js/ui/team.js`). Sözler `['q', pid, 'R'|'M', …]`; eski sürümler anlamazsa yok sayar. Deneme `two17.mjs`.
+- Bir parçadaki hata bütün oyunu dondurmaz: `G.part()` (`js/main.js`), `stumble()` (`js/core/util.js`). Denemelerde (`?test=1`) hatalar bilerek fırlatılır, `K.soft = true` gerçek oyundaki gibi davranır.
 - Gün batımından sonra yer simsiyah kalıyordu: `world/weather.js` `uGlow` kalan ışığı verir. Ayarlar'da Parlaklık (`uGam`).
 
 ## Oyuncu başına ayrı kalanlar

@@ -6,7 +6,7 @@
 import { KIND, GUN } from '../game/ai.js';
 import { ITEMS } from '../game/items.js';
 import { ROUND, when } from './link.js';
-import { clamp, damp, lerp, wrapAngle } from '../core/util.js';
+import { clamp, damp, lerp, stumble, wrapAngle } from '../core/util.js';
 
 const DEAD = 1, FIGHT = 2, AIM = 4, EATS = 8, ALERT = 16, STILL = 32, FIRE = 64, SIDE = 128, HOW = 256; // HOW: times 0 to 3, which way it has fallen
 const TICK = 0.15, NEAR = 260, REACH = 170, SIGHT = 265, LOST = 300, QUIET = 3000; // seconds between two words at least; metres: from another player that a word is worth, one looks after it, it is made, it is put away; ms without a word until its keeper is taken to be gone
@@ -73,7 +73,7 @@ export class Herd {
   want(m) { if (m.far && this.N.ready) { this.take(m, null); m.come = m.eat = 0; } } // our player lays a hand on it
   let(m, pid, gen) { m.far = true; m.pid = pid; m.gen = gen; m.heard = this.N.link.now(); m.deeds = []; m.told = 0; m.lunge = 0; m.goal = null; m.fire = 0; } // looked after by somebody else from now on
   // ---- a far one, once per frame
-  live(m, dt) { try { this.walk(m, dt); } catch (e) { console.warn('herd', m.nid, e); m.drop(); } }
+  live(m, dt) { try { this.walk(m, dt); } catch (e) { stumble('herd', e); m.drop(); } }
   walk(m, dt) {
     const G = this.G, N = this.N, B = m.buf, now = N.link.now(), P = G.player, p = m.pos; if (m.dead) m.deadT += dt; m.d = away(P.pos, p); if (now - m.heard > QUIET && N.ready) { if (m.d < REACH && !P.dead && this.L.first(p[0], p[2])) { this.take(m, null); return; } if (now - m.heard > QUIET * 2) { m.drop(); return; } } if (m.d > LOST) { m.drop(); return; } if (!B.length) return;
     const O = this.L.l.get(m.pid), want = Math.min(2600, (O ? O.late : 150) + m.gap + 45); m.lag = m.fresh ? want : damp(m.lag, want, 1.5, dt); const T = now - m.lag; if (m.fresh) this.pass(m, B[0]); while (B.length > 1 && B[1].t <= T) { B.shift(); this.pass(m, B[0]); } m.fresh = false;
