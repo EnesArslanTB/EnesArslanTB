@@ -17,6 +17,10 @@ Kullanıcı 29 Aralık 13.00'e (Türkiye saati) kadar geliştirmeye devam edilme
 - Fener savaşı herkes için aynı: `js/net/lamp.js`, tek satır `gfener`. Yakan kişinin çekirdeği biter, fener iki ada günü yanar; başında duranlar birlikte korur, yöneten düşerse sıradaki devralır. Denemeler `two16.mjs` (iki kişi), `fener1.js` (tek kişi).
 - Takım arkadaşını kaldırma ve ortak harita işaretleri: `js/net/rescue.js` (yere düşenin oyunu süreyi sayar: 45 saniye, kaldırma 4,5 saniye), `Team.share/pinned` (`js/net/team.js`), gösterge `Fallen` (`js/ui/team.js`). Sözler `['q', pid, 'R'|'M', …]`; eski sürümler anlamazsa yok sayar. Deneme `two17.mjs`.
 - Hareketler (O tuşu, telefonda düğme): el salla, göster, alkışla, selam ver, otur, ellerini kaldır. `js/game/signs.js`, şerit `js/ui/signs.js`; ötekilere `['a', 160, 'E', ad]`. Deneme `two18.mjs`.
+- "Görünüm" sayfası: saç, ten, kulaklık, üst, pantolon rengi. `js/game/looks.js` (tek sayı: parça başına üç bit), renkler `DYES` (`js/gfx/materials.js`), sayfa `js/ui/looks.js`. Ötekilere kıyafet listesinin sonunda `%` ile başlayan söz olarak gider, eski sürümler onu görmezden gelir. Deneme `two19.mjs`.
+- Evine saldırı haberi: `js/net/alarm.js` (45 m'den uzaktayken yazı, boru sesi, haritada işaret; dönünce "Sen yokken"). Deneme `two20.mjs`.
+- Yönetici araçları: `korada-sunucu/yonetim.js` (harf `z`: kod, oyundan atma, yasak, af, duyuru), oyunda `js/net/owner.js` (yazışmada `/yardim`, B penceresinde düğmeler). Kod Cloudflare'de `YONETICI` gizli değeridir, depoda yoktur; ilk kez ya da değiştirmek için `YONETICI=... node yukle.mjs`, sonraki yüklemeler ona dokunmaz. Deneme `two21.mjs`.
+- Tanımsız ad denetimi: `denemeler/denetim/bak.sh` (ESLint `no-undef`), `js/` değişince çalıştır.
 - Bir parçadaki hata bütün oyunu dondurmaz: `G.part()` (`js/main.js`), `stumble()` (`js/core/util.js`). Denemelerde (`?test=1`) hatalar bilerek fırlatılır, `K.soft = true` gerçek oyundaki gibi davranır.
 - Gün batımından sonra yer simsiyah kalıyordu: `world/weather.js` `uGlow` kalan ışığı verir. Ayarlar'da Parlaklık (`uGam`).
 

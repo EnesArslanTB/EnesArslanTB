@@ -1,5 +1,6 @@
 // The castaway: walking, swimming, needs, wounds and the camera.
 import { signing, signClip, pose } from './signs.js';
+import { show } from './looks.js';
 import { ITEMS } from './items.js';
 import { STEP } from '../world/physics.js';
 import { VOLCANO } from '../world/island.js';
@@ -14,7 +15,7 @@ export class Player {
     this.G = G; this.pos = [0, 0, 0]; this.vel = [0, 0, 0]; this.yaw = 0; this.pitch = 0; this.ground = true; this.crouch = 0; this.eye = 1.63; this.hp = 100; this.food = 85; this.water = 80; this.heat = 100; this.stam = 100; this.air = 100; this.gas = 0; this.bleed = 0; this.regen = 0; this.dead = false; this.swim = false; this.under = false; this.third = false; this.kick = [0, 0]; this.kickV = [0, 0]; this.shake = 0; this.list = []; this.stride = 0; this.speed = 0; this.camY = 0; this.zoom = 1; this.ads = false; this.run = false; this.hurtT = 0; this.last = {}; this.sleepT = 0; this.stat = { days: 0, kills: 0, wood: 0, stone: 0, dist: 0 }; this.camD = 0; this.slow = 0; this.busyT = 0; this.air2 = 0; this.noise = 0; this.god = false; this.tempNow = 15; this.down = null; /* lies on the ground and can still be got up: net/rescue.js */ this.sign = null; /* waves or sits: signs.js */
   }
   body() { // the figure seen in third person, in the inventory and as a shadow
-    if (this.actor) return this.actor; const a = this.actor = this.G.chars.spawn('hero'); a.play('idle', { loop: true }); a.force = true; return a;
+    if (this.actor) return this.actor; const a = this.actor = this.G.chars.spawn('hero'); a.play('idle', { loop: true }); a.force = true; show(this.G); return a;
   }
   spawn(x, z, yaw = 0, y) { const p = this.pos; p[0] = x; p[2] = z; p[1] = y ?? this.G.phys.support(x, z, 500, 0.2, 0, this.G.phys.near(x - 1, z - 1, x + 1, z + 1)).y; if (y === undefined) p[1] = this.G.isl.height(x, z); this.vel = [0, 0, 0]; this.yaw = yaw; this.pitch = 0; this.ground = true; this.camY = p[1]; this.dead = false; this.down = null; this.swim = false; this.lad = null; this.kick = [0, 0]; this.kickV = [0, 0]; }
   get eyePos() { return [this.pos[0], this.camY + this.eye, this.pos[2]]; }

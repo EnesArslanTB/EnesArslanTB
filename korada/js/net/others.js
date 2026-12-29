@@ -6,6 +6,8 @@ import { manParts, rayParts } from '../game/ai.js';
 import { OUTFIT } from '../gfx/chars.js';
 import { T } from '../gfx/fx.js';
 import { el } from '../ui/hud.js';
+import { told, word } from '../game/looks.js';
+import { settings } from '../core/settings.js';
 import { ROUND, when } from './link.js';
 import { add, clamp, damp, lerp, qrot, smooth, wrapAngle } from '../core/util.js';
 
@@ -17,7 +19,7 @@ const near = (a, b, r) => (a[0] - b[0]) ** 2 + (a[2] - b[2]) ** 2 < r * r;
 
 export class Other extends Player { // walks and acts like one's own player, but by what is heard about them; for blows, shots and animals they are one more body in the list
   constructor(L, pid, uid, name, look) {
-    super(L.G); this.L = L; this.pid = pid; this.uid = uid; this.name = name; this.look = look || []; this.far = true; this.third = true; this.kind = 'oyuncu'; this.k = { man: true, name, r: 0.3 }; this.o = {}; this.foe = false; this.state = 'oyuncu'; this.mid = 1.15; this.acc = 0; this.max = 100; this.scale = 1; this.here = false; this.buf = []; this.late = 120; this.gap = 160; this.lag = 400; this.held = null; this.did = -1; this.bits = GROUND; this.pull = 0; this.fresh = true; this.light = null; this.lamp = null; this.tag = null; this.over = ''; this.said = ''; this.saidT = 0; this.seeT = 0; this.clear = false; this.vis = 0; this.stepK = 0; this.ride = this.T = null;
+    super(L.G); this.L = L; this.pid = pid; this.uid = uid; this.name = name; this.look = Array.isArray(look) ? look : []; this.far = true; this.third = true; this.kind = 'oyuncu'; this.k = { man: true, name, r: 0.3 }; this.o = {}; this.foe = false; this.state = 'oyuncu'; this.mid = 1.15; this.acc = 0; this.max = 100; this.scale = 1; this.here = false; this.buf = []; this.late = 120; this.gap = 160; this.lag = 400; this.held = null; this.did = -1; this.bits = GROUND; this.pull = 0; this.fresh = true; this.light = null; this.lamp = null; this.tag = null; this.over = ''; this.said = ''; this.saidT = 0; this.seeT = 0; this.clear = false; this.vis = 0; this.stepK = 0; this.ride = this.T = null;
   }
   get a() { return this.actor; }
   get mate() { return this.L.N.team.has(this.uid); } // of our own team: nothing of ours can hurt them
@@ -42,7 +44,7 @@ export class Other extends Player { // walks and acts like one's own player, but
     const G = this.G, B = this.buf; if (!this.here || !B.length) return; const want = Math.min(2600, this.late + this.gap + 45); this.lag = this.fresh ? want : damp(this.lag, want, 1.5, dt); const now = this.L.N.link.now() - this.lag; if (this.did < 0) this.pass(B[0]); while (B.length > 1 && B[1].t <= now) { B.shift(); this.pass(B[0]); } const s = B[0], n = B[1], p = this.pos, y0 = p[1]; let vx = s.vx, vz = s.vz, u = 0, leap = false;
     if (n) { u = clamp((now - s.t) / (n.t - s.t)); leap = Math.hypot(n.p[0] - s.p[0], n.p[2] - s.p[2]) > (s.ride && n.ride ? 60 : 12) || !!((s.bits ^ n.bits) & DEAD); for (let i = 0; i < 3; i++) p[i] = leap ? s.p[i] : lerp(s.p[i], n.p[i], u); this.yaw = wrapAngle(s.yaw + wrapAngle(n.yaw - s.yaw) * u); this.pitch = lerp(s.pitch, n.pitch, u); vx = lerp(s.vx, n.vx, u); vz = lerp(s.vz, n.vz, u); if (leap) this.fresh = true; } else { const e = this.dead || this.ride ? 0 : clamp((now - s.t) / 1000, 0, 0.25); p[0] = s.p[0] + s.vx * e; p[1] = s.p[1]; p[2] = s.p[2] + s.vz * e; this.yaw = s.yaw; this.pitch = s.pitch; if (now - s.t > 600) vx = vz = 0; }
     if (this.T) this.L.N.fleet.put(this.T, s.ride, n && !leap ? n.ride : null, u, dt, s.t, n ? 0 : clamp((now - s.t) / 1000, 0, 0.25)); this.vel = [vx, dt > 0 ? (p[1] - y0) / dt : 0, vz]; this.speed = Math.hypot(vx, vz); this.crouch = damp(this.crouch, this.bits & LOW ? 1 : 0, 11, dt); this.eye = lerp(1.63, 1.02, this.crouch); this.camY = p[1]; this.pull = damp(this.pull, this.bits & DRAWN ? 1 : 0, 7, dt); this.lad = this.bits & CLIMB ? { n: [Math.sin(this.yaw), Math.cos(this.yaw)] } : null; this.climbV = clamp(this.vel[1] / 2, -1, 1);
-    const me = G.player.pos, d = Math.hypot(p[0] - me[0], p[1] - me[1], p[2] - me[2]); this.d = d; if (!this.actor && (d > 420 || !this.figure())) { if (this.T) this.L.N.fleet.alone(this.T, dt); return; } const a = this.actor; if (this.fresh) { this.fresh = false; a.yaw = this.yaw + Math.PI; a.force = true; } this.animate(dt); if (this.worn !== this.look) { this.worn = this.look; G.chars.dress(a, this.look.filter((id) => OUTFIT[id])); } this.lights(dt, a); if (!this.dead && !this.car && !this.swim) { this.steps(dt, d); this.bar(); }
+    const me = G.player.pos, d = Math.hypot(p[0] - me[0], p[1] - me[1], p[2] - me[2]); this.d = d; if (!this.actor && (d > 420 || !this.figure())) { if (this.T) this.L.N.fleet.alone(this.T, dt); return; } const a = this.actor; if (this.fresh) { this.fresh = false; a.yaw = this.yaw + Math.PI; a.force = true; } this.animate(dt); if (this.worn !== this.look) { this.worn = this.look; G.chars.dress(a, this.look.filter((id) => OUTFIT[id])); G.chars.dye(a, told(this.look)); } this.lights(dt, a); if (!this.dead && !this.car && !this.swim) { this.steps(dt, d); this.bar(); }
   }
   figure() { const a = this.G.chars.spawn('hero'); if (!a) return false; this.actor = a; a.play('idle', { loop: true }); if (this.dead) a.play('death-a', { loop: false, fade: 0, speed: 9 }); a.yaw = this.yaw + Math.PI; a.force = true; this.worn = null; this.stance = null; return true; }
   lights(dt, a) { // a torch or a lantern in the hand
@@ -98,7 +100,7 @@ export class Others {
   ride() { /* filled in by what they can ride */ }
   roll() { const l = [...this.l.values()].map((O) => esc(O.name)).sort(), N = this.N; return `<p class="note"><b>${esc(N.name)}</b>, ${N.no}. adadasın. ${l.length ? `Seninle birlikte ${l.length + 1} kişi var: ${l.slice(0, 24).join(', ')}${l.length > 24 ? ' ve başkaları' : ''}.` : 'Şu an adada senden başka kimse yok.'} Evin, eşyaların ve yerin sunucuda saklanır, çıkınca kaybolmaz.</p>`; }
   // ---- what we say
-  look() { return this.N.ready || this.N.broken ? this.G.inv.wear.s.filter(Boolean).map((s) => s.id).filter((id) => OUTFIT[id]) : []; }
+  look() { if (!this.N.ready && !this.N.broken) return []; const l = this.G.inv.wear.s.filter(Boolean).map((s) => s.id).filter((id) => OUTFIT[id]); if (settings.gor) l.push(word(settings.gor)); return l; } // the clothes, and the colours as one more word that starts with %
   act(r, ...m) { if (this.N.ready && this.hz >= 1) this.N.say('a', r, ...m); } // over in a moment, for those within r metres. Slower than once a second we only speak when nobody is near
   swung(name) { const i = ACTS.indexOf(name); if (i < 0) return; this.did = (this.did + 1) % 4096; this.what = i; this.sayT = Math.min(this.sayT, 0.03); }
   shot(s, o) { // an arrow or a bullet leaves

@@ -1,0 +1,3 @@
+#!/bin/bash
+# names that are used but never defined, and other certain faults, in all modules of the game
+S=/tmp/claude-0/s/501060920150/scratchpad; cd $S/lint; rm -rf src && cp -r ${1:-/home/user/EnesArslanTB/korada/js} src; timeout 110 npx eslint src -f json > out.json 2> err.txt; node -e "const r = JSON.parse(require('fs').readFileSync('out.json','utf8')); let e = 0; for (const f of r) for (const m of f.messages) if (m.severity === 2) { e++; if (e < 40) console.log('E', f.filePath.split('/src/')[1], m.line + ':' + m.column, m.ruleId, m.message.slice(0, 140)); } console.log(e + ' faults in ' + r.length + ' files');"

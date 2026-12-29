@@ -13,7 +13,7 @@ export const PRESETS = { // maxPix: most points of the finished picture, scale: 
 };
 export const TOUCH = matchMedia('(pointer: coarse)').matches; // phones and tablets: many points on a small screen, and little strength to draw them
 export function quality(name, soft) { const q = { ...PRESETS[name] }; if (TOUCH || soft) { q.maxPix = Math.min(q.maxPix, soft ? 0.75e6 : name === 'low' ? 1e6 : 1.6e6); if (name === 'low') { q.tex = 0.5; q.least = 0.45; } } return q; }
-const DEF = { v: 2, preset: '', found: '', foundT: 0, res: 'oto', fov: 75, sens: 1, invertY: false, master: 0.8, music: 0.55, sfx: 0.9, bob: 1, shake: 1, difficulty: 'normal', third: false, subtitles: false, chat: true, bright: 1 };
+const DEF = { v: 2, preset: '', found: '', foundT: 0, res: 'oto', fov: 75, sens: 1, invertY: false, master: 0.8, music: 0.55, sfx: 0.9, bob: 1, shake: 1, difficulty: 'normal', third: false, subtitles: false, chat: true, bright: 1, gor: 0, gorT: 0, gorK: '' };
 const kept = store.get(KEY) || {}; if (kept.v !== 2) { if (kept.autoRes === false) kept.res = '1'; delete kept.autoRes; delete kept.preset; kept.v = 2; } // earlier versions saved a lighter setting when they should have saved nothing
 export const settings = Object.assign({}, DEF, kept);
 export const saveSettings = () => store.set(KEY, settings);

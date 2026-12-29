@@ -18,7 +18,7 @@ export class Chat {
     const G = this.G, N = G.net; if (this.on || !N.ready) return; if (!G.settings.chat) { this.ui.toast('Yazışma kapalı. Ayarlar sayfasından açabilirsin.', 'no'); return; } this.on = true; if (!N.team.t) this.team = 0; this.mark(); this.form.hidden = false; this.ui.root.classList.add('saying'); this.q.value = this.last; this.last = ''; this.q.focus();
   }
   stop() { if (!this.on) return; this.on = false; this.form.hidden = true; this.ui.root.classList.remove('saying'); this.q.blur(); if (!this.ui.busy) this.ui.capture(); }
-  send() { const s = this.q.value.trim(); this.q.value = ''; if (s) { this.sent = s; this.G.net.say('i', this.team, s); } this.stop(); } sent = '';
+  send() { const s = this.q.value.trim(); this.q.value = ''; if (s[0] === '/') this.G.net.owner.order(s); else if (s) { this.sent = s; this.G.net.say('i', this.team, s); } this.stop(); } sent = '';
   swap() { this.team = !this.team && this.G.net.team.t ? 1 : 0; this.mark(); }
   mark() { const t = !!this.G.net.team.t; this.who.textContent = this.team ? 'Takım' : 'Herkes'; this.who.classList.toggle('mate', !!this.team); this.form.querySelector('p').textContent = this.ui.pad ? 'Vazgeçmek için oyuna dokun. Şifreni kimseye yazma.' : t ? 'Tab ile herkese ya da takımına yaz. Şifreni kimseye yazma.' : 'Enter gönderir, Esc kapatır. Şifreni kimseye yazma.'; }
   // ---- reading

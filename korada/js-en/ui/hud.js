@@ -39,7 +39,7 @@ export class Hud {
     const P = this.G.player, b = this.$('#caps'), e = el('<div><span></span></div>'); e.querySelector('span').textContent = t; if (pos) { const dx = pos[0] - P.pos[0], dz = pos[2] - P.pos[2]; if (Math.hypot(dx, dz) > 2) { const a = Math.atan2(dx, -dz) + P.yaw; e.prepend(el(`<svg viewBox="0 0 20 20" aria-hidden="true" style="transform:rotate(${Math.round((a * 180) / Math.PI)}deg)"><path d="M10 2l6 9h-4v7H8v-7H4z"/></svg>`)); } } b.append(e); while (b.children.length > 3) b.firstChild.remove(); setTimeout(() => { e.classList.add('out'); setTimeout(() => e.remove(), 400); }, 3400);
   }
   title(a, b) { if (this.titleT) { if (this.titles.length < 3) this.titles.push([a, b]); return; } this.show(a, b); }
-  show(a, b) { const t = this.$('#title'); t.querySelector('h2').textContent = a; t.querySelector('p').textContent = b || ''; t.classList.add('on'); this.titleT = 5.2; }
+  show(a, b) { const t = this.$('#title'); t.querySelector('h2').textContent = a; t.querySelector('p').textContent = b || ''; t.classList.add('on'); this.titleT = 5.2 + Math.max(0, (b || '').length - 60) * 0.05; }
   banner(t, k, s) { const b = this.$('#banner'); this.set('bn', !!t, (v) => { b.hidden = !v; }); if (!t) return; this.set('bt', t, () => { b.querySelector('b').textContent = t; }); this.set('bs', s || '', (v) => { b.querySelector('span').textContent = v; }); this.set('bk', Math.round(k * 300), () => { b.querySelector('u').style.transform = `scaleX(${clamp(k)})`; }); }
   compass() {
     const G = this.G, P = G.player, c = this.cv, dpr = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, h = 44; if (!w) return; if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.height = h + 'px'; this.cy = null; } if ((this.mt = (this.mt || 0) - 1) < 0) { this.mt = 15; this.marks = G.events.marks(); this.cy = null; } if (this.cy !== null && Math.abs(this.cy - P.yaw) < 0.0012 && !this.marks.length) return; this.cy = P.yaw; const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h); const hd = -P.yaw, F = 2.1, X = (a) => w / 2 + (wrapAngle(a - hd) / F) * w, fade = (q) => clamp(1.15 - Math.abs(q - w / 2) / (w / 2)) ; x.lineCap = 'round'; x.textAlign = 'center'; x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 3; x.shadowOffsetY = 1;
@@ -48,6 +48,6 @@ export class Hud {
   }
   path(k) { this.pc ||= {}; return this.pc[k] || (this.pc[k] = new Path2D(glyphPath(k))); }
 }
-export const MARK = { goal: '#ffd47a', kor: '#ff8a4d', yuk: '#ffb35c', canta: '#9fe0d0', us: '#eef3e8', yatak: '#b9d8e8', dusman: '#ff6a55', arac: '#e7d9b4', kayik: '#e7d9b4', otojir: '#e7d9b4', at: '#e7d9b4', kale: '#ff7b5e', takas: '#ffd9a0', haber: '#b9d8e8', isaret: '#e3bdff', gemi: '#ff6a55', dost: '#93e58c', takimisaret: '#93e58c', yarali: '#ff8a75' };
+export const MARK = { goal: '#ffd47a', kor: '#ff8a4d', yuk: '#ffb35c', canta: '#9fe0d0', us: '#eef3e8', yatak: '#b9d8e8', dusman: '#ff6a55', arac: '#e7d9b4', kayik: '#e7d9b4', otojir: '#e7d9b4', at: '#e7d9b4', kale: '#ff7b5e', takas: '#ffd9a0', haber: '#b9d8e8', isaret: '#e3bdff', gemi: '#ff6a55', dost: '#93e58c', takimisaret: '#93e58c', yarali: '#ff8a75', saldiri: '#ff6a55' };
 export { el };
 void damp;
