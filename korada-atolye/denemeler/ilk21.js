@@ -1,0 +1,5 @@
+// step 21: the third chapter by keys: walk into three ruins, look for the pages, break an ember stone; how long does each way take?
+const P = K.player, out = []; P.god = false; P.hp = 100; P.food = P.water = 90; K.noWild = false; K.wx.hour = 9; const Q = K.events.q; out.push(['chapter', Q.ch, JSON.stringify(Q.p).slice(0, 200)]);
+const places = Object.entries(K.isl.pos).filter(([n]) => ['chapel', 'village', 'wreck', 'radio', 'mine', 'observatory'].includes(n)).map(([n, p]) => [n, p]).sort((a, b) => Math.hypot(a[1][0] - P.pos[0], a[1][2] - P.pos[2]) - Math.hypot(b[1][0] - P.pos[0], b[1][2] - P.pos[2])); out.push(P.pos.map(Math.round), places.map((p) => [p[0], Math.round(Math.hypot(p[1][0] - P.pos[0], p[1][2] - P.pos[2]))].join()).join(' '));
+for (const [n, p] of places.slice(0, 2)) { const f0 = K.events.found.size, r = await go(p[0], p[2], 14, 75); await tick(1.5); out.push([n, r, 'found', K.events.found.size - f0, 'hp', Math.round(P.hp), toasts()]); await shot('65-' + n); }
+out.push(['hurt', HURT.slice(-6)]); return out;
