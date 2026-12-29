@@ -1,0 +1,42 @@
+KAMODA'YI ITCH.IO'YA YÜKLEME REHBERİ
+
+ÖNCE BUNU OKU
+Oyunu herkese açmadan önce tek bir soru kaldı: ana karakterin modeli (RTC7d.fbx) nereden geldi ve başkalarına dağıtmaya izin veriyor mu?
+Bunu bilmiyorsan sayfayı "Draft" (taslak) olarak bırak. Taslağı yalnız sen görürsün.
+Öteki bütün modellerin, dokuların ve seslerin lisansı belli ve oyundaki "Emeği geçenler" sayfasında yazıyor.
+
+1. HESAP
+- itch.io adresine gir, sağ üstte "Register" yazısına bas.
+- Kullanıcı adı, şifre ve e-posta yaz. "I'm interested in distributing content on itch.io" kutusunu işaretle.
+- 13 yaşından büyük olmak gerekiyor. Oyunu parayla satmak için 18 yaş ya da bir yetişkinin yönettiği hesap gerekiyor. Ücretsiz yayın için gerekmiyor.
+- Gelen e-postadaki bağlantıya basıp hesabı onayla.
+
+2. YENİ PROJE
+Sağ üstte adının yanındaki oka bas, "Upload new project" seç. Açılan sayfayı böyle doldur:
+
+Title .................. KAMODA
+Project URL ............ kamoda (doluysa kamoda-game yaz)
+Short description ...... Survive on a volcanic island with your friends: build, repair, raid and light the old lighthouse again.
+Classification ......... Games
+Kind of project ........ Downloadable
+Release status ......... In development
+Pricing ................ No payments
+
+Uploads: "Upload files" düğmesine bas, KAMODA.zip dosyasını seç. Yükleme bitince yanındaki "Windows" kutusunu işaretle.
+Android dosyasını şimdilik koyma. Gerçek bir telefonda denenmedi.
+
+Description ............ sayfa.html dosyasındaki yazı. Yazı kutusunun sağ üstündeki <> düğmesine bas, yazının hepsini yapıştır, <> düğmesine tekrar bas.
+Genre .................. Survival
+Tags ................... survival, multiplayer, crafting, base-building, open-world, first-person, 3d, co-op, exploration, sandbox
+AI generation disclosure  Yes. Graphics, Sound, Text & Dialog ve Code kutularının hepsini işaretle.
+Community .............. Comments
+
+Cover image ............ kapak.png
+Screenshots ............ resimler klasöründeki resimler, sırasıyla
+
+3. GÖRÜNÜRLÜK
+"Visibility & access" bölümünde önce "Draft" kalsın, "Save & view page" düğmesine bas ve sayfana bak.
+Her şey doğruysa ve ana karakterin izni belliyse "Edit game" sayfasına dön, "Public" seç, "Save" düğmesine bas.
+
+4. YENİ SÜRÜM GELİNCE
+"Edit game" sayfasında eski KAMODA.zip dosyasını sil, yenisini yükle, "Windows" kutusunu yeniden işaretle, "Save" düğmesine bas.
