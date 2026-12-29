@@ -10,7 +10,7 @@ namespace Korada
     [InitializeOnLoad]
     static class KoradaSetup
     {
-        public const string ScenePath = "Assets/Korada/Korada.unity"; const string Seen = "korada.opened";
+        public const string ScenePath = "Assets/Kamoda/Kamoda.unity"; const string Seen = "korada.opened";
 
         static KoradaSetup() { EditorApplication.delayCall += Look; }
 
@@ -29,11 +29,11 @@ namespace Korada
             Scene s = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             Camera c = new GameObject("Kamera").AddComponent<Camera>(); c.tag = "MainCamera"; c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = Color.black; c.cullingMask = 0;
             EditorSceneManager.SaveScene(s, ScenePath); EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
-            PlayerSettings.companyName = "Korada"; PlayerSettings.productName = "Korada"; PlayerSettings.runInBackground = true; PlayerSettings.fullScreenMode = FullScreenMode.Windowed; PlayerSettings.defaultScreenWidth = 960; PlayerSettings.defaultScreenHeight = 540;
+            PlayerSettings.companyName = "Kamoda"; PlayerSettings.productName = "Kamoda"; PlayerSettings.runInBackground = true; PlayerSettings.fullScreenMode = FullScreenMode.Windowed; PlayerSettings.defaultScreenWidth = 960; PlayerSettings.defaultScreenHeight = 540;
             AssetDatabase.SaveAssets();
         }
 
-        [MenuItem("Korada/Oyna")]
+        [MenuItem("Kamoda/Oyna")]
         static void PlayFromMenu() { Play(false); }
 
         public static void Play(bool usualBrowser)
@@ -47,20 +47,20 @@ namespace Korada
     {
         Texture2D cover; GUIStyle text, big;
 
-        [MenuItem("Korada/Başlangıç penceresi")]
+        [MenuItem("Kamoda/Başlangıç penceresi")]
         public static void Open()
         {
-            KoradaWelcome w = GetWindow<KoradaWelcome>(true, "Korada", true); w.minSize = w.maxSize = new Vector2(640, 528);
+            KoradaWelcome w = GetWindow<KoradaWelcome>(true, "Kamoda", true); w.minSize = w.maxSize = new Vector2(640, 528);
         }
 
         void OnGUI()
         {
-            if (cover == null) cover = Resources.Load<Texture2D>("KoradaKapak");
+            if (cover == null) cover = Resources.Load<Texture2D>("KamodaKapak");
             if (cover != null) GUI.DrawTexture(new Rect(0, 0, 640, 360), cover, ScaleMode.ScaleAndCrop);
             if (text == null) { text = new GUIStyle(EditorStyles.wordWrappedLabel) { alignment = TextAnchor.MiddleCenter, fontSize = 13 }; big = new GUIStyle(GUI.skin.button) { fontSize = 22, fontStyle = FontStyle.Bold }; }
             bool on = EditorApplication.isPlayingOrWillChangePlaymode;
             if (GUI.Button(new Rect(170, 374, 300, 56), on ? "Durdur" : "Oyna", big)) { if (on) EditorApplication.isPlaying = false; else KoradaSetup.Play(false); }
-            GUI.Label(new Rect(20, 436, 600, 40), "Oyun kendi penceresinde, tam ekran açılır. Çıkmak için oyunda Esc, sonra Oyundan çık.", text);
+            GUI.Label(new Rect(20, 436, 600, 40), "Oyun kendi penceresinde, tam ekran açılır. İsmini ve şifreni yazıp giriş yap, sonra Oyna düğmesine bas.", text);
             using (new EditorGUI.DisabledScope(on)) if (GUI.Button(new Rect(170, 486, 300, 28), "Her zaman kullandığım tarayıcıda aç")) KoradaSetup.Play(true);
         }
     }

@@ -184,7 +184,9 @@ export class Online {
   known(p, code) { if (code) this.codes[p.nid] = code; else delete this.codes[p.nid]; p.code = code; p.know = true; this.soon(0.5); }
   // ---- what is far away and still matters: own beds, hearths and bags
   sights() { const o = []; for (const id of this.mine) { const r = this.rows.get(id), d = r[8]; o.push({ id: r[1] === 's' ? 'kese' : d.i, x: r[2], y: d.y, z: r[3], yaw: d.a, nid: id }); } return o; }
-  beds() { return this.sights().filter((D) => D.id === 'uyku' || D.id === 'yatak'); }
+  beds() { // where one can wake up again: the own beds, and those of the team, by whose name
+    const l = this.sights().filter((D) => D.id === 'uyku' || D.id === 'yatak'), t = this.team.t; if (t) for (const r of this.rows.values()) if (r[1] === 'd' && (r[8]?.i === 'uyku' || r[8]?.i === 'yatak') && r[6] !== this.uid && this.team.has(r[6])) l.push({ id: r[8].i, x: r[2], y: r[8].y, z: r[3], yaw: r[8].a, nid: r[0], by: t.l.find((q) => q[0] === r[6])?.[1] || '' }); return l;
+  }
   built(x, z, r) { const a = Math.floor((x - r) / CELL), b = Math.floor((x + r) / CELL), c = Math.floor((z - r) / CELL), d = Math.floor((z + r) / CELL); for (let i = a; i <= b; i++) for (let j = c; j <= d; j++) for (const id of this.cells.get((i + 64) * 256 + j + 64) || []) { const q = this.rows.get(id); if (q[1] === 'b' && Math.hypot(q[2] - x, q[3] - z) < r) return true; } return false; }
   dice(D) { return D.seed === undefined ? Math.random() : hash2(D.seed, ++D.cnt); }
   // ---- the character

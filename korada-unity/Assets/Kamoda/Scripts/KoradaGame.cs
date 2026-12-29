@@ -20,21 +20,21 @@ namespace Korada
         static void Begin()
         {
             if (one != null) return;
-            GameObject g = new GameObject("Korada"); DontDestroyOnLoad(g); one = g.AddComponent<KoradaGame>();
+            GameObject g = new GameObject("Kamoda"); DontDestroyOnLoad(g); one = g.AddComponent<KoradaGame>();
         }
 
         void Start()
         {
             vsync = QualitySettings.vSyncCount; rate = Application.targetFrameRate; QualitySettings.vSyncCount = 0; Application.targetFrameRate = 15; // the graphics card is left to the game
-            Application.runInBackground = true; cover = Resources.Load<Texture2D>("KoradaKapak");
+            Application.runInBackground = true; cover = Resources.Load<Texture2D>("KamodaKapak");
             if (Camera.allCamerasCount == 0) { Camera c = gameObject.AddComponent<Camera>(); c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = Color.black; c.cullingMask = 0; }
-            string folder = Path.Combine(Application.streamingAssetsPath, "korada");
-            if (!File.Exists(Path.Combine(folder, "index.html"))) { Fail("Oyunun dosyaları eksik. Assets/StreamingAssets/korada klasörünü zip dosyasından yeniden çıkar."); return; }
+            string folder = Path.Combine(Application.streamingAssetsPath, "kamoda");
+            if (!File.Exists(Path.Combine(folder, "index.html"))) { Fail("Oyunun dosyaları eksik. Assets/StreamingAssets/kamoda klasörünü zip dosyasından yeniden çıkar."); return; }
             server = new KoradaServer(folder); if (!server.Open(FirstPort, 20, 3000)) { server = null; Fail("Oyun için boş bir kapı bulunamadı. Bilgisayarı yeniden başlatıp bir daha dene."); return; }
             OpenWindow(PlayerBrowser);
         }
 
-        void Fail(string t) { problem = t; Debug.LogError("Korada: " + t); }
+        void Fail(string t) { problem = t; Debug.LogError("Kamoda: " + t); }
 
         // ---- the window
         static bool PlayerBrowser // chosen in the welcome window: the usual browser instead of a window of its own
@@ -51,13 +51,13 @@ namespace Korada
             string url = "http://127.0.0.1:" + server.Port + "/?pencere=1"; linked = false; lost = -1; window = null; opened = Time.realtimeSinceStartup;
             if (!usual)
             {
-                string data = Path.Combine(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Korada"), "pencere"); // the saved game lives here
+                string home = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), old = Path.Combine(home, "Korada"), data = Path.Combine(Directory.Exists(old) ? old : Path.Combine(home, "Kamoda"), "pencere"); // the account and the settings live here, under the older name where that was used already
                 string args = "--app=\"" + url + "\" --user-data-dir=\"" + data + "\" --start-fullscreen --no-first-run --no-default-browser-check --disable-extensions --disable-sync --disable-background-mode --hide-crash-restore-bubble --force_high_performance_gpu --autoplay-policy=no-user-gesture-required";
                 foreach (string exe in Browsers())
                 {
                     if (!File.Exists(exe)) continue;
                     try { Directory.CreateDirectory(data); window = Process.Start(new ProcessStartInfo(exe, args) { UseShellExecute = Path.DirectorySeparatorChar == '\\' }); return; }
-                    catch (Exception e) { Debug.LogWarning("Korada: " + exe + " açılamadı, sıradaki deneniyor. " + e.Message); }
+                    catch (Exception e) { Debug.LogWarning("Kamoda: " + exe + " açılamadı, sıradaki deneniyor. " + e.Message); }
                 }
             }
             Application.OpenURL(url);

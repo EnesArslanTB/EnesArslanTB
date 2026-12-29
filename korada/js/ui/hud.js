@@ -49,5 +49,6 @@ export class Hud {
   path(k) { this.pc ||= {}; return this.pc[k] || (this.pc[k] = new Path2D(glyphPath(k))); }
 }
 export const MARK = { goal: '#ffd47a', kor: '#ff8a4d', yuk: '#ffb35c', canta: '#9fe0d0', us: '#eef3e8', yatak: '#b9d8e8', dusman: '#ff6a55', arac: '#e7d9b4', kayik: '#e7d9b4', otojir: '#e7d9b4', at: '#e7d9b4', kale: '#ff7b5e', takas: '#ffd9a0', haber: '#b9d8e8', isaret: '#e3bdff', gemi: '#ff6a55', dost: '#93e58c', takimisaret: '#93e58c', yarali: '#ff8a75', saldiri: '#ff6a55' };
-export { el };
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`); // a name inside a piece of page
+export { el, esc };
 void damp;

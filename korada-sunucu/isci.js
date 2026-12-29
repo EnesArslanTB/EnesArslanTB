@@ -9,6 +9,7 @@ export class Hesap extends DurableObject {
   yonet(ad, iz) { return this.h.yonet(ad, iz); }
   yasak(ad, till) { return this.h.yasak(ad, till); }
 }
+const ada = (env, n) => env.ADA.get(env.ADA.idFromName(`${SEZON}${n}`), { locationHint: 'eeur' }); let last = { t: 0, kisi: 0 }; // last: how many are playing, asked for again after ten seconds at the earliest
 const kapi = (env) => env.HESAP.get(env.HESAP.idFromName('hesap'), { locationHint: 'eeur' });
 export class Ada extends DurableObject {
   constructor(ctx, env) {
@@ -23,7 +24,8 @@ export class Ada extends DurableObject {
 export default {
   async fetch(req, env) {
     const u = new URL(req.url); if (u.pathname === '/giris' && req.method === 'POST') { let j = {}; try { const t = await req.text(); if (t.length < 2000) j = JSON.parse(t) || {}; } catch { /* not for us */ } return new Response(JSON.stringify(await kapi(env).gir(j.ad, j.key, req.headers.get('CF-Connecting-IP') || '')), { headers: HEAD }); }
+    if (u.pathname === '/durum') { const now = Date.now(); if (now - last.t > 10e3) { let k = 0; for (let i = 1; i <= ADALAR; i++) { const s = await (await ada(env, i).fetch('https://ada/')).json(); k += s.kisi; if (s.kisi < s.max) break; } last = { t: now, kisi: k }; } return new Response(JSON.stringify({ kisi: last.kisi, son: env.SURUM || '' }), { headers: HEAD }); } // for the first page of the game: the islands fill up one after the other; son: the newest version, set by yukle.mjs
     const m = /^\/ada\/(\d)$/.exec(u.pathname), n = m ? +m[1] : 0; if (n < 1 || n > ADALAR) return new Response('KAMODA', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
-    return env.ADA.get(env.ADA.idFromName(`${SEZON}${n}`), { locationHint: 'eeur' }).fetch(req);
+    return ada(env, n).fetch(req);
   },
 };

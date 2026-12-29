@@ -1204,7 +1204,6 @@
 "ui/menus.js|{0} dk": "{0} min",
 "ui/menus.js|cihaza": "on this device",
 "ui/menus.js|{0} / {1} sayfa": "{0} / {1} pages",
-"ui/menus.js|{2} m uzakta": "{2} m away",
 "ui/menus.js|gece": "night",
 "ui/menus.js|Doldur": "Reload",
 "ui/tip.js|sn": "s",
@@ -1452,5 +1451,9 @@
 "Oyundan at": "Send off",
 "Emin misin?": "Are you sure?",
 "Yasakla": "Ban",
-"Artık yönetici değilsin": "You are no longer the owner"
+"Artık yönetici değilsin": "You are no longer the owner",
+"Yeni sürüm {0} çıktı. Arkadaşlarınla aynı sürümü kullan.": "Version {0} is out. Play the same version as your friends.",
+"Şu an adada {0} kişi var": "{0} on the island right now",
+"Sürüm {0}": "Version {0}",
+"Takımından {0}, {1} m uzakta": "{0} of your team, {1} m away"
 }

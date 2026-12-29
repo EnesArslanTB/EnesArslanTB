@@ -53,7 +53,7 @@ namespace Korada
             try { l.Start(32); }
             catch (SocketException) { return false; }
             listener = l; Port = port; running = true;
-            new Thread(Accept) { IsBackground = true, Name = "Korada kapı" }.Start();
+            new Thread(Accept) { IsBackground = true, Name = "Kamoda kapı" }.Start();
             return true;
         }
 
@@ -65,7 +65,7 @@ namespace Korada
                 try { c = listener.AcceptTcpClient(); }
                 catch (Exception) { break; }
                 lock (clients) clients.Add(c);
-                new Thread(() => Talk(c)) { IsBackground = true, Name = "Korada dosya" }.Start();
+                new Thread(() => Talk(c)) { IsBackground = true, Name = "Kamoda dosya" }.Start();
             }
         }
 

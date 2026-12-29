@@ -8,6 +8,7 @@ const env = { ...process.env }; delete env.JAVA_TOOL_OPTIONS; const run = (cmd, 
 rmSync(T, { recursive: true, force: true }); for (const d of ['assets', 'cls', 'stub', 'dex']) mkdirSync(join(T, d), { recursive: true }); mkdirSync(join(W, 'cikti'), { recursive: true });
 
 // ---- the game, and what its page may load: itself and the online server, no script from anywhere else
+if (!readFileSync(join(GAME, 'js/net/adres.js'), 'utf8').includes(`SURUM = '${VER}'`)) throw new Error(`the game says it is another version than ${VER}: js/net/adres.js`);
 cpSync(GAME, join(T, 'assets/oyun'), { recursive: true, filter: (f) => !/README\.md$|\/\.|\.map$/.test(f) }); const html = readFileSync(join(T, 'assets/oyun/index.html'), 'utf8'), own = [...html.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`).join(' ');
 writeFileSync(join(T, 'assets/kurallar.txt'), `default-src 'self'; script-src 'self' 'wasm-unsafe-eval' ${own}; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' data: blob: wss: https://*.workers.dev; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'`);
 

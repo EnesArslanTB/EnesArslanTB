@@ -20,6 +20,8 @@ Kullanıcı 29 Aralık 13.00'e (Türkiye saati) kadar geliştirmeye devam edilme
 - "Görünüm" sayfası: saç, ten, kulaklık, üst, pantolon rengi. `js/game/looks.js` (tek sayı: parça başına üç bit), renkler `DYES` (`js/gfx/materials.js`), sayfa `js/ui/looks.js`. Ötekilere kıyafet listesinin sonunda `%` ile başlayan söz olarak gider, eski sürümler onu görmezden gelir. Deneme `two19.mjs`.
 - Evine saldırı haberi: `js/net/alarm.js` (45 m'den uzaktayken yazı, boru sesi, haritada işaret; dönünce "Sen yokken"). Deneme `two20.mjs`.
 - Yönetici araçları: `korada-sunucu/yonetim.js` (harf `z`: kod, oyundan atma, yasak, af, duyuru), oyunda `js/net/owner.js` (yazışmada `/yardim`, B penceresinde düğmeler). Kod Cloudflare'de `YONETICI` gizli değeridir, depoda yoktur; ilk kez ya da değiştirmek için `YONETICI=... node yukle.mjs`, sonraki yüklemeler ona dokunmaz. Deneme `two21.mjs`.
+- Sürüm: `korada/js/net/adres.js` `SURUM` ile `korada-uygulama/package.json` aynı olmalı, `yap.mjs` ve `yap-android.mjs` farklıysa durur. `node yukle.mjs` bu numarayı sunucuya yazar; ilk sayfa `/durum`dan adadaki oyuncu sayısını ve yeni sürümü okur (`js/ui/cover.js` `told`, `ask`). Yani önce yeni uygulama gönderilir, sonra sunucu yüklenir.
+- Ölünce takım arkadaşının yatağında da uyanılır: `online.js` `beds()`, `menus.js` `Death.open`. Deneme `two22.mjs`.
 - Tanımsız ad denetimi: `denemeler/denetim/bak.sh` (ESLint `no-undef`), `js/` değişince çalıştır.
 - Bir parçadaki hata bütün oyunu dondurmaz: `G.part()` (`js/main.js`), `stumble()` (`js/core/util.js`). Denemelerde (`?test=1`) hatalar bilerek fırlatılır, `K.soft = true` gerçek oyundaki gibi davranır.
 - Gün batımından sonra yer simsiyah kalıyordu: `world/weather.js` `uGlow` kalan ışığı verir. Ayarlar'da Parlaklık (`uGam`).
@@ -33,8 +35,8 @@ Görevler, keşfedilen yerler, deniz ağları.
 3. Tam Unity (C#) sürümü, aşağıda.
 
 ## Tam Unity sürümü (ara verildi)
-- `korada-unity/`: Unity projesi (6000.7.1f1). Web oyununu kendi penceresinde açar. Paket: `sh korada-unity/guncelle.sh cikti.zip`.
-- `korada-unity/Assets/Korada/Core`, `Engine`: C# temel, çizim, doku, ses (bitti), arayüz motoru (`Engine/Dom`, son hatalar düzeltiliyordu: tablolarda bir hata ve `display:none`dan dönen öğenin çocukları; yazı paketi `arayuz/jost.bytes`). Gerçek Unity'de hiç açılmadı.
+- `korada-unity/`: Unity projesi (6000.7.1f1), adı artık Kamoda. Güncel oyunu kendi penceresinde açar, online da çalışır (sayfa `?pencere=1` ile açılınca `host` vardır). Paket: `sh korada-unity/guncelle.sh cikti.zip`.
+- `korada-unity/Assets/Kamoda/Core`, `Engine`: C# temel, çizim, doku, ses (bitti), arayüz motoru (`Engine/Dom`, son hatalar düzeltiliyordu: tablolarda bir hata ve `display:none`dan dönen öğenin çocukları; yazı paketi `arayuz/jost.bytes`). Gerçek Unity'de hiç açılmadı.
 - `ceviri/`: JS → C# çevirici (`run.sh`). Son sonuç 65 dosya, 0 derleme hatası; menü ve online eklenmeden önceydi, yeniden çalıştırılacak.
 - `kosucu/`: C# oyununu Unity olmadan çalıştırır (`go.sh`). `WorldRoads.roads()` içinde duruyor: `patches.mjs`e `world/roads.js` için `[x / 10, z / 10, y / 10, 0]` düzeltmesi yazılacak.
 - `golge/`: gölgelendirici çevirici ve deneme çizimi. `beam.js` değiştiği için `golge.py` yeniden çalıştırılacak. `Renderer.cs`: `IGpu`ya `void Size(int w, int h)` ve `setSize` içinde çağrısı; `Assets/csc.rsp` içine `-unsafe`; `Host.cs`e `lang`.

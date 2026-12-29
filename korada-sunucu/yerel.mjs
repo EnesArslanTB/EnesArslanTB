@@ -10,6 +10,7 @@ export function sunucu(port = 8787, dir = '', now = () => Date.now(), kod = proc
   const of = (url) => { const m = /^\/ada\/([1-5])$/.exec(url.split('?')[0]); return m ? +m[1] : 0; }, say = (r, code, type, t) => { r.writeHead(code, { 'content-type': type, 'access-control-allow-origin': '*' }); r.end(t); };
   const srv = http.createServer((q, r) => {
     if (q.url === '/giris' && q.method === 'POST') { let t = ''; q.on('data', (b) => { if (t.length < 2000) t += b; }); q.on('end', async () => { let j = {}; try { j = JSON.parse(t) || {}; } catch { /* not for us */ } say(r, 200, 'application/json', JSON.stringify(await hesap.gir(j.ad, j.key, q.socket.remoteAddress))); }); return; }
+    if (q.url === '/durum') { say(r, 200, 'application/json', JSON.stringify({ kisi: [...rooms.values()].reduce((s, o) => s + o.state().kisi, 0), son: process.env.SURUM || '' })); return; }
     const n = of(q.url); say(r, 200, n ? 'application/json' : 'text/plain', n ? JSON.stringify(room(n).state()) : 'KAMODA');
   }), wss = new WebSocketServer({ server: srv, maxPayload: 131072 });
   wss.on('connection', (ws, q) => { const n = of(q.url); if (!n) { ws.close(4004, 'yok'); return; } const o = room(n), c = o.open((s) => { if (ws.readyState === 1) ws.send(s); }, (k, why) => ws.close(k, why), q.socket.remoteAddress); ws.on('message', (d, bin) => o.msg(c, bin ? null : d.toString())); ws.on('close', () => o.close(c)); ws.on('error', () => o.close(c)); });

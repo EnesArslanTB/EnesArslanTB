@@ -1,8 +1,8 @@
-﻿KORADA - UNITY PROJESİ
+﻿KAMODA - UNITY PROJESİ
 
 En kolay yol
 1. Zip'e sağ tıkla, "Tümünü ayıkla" de.
-2. Çıkan klasördeki KORADA-AC dosyasına çift tıkla. Unity 6000.7.1f1 projeyi kendisi açar.
+2. Çıkan klasördeki KAMODA-AC dosyasına çift tıkla. Unity 6000.7.1f1 projeyi kendisi açar.
 3. Unity açılınca çıkan penceredeki Oyna düğmesine ya da üstteki Play düğmesine bas.
 
 Unity Hub'dan açmak için
@@ -11,22 +11,26 @@ Unity Hub'dan açmak için
 3. Hub başka bir sürüm sorarsa bilgisayarında kurulu olanı seç, uyarıda Continue de.
 
 Oyun kendi penceresinde, tam ekran açılır. F11 tam ekranı açıp kapatır.
+İsmini ve şifreni yazıp giriş yap, sonra Oyna düğmesine bas. KAMODA uygulamasındaki isim ve şifren burada da geçer:
+aynı karakter, aynı ev, aynı ada, aynı arkadaşlar. İnternet gerekir.
+İnternet yoksa oyun bunu söyler ve tek başına oynamayı önerir.
 Çıkmak için oyunda Esc'ye, sonra "Oyundan çık" düğmesine bas. Unity kendiliğinden durur.
-Pencere için bilgisayardaki Chrome, Edge ya da Yandex kullanılır, internet gerekmez.
-Kaydın bu bilgisayarda tutulur: %LOCALAPPDATA%\Korada
+Pencere için bilgisayardaki Chrome, Edge ya da Yandex kullanılır.
 
 Tuşlar
 W A S D yürü, Shift koş, Boşluk zıpla, C eğil
 F al, aç, kullan          T ikinci işlem, fener
 E envanter                Tab harita
 Q üretim                  J günlük
+B takım                   Enter yaz
+O hareketler              V dışarıdan bak
 1 ile 6 kemer             R doldur, parçayı döndür
-Esc açık pencereyi kapatır, oyun ekranında oyunu duraklatır
-Her eşyanın ne işe yaradığı envanterdeki Rehber sayfasında yazar.
+Esc açık pencereyi kapatır, oyun ekranında menüyü açar
+Bütün tuşlar menüdeki Tuşlar sayfasında, her eşyanın ne işe yaradığı envanterdeki Rehber sayfasında yazar.
 
 Klasörler
-Assets/StreamingAssets/korada   oyunun kendisi (web sürümüyle aynı dosyalar)
-Assets/Korada/Scripts           oyunu başlatan C# kodu
-Assets/Korada/Editor            açılış penceresi
+Assets/StreamingAssets/kamoda   oyunun kendisi (KAMODA uygulamasıyla aynı dosyalar)
+Assets/Kamoda/Scripts           oyunu başlatan C# kodu
+Assets/Kamoda/Editor            açılış penceresi
 
 Bu proje oyunu Unity'den başlatır. Ada, karakter ve eşyalar Unity sahnesindeki nesneler değildir; Unity içinde düzenlenemezler.

@@ -1,11 +1,10 @@
 // What one sees of the team: the window where people are looked for by name and asked to join, the invitation that comes up while playing, and the short list of who is how far away.
 import { glyph } from './glyphs.js';
-import { el } from './hud.js';
+import { el, esc } from './hud.js';
 import { FULL } from '../net/team.js';
 import { LIES, LIFT } from '../net/rescue.js';
 import { clamp } from '../core/util.js';
 
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const metres = (d) => (d < 0 ? '' : d > 950 ? `${(d / 1000).toFixed(1)} km` : `${Math.round(d / 5) * 5} m`);
 
 export class TeamSheet {

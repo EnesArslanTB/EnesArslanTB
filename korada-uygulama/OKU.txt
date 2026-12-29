@@ -4,11 +4,14 @@ Oyunu masaüstündeki KAMODA simgesiyle aç.
 Bu klasördeki KAMODA.exe tek başına başka yere taşınırsa açılmaz, yanındaki dosyalara ihtiyacı vardır.
 İsmini ve şifreni yazıp giriş yap, sonra "Oyna" düğmesine bas. İsmin yeniyse hesabın hemen açılır.
 Karakterin ve evin internetteki ortak adada durur. Aynı isim ve şifreyle başka bir bilgisayardan da girebilirsin.
+Ana menüdeki "Görünüm" sayfasında saçının, teninin ve kıyafetinin rengini seç. Herkes seni öyle görür.
 Takım kurmak için oyunda B tuşuna bas, arkadaşının adını ara ve "Davet et" düğmesine bas. O da Y tuşuyla kabul eder.
 Takım arkadaşın yere düşerse yanına git, F tuşuyla ayağa kaldır. Haritaya koyduğun işaretleri takımın da görür.
 Adadakilere yazmak için Enter tuşuna bas; Tab tuşu "Herkes" ile "Takım" arasında geçer. Rahatsız eden birini B penceresinde "Sustur" ile susturabilirsin.
+Biri evine saldırırsa nerede olursan ol haber gelir, yer haritada kırmızı görünür. Ölünce takım arkadaşının yatağında da uyanabilirsin.
 O tuşu hareketleri açar: el salla, bir yeri göster, alkışla, selam ver, otur, ellerini kaldır. Yakındakiler görür.
 Gece çok karanlık gelirse Ayarlar'da "Parlaklık" çubuğunu sağa çek.
+Ana menünün altında sürüm numarası yazar. Arkadaşlarınla aynı sürümü kullanın; yenisi çıkınca orada yazar.
 F11 tam ekranı açıp kapatır. Oyundan çıkmak için ana menüde "Çık" düğmesine bas.
 
 Windows "bilgisayarınızı korudu" derse: "Ek bilgi" yazısına, sonra "Yine de çalıştır" düğmesine bas.
@@ -20,9 +23,12 @@ Start the game with the KAMODA icon on the desktop. F11 switches full screen on 
 The KAMODA.exe in this folder does not work without the files next to it.
 Write your name and password, then press "Play". A new name opens an account at once.
 Your character and your house are kept on the shared island on the internet.
+Choose the colours of your hair, skin and clothes on the page "Looks" of the main menu. That is how the others see you.
 For a team press B, look for a friend's name and press "Invite". They accept with Y.
 If a teammate goes down, walk over to them and press F to get them up. Your team also sees the marks you set on the map.
 Enter writes to everybody on the island, Tab switches to your team only. Somebody can be muted in the B window.
+If somebody attacks your house you hear of it wherever you are, and the place is red on the map. After dying you can also wake up in the bed of a teammate.
 O opens the signs: wave, point, clap, salute, sit down, hands up. Everybody near you sees them.
+The first page shows the version. Play the same one as your friends; the page tells when there is a newer one.
 If the nights are too dark for you, move the slider "Brightness" in the settings.
 If Windows says "protected your PC": press "More info", then "Run anyway".

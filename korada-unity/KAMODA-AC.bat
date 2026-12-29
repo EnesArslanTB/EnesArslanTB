@@ -1,7 +1,7 @@
 @echo off
 rem Opens this folder in Unity directly, without adding it in the Hub first.
 setlocal
-title KORADA
+title KAMODA
 set "P=%~dp0"
 set "P=%P:~0,-1%"
 set "V=6000.7.1f1"
@@ -11,9 +11,9 @@ if not defined U for %%D in (C D E F G) do if not defined U for %%K in ("Unity" 
 if not defined U if exist "%APPDATA%\UnityHub\secondaryInstallPath.json" for /f "usebackq delims=" %%S in ("%APPDATA%\UnityHub\secondaryInstallPath.json") do if exist "%%~S\%V%\Editor\Unity.exe" set "U=%%~S\%V%\Editor\Unity.exe"
 if not defined U for /d %%F in ("%ProgramFiles%\Unity\Hub\Editor\6000.*") do if exist "%%~F\Editor\Unity.exe" set "U=%%~F\Editor\Unity.exe"
 if not defined U goto none
-if not exist "%P%\Assets\Korada" goto inside
+if not exist "%P%\Assets\Kamoda" goto inside
 echo.
-echo   KORADA Unity ile aciliyor. Ilk acilis birkac dakika surebilir.
+echo   KAMODA Unity ile aciliyor. Ilk acilis birkac dakika surebilir.
 echo   Unity acilinca ustteki Play dugmesine bas.
 echo.
 start "" "%U%" -projectPath "%P%"
@@ -29,7 +29,7 @@ exit /b 1
 :inside
 echo.
 echo   Bu dosyayi zip'in icinden acmissin.
-echo   Once zip'e sag tikla, Tumunu ayikla de, sonra cikan klasordeki KORADA-AC dosyasina cift tikla.
+echo   Once zip'e sag tikla, Tumunu ayikla de, sonra cikan klasordeki KAMODA-AC dosyasina cift tikla.
 echo.
 pause
 exit /b 1

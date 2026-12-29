@@ -16,6 +16,7 @@ function electron(kind, os) {
 function fill(res, icon) { // the game and the small program round it
   rmSync(join(res, 'default_app.asar'), { force: true }); const app = join(res, 'app'); mkdirSync(app, { recursive: true }); for (const f of ['main.js', 'preload.js', 'package.json']) cpSync(join(HERE, f), join(app, f)); cpSync(join(HERE, 'simge', icon), join(app, icon));
   cpSync(GAME, join(app, 'oyun'), { recursive: true, filter: (f) => !/README\.md$|\/\.|\.map$/.test(f) }); for (const f of ['index.html', 'js/main.js', 'js-en/main.js', 'css/ui.css']) if (!existsSync(join(app, 'oyun', f))) throw new Error('not a game folder: ' + f);
+  if (!readFileSync(join(GAME, 'js/net/adres.js'), 'utf8').includes(`SURUM = '${VER}'`)) throw new Error(`the game says it is another version than ${VER}: js/net/adres.js`);
 }
 const fewer = (dir) => { for (const f of readdirSync(join(dir, 'locales'))) if (!/^(tr|en-US)\.pak$/.test(f)) rmSync(join(dir, 'locales', f)); };
 function fuses(f) { // switches inside the program: it shall start as the game and as nothing else
