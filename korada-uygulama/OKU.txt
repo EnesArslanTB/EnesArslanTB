@@ -11,8 +11,9 @@ Adadakilere yazmak için Enter tuşuna bas; Tab tuşu "Herkes" ile "Takım" aras
 Biri evine saldırırsa nerede olursan ol haber gelir, yer haritada kırmızı görünür. Ölünce takım arkadaşının yatağında da uyanabilirsin.
 O tuşu hareketleri açar: el salla, bir yeri göster, alkışla, selam ver, otur, ellerini kaldır. Yakındakiler görür.
 Yay: sol tuşu basılı tut, bırakınca ok gider. Sağ tuşla gerip sol tıkla da atabilirsin; sağ tuşu bırakırsan ok geri alınır.
+Dükkân (tezgâhta yapılır) evinin yanında durur, sen adada yokken de mal satar. Fiyatı sen koyarsın, herkes haritada görür. Tabelanın üstüne yazı yazabilirsin.
 Gece çok karanlık gelirse Ayarlar'da "Parlaklık" çubuğunu sağa çek.
-Ana menünün altında sürüm numarası yazar. Arkadaşlarınla aynı sürümü kullanın; yenisi çıkınca orada yazar.
+Yeni sürüm için dosya indirmen gerekmez: oyun açılırken yenisi varsa kendisi alır. Ana menünün altındaki sürüm yazısına basınca neyin değiştiğini görürsün.
 F11 tam ekranı açıp kapatır. Oyundan çıkmak için ana menüde "Çık" düğmesine bas.
 
 Windows "bilgisayarınızı korudu" derse: "Ek bilgi" yazısına, sonra "Yine de çalıştır" düğmesine bas.
@@ -29,8 +30,9 @@ For a team press B, look for a friend's name and press "Invite". They accept wit
 If a teammate goes down, walk over to them and press F to get them up. Your team also sees the marks you set on the map. K or a middle click points out to them what you are looking at.
 Enter writes to everybody on the island, Tab switches to your team only. Somebody can be muted in the B window.
 If somebody attacks your house you hear of it wherever you are, and the place is red on the map. After dying you can also wake up in the bed of a teammate.
+A shop (made at a workbench) stands beside your house and sells goods even while you are away. You set the prices, everybody sees it on the map. You can write on a sign.
 O opens the signs: wave, point, clap, salute, sit down, hands up. Everybody near you sees them.
 The bow: hold the left button and let go. Or draw with the right button and shoot with the left; letting go of the right button puts the arrow back.
-The first page shows the version. Play the same one as your friends; the page tells when there is a newer one.
+You do not have to download new versions: when there is one, the game fetches it while it opens. Press the version on the first page to see what has changed.
 If the nights are too dark for you, move the slider "Brightness" in the settings.
 If Windows says "protected your PC": press "More info", then "Run anyway".

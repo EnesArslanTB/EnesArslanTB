@@ -1,0 +1,6 @@
+// What has changed, the newest version first. Shown on the page "Yenilikler".
+export const NEWS = [
+  ['0.16.0', ['You can set up a shop: it sells goods even while you are not on the island, you set the prices, and everybody sees it on the map.', 'You can make a sign and write on it.', 'If you are new on the island you may go over to a teammate once: key B, Go there.', 'In the application F12 saves a picture of the screen.', 'The game now renews itself: you no longer have to download a file for a new version.', 'This page: here you find what has changed in every version.']],
+  ['0.15.0', ['On the Appearance page you choose the colours of hair, skin and clothes.', 'If your house is attacked you hear of it wherever you are.', 'The K key or the middle mouse button points out to your team what you are looking at.', 'After dying you can wake up in the bed of a teammate.', 'The bow also shoots when you hold the left button and let go.', 'The first day and night are easier, hunger and thirst are slower.']],
+  ['0.14.0', ['Everybody fights the lighthouse battle together.', 'You can help up a teammate who has fallen.', 'With the O key you wave, clap or sit down.', 'Your team sees the marks you put on the map.']],
+];

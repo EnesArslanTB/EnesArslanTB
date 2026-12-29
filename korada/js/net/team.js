@@ -1,6 +1,7 @@
 // The team: people who have found each other by name. They cannot hurt each other, know where the others are and build at each other's houses. Who belongs together is kept by the server
 // (korada-sunucu/takim.js); here is what this game knows of it and what it says about it. What one sees of it is in ui/team.js.
 import { kok } from './giris.js';
+import { host } from '../core/host.js';
 import { clamp } from '../core/util.js';
 
 export const FULL = 8; // so many may belong together, the same number as in the server
@@ -20,8 +21,8 @@ export class Team {
   // ---- what the server says
   hear(k, ...m) {
     switch (k) {
-      case 'takim': { const was = this.t, t = m[0] || null, me = this.N.uid; this.set(t); if (now() - this.since < 2500) break; if (!t) { if (this.going) this.tell('Takımdan ayrıldın'); this.going = false; break; } if (!was) { this.tell(t.l.length > 1 ? 'Takıma katıldın' : 'Takım kuruldu'); this.sent.clear(); break; } for (const [u, n] of t.l) if (u !== me && !was.l.some((q) => q[0] === u)) this.tell(`${n} takıma katıldı`); for (const [u, n] of was.l) if (u !== me && !this.u.has(u)) this.tell(`${n} takımdan ayrıldı`); break; }
-      case 'davet': { const [id, by, ad, sec] = m, all = sec * 1000; this.asks = this.asks.filter((a) => a.id !== id); this.asks.push({ id, by, ad: ad || '', all, end: now() + all }); this.ver++; if (this.N.ready) this.G.audio.play('gorev', null, 0.8); break; }
+      case 'takim': { const was = this.t, t = m[0] || null, me = this.N.uid; this.set(t); if (now() - this.since < 2500) break; if (!t) { if (this.going) this.tell('Takımdan ayrıldın'); this.going = false; break; } if (!was) { this.tell(t.l.length < 2 ? 'Takım kuruldu' : this.N.visit.may ? 'Takıma katıldın. B tuşuna basıp bir kez arkadaşının yanına gidebilirsin' : 'Takıma katıldın'); this.sent.clear(); break; } for (const [u, n] of t.l) if (u !== me && !was.l.some((q) => q[0] === u)) this.tell(`${n} takıma katıldı`); for (const [u, n] of was.l) if (u !== me && !this.u.has(u)) this.tell(`${n} takımdan ayrıldı`); break; }
+      case 'davet': { const [id, by, ad, sec] = m, all = sec * 1000; this.asks = this.asks.filter((a) => a.id !== id); this.asks.push({ id, by, ad: ad || '', all, end: now() + all }); this.ver++; if (this.N.ready) this.G.audio.play('gorev', null, 0.8); host?.call?.(); break; }
       case 'gitti': this.sent.set(m[0], now() + 60000); this.ver++; this.tell(`${this.name(m[0])} davet edildi, cevabı bekleniyor`); break;
       case 'cevap': for (const pid of this.sent.keys()) if (this.name(pid) === m[0]) this.sent.delete(pid); this.ver++; if (m[1]) { this.tell(`${m[0]} takıma katıldı`); this.G.audio.play('gorev', null, 0.6); } else this.tell(`${m[0]} daveti reddetti`, true); break;
       case 'hayir': this.tell(why(m[0], this.name(m[1])), true); this.ver++; break;

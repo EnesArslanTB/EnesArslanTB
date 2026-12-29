@@ -13,10 +13,10 @@ export const CHAPTERS = [
     { k: 'tas', t: 'Taş kır', d: 'Yerdeki kayalara kürekle vur.', n: 80, on: got('tas') },
     { k: 'balta', t: 'Taş balta yap', d: 'E tuşuyla envanteri aç, sağdaki hızlı üretimden Taş baltaya tıkla.', n: 1, on: made('balta_tas') },
     { k: 'kazma', t: 'Taş kazma yap', d: 'Kazma kayayı kürekten iki kat hızlı kırar.', n: 1, on: made('kazma_tas') },
-    { k: 'ates', t: 'Kamp ateşi yak', d: 'Ateşi üret, yere koy, içine odun at ve T ile yak.', n: 1, on: { lit: (D) => +(D.id === 'ates') } },
+    { k: 'ates', t: 'Kamp ateşi yak', d: 'Envanterde Kamp ateşini üret. Kemerdeki numarasına bas, sol tıkla yere koy. F ile aç, içine odun koy, T ile yak.', n: 1, on: { lit: (D) => +(D.id === 'ates') } },
     { k: 'pisir', t: 'Ateşte yemek pişir', d: 'Yumru, balık ya da çiğ eti ateşin tavasına koy. Otlar bazen yumru verir.', n: 1, on: { cooked: (x) => +!!ITEMS[x].eat } } ] },
   { t: 'Dört duvar', d: 'Geceleri kurtlar ve Külcüler dolaşır. Kendine bir üs kur.', q: [
-    { k: 'plan', t: 'Yapıcı yap', d: 'Yapıcıyı eline al. Sağ tık parça menüsünü açar, sol tık yerleştirir, R döndürür.', n: 1, on: made('plan') },
+    { k: 'plan', t: 'Yapıcı yap', d: 'Envanterde üret, kemerdeki numarasına basıp eline al. Sağ tık parça menüsünü açar, sol tık yerleştirir, R döndürür.', n: 1, on: made('plan') },
     { k: 'temel', t: 'Zemin koy', d: 'Kare ve üçgen zeminler birbirine kenarından yapışır.', n: 1, on: { built: (p) => +(p.type === 'temel' || p.type === 'ucgen') } },
     { k: 'duvar', t: 'Duvarları dik', d: 'Bir kenara kapı koymayı unutma.', n: 4, on: { built: (p) => +(p.type === 'duvar' || p.type === 'kapi' || p.type === 'kapig' || p.type === 'pencere') } },
     { k: 'tavan', t: 'Tavanı ört ve kapıyı tak', d: 'Tavan ya da çatı yağmur yerine kurdu dışarıda tutar.', n: 2, on: { built: (p) => +(p.type === 'tavan' || p.type === 'tavanu' || p.type === 'cati' || p.type === 'kapik' || p.type === 'kapic') } },

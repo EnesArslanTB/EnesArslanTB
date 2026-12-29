@@ -1,0 +1,10 @@
+// the packed game as a player gets it, drawing all the time: what does one see on landing by night?
+import { start, page, wait, W } from './cdp.mjs'; import { rmSync, mkdirSync, cpSync } from 'node:fs';
+const T0 = Date.now(), T = () => ((Date.now() - T0) / 1000).toFixed(1), home = W + '/dene/ev7'; rmSync(home, { recursive: true, force: true }); mkdirSync(home + '/.pki', { recursive: true }); cpSync('/root/.pki/nssdb', home + '/.pki/nssdb', { recursive: true });
+const p = start(W + '/linux/KAMODA/kamoda', { home, port: 9383, log: W + '/log/gece.log', args: ['--sorgu=test=1&online=1&q=low&tex=0.25&res=' + (process.argv[3] || '0.4')] }), H = +(process.argv[2] || 23);
+try {
+  const g = await page(p); await g.until('window.READY===true', 60000); console.log(T(), 'ready'); await g.ev(`(async()=>{const f=document.querySelector('.cover form');if(!f)return;f.ad.value='Deneme Uc';f.sifre.value='${process.env.SIFRE}';f.requestSubmit();})()`); await g.until('!document.querySelector(".cover form")', 20000);
+  await g.ev(`(()=>{const N=KORADA.net,f=N.on_w;N.on_w=function(w,...r){const u=${H}<5.4?${H}+24:${H},s=(u<19.2?(u-5.4)*1620/13.8:1620+(u-19.2)*660/10.2);w.t0=w.now-(s+2280*3-328.7)*1000;return f.call(this,w,...r);};window.FR=0;let last=performance.now();const go=()=>{const t=performance.now(),dt=Math.min(0.06,(t-last)/1000);last=t;KORADA.frame(dt);window.FR++;setTimeout(go,8);};go();document.querySelector('.cover [data-a=online]').click();return 1;})()`); await g.until('KORADA.net.ready===true', 30000); console.log(T(), 'on the island'); const info = 'JSON.stringify([KORADA.wx.hour.toFixed(2),KORADA.wx.night,window.FR,KORADA.skip,KORADA.player.pos.map(v=>+v.toFixed(1)),KORADA.gfx.w,KORADA.pipe.W,KORADA.pipe.w])';
+  for (const [n, s] of [[1, 1], [2, 4], [3, 10], [4, 10]]) { await wait(s * 1000); console.log(T(), n, await g.ev(info)); await g.shot(W + `/log/gece-${n}.png`); }
+} catch (e) { console.log(T(), 'ERR', e.message); }
+p.kill('SIGTERM'); await Promise.race([p.over, wait(5000)]); if (p.code === undefined) p.kill('SIGKILL'); process.exit(0);

@@ -1,5 +1,6 @@
 // Ties the interface together: which sheet is open, what the keys do, the pictures of the items.
 import { Hud, el } from './hud.js';
+import { host } from '../core/host.js';
 import { Roll } from './panels.js';
 import { Plan, Hammer, Keypad } from './sheets.js';
 import { MapSheet } from './map.js';
@@ -29,6 +30,7 @@ export class UI {
   constructor(G) {
     this.G = G; this.root = document.getElementById('ui'); this.fadeV = 0; this.blurV = 0; this.dimV = 0; this.fadeT = null; this.panel = null; this.sheetV = 0; this.pos = {}; this.questDirty = true; this.aimed = null; this.escT = -9999; this.hintT = 0; this.was = [0, 0]; const n = ['roll', 'plan', 'hammer', 'code', 'map', 'trade', 'menus', 'book', 'team', 'looks', 'shop', 'board', 'death', 'cover']; this.veil = el('<div id="veil" hidden></div>'); this.plan = new Plan(this); this.hud = new Hud(this); this.roll = new Roll(this); this.hammer = new Hammer(this); this.code = new Keypad(this); this.map = new MapSheet(this); this.trade = new Trade(this); this.menus = new Menus(this); this.book = new Journal(this); this.team = new TeamSheet(this); this.looks = new LookSheet(this); this.shop = new ShopSheet(this); this.board = new BoardSheet(this); this.death = new Death(this); this.cover = new Cover(this); this.root.append(this.veil); for (const k of n) { this[k].root.hidden = true; this.veil.append(this[k].root); } this.crew = new Crew(this); this.fallen = new Fallen(this); this.signs = new SignBar(this); this.chat = new Chat(this); this.tip = new Tip(this);
     this.hint = el('<div id="hint" hidden><b>Click the screen to play</b><span>W A S D walks, F takes and opens, E inventory, Tab map. Esc pauses.</span></div>'); this.root.append(this.hint); this.veil.addEventListener('mousedown', (e) => { if (e.target === this.veil && this.panel !== this.death) this.close(); }); this.veil.addEventListener('contextmenu', (e) => e.preventDefault());
+    if (host?.shot) addEventListener('keydown', (e) => { if (e.code === 'F12' && !e.repeat) { e.preventDefault(); this.photo(); } });
     G.on('dead', (o) => { this.shut(); G.input.release(); setTimeout(() => { if (G.player.dead) this.show(this.death, o); }, G.test ? 0 : 1900); }); G.on('placed', (D) => { const p = D.id === 'dukkan' ? this.shop : D.id === 'tabela' ? this.board : null; if (p) G.later(0.35, () => { if (!this.panel && G.deploy.list.has(D)) this.show(p, D); }); }); /* it wants to be filled, or written on */ G.on('killed', () => { const s = G.player.stat; s.kills = (s.kills || 0) + 1; }); G.on('inv', () => { if (this.panel === this.hammer) this.hammer.draw(); }); G.input.onLock = (on) => { if (on || this.busy || !G.ready || G.title || G.player.dead || G.cine || G.input.free) return; if (this.chat.on) { this.escT = performance.now(); this.chat.stop(); } if (performance.now() - this.escT < 800) { G.input.wanted = true; return; } /* that Esc was meant for the window it has just closed */ this.show(this.menus); }; addEventListener('touchstart', () => this.touch(), { once: true, passive: true }); if (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) this.touch(); for (const cv of [this.roll.glass, this.looks.glass]) { let px = null; cv.addEventListener('pointerdown', (e) => { px = e.clientX; cv.setPointerCapture(e.pointerId); }); cv.addEventListener('pointermove', (e) => { if (px !== null && this.mirror) { this.mirror.turn += (e.clientX - px) * 0.012; px = e.clientX; } }); cv.addEventListener('pointerup', () => { px = null; }); cv.addEventListener('pointercancel', () => { px = null; }); }
   }
   get busy() { return !!this.panel; }
@@ -47,6 +49,7 @@ export class UI {
   journal() { this.show(this.book); }
   dirty() { this.roll.dirty = true; }
   // ---- words
+  async photo() { const f = await host.shot(), t = f ? 'Picture saved: folder KAMODA in your Pictures' : 'The picture could not be saved'; if (f) this.G.audio.play('mekanizma', null, 0.5); if (this.G.title) this.cover.tell(t, !f); else this.toast(t, f ? '' : 'no'); } // F12, only in the application
   toast(t, k) { this.hud.toast(t, k); } caption(t, p) { this.hud.caption(t, p); } title(a, b) { this.hud.title(a, b); } banner(t, k, s) { this.hud.banner(t, k, s); }
   story(l, done) { this.shut(); story(this, l, done); }
   fade(v, s = 1) { this.fadeT = { a: this.fadeV, b: v, t: 0, s }; }

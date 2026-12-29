@@ -13,10 +13,10 @@ export const CHAPTERS = [
     { k: 'tas', t: 'Break some stone', d: 'Hit the rocks on the ground with your shovel.', n: 80, on: got('tas') },
     { k: 'balta', t: 'Make a stone axe', d: 'Open the inventory with E and click Stone axe under quick crafting on the right.', n: 1, on: made('balta_tas') },
     { k: 'kazma', t: 'Make a stone pick', d: 'A pick breaks rock twice as fast as a shovel.', n: 1, on: made('kazma_tas') },
-    { k: 'ates', t: 'Light a campfire', d: 'Craft it, place it, put wood in and light it with T.', n: 1, on: { lit: (D) => +(D.id === 'ates') } },
+    { k: 'ates', t: 'Light a campfire', d: 'Craft the campfire in the inventory. Press its number on the belt and left click to put it down. Open it with F, put in wood, light it with T.', n: 1, on: { lit: (D) => +(D.id === 'ates') } },
     { k: 'pisir', t: 'Cook food on the fire', d: 'Put a wild root, a fish or raw meat on the fire. Tall grass sometimes gives wild roots.', n: 1, on: { cooked: (x) => +!!ITEMS[x].eat } } ] },
   { t: 'Four walls', d: 'Wolves and Ashmen roam at night. Build yourself a base.', q: [
-    { k: 'plan', t: 'Make a Builder', d: 'Take the Builder in your hand. Right click opens the menu of parts, left click places, R turns.', n: 1, on: made('plan') },
+    { k: 'plan', t: 'Make a Builder', d: 'Craft it in the inventory and press its number on the belt to take it in hand. Right click opens the menu of parts, left click places, R turns.', n: 1, on: made('plan') },
     { k: 'temel', t: 'Lay a floor', d: 'Square and triangle floors snap to each other at the edges.', n: 1, on: { built: (p) => +(p.type === 'temel' || p.type === 'ucgen') } },
     { k: 'duvar', t: 'Put up walls', d: 'Don\'t forget a door on one side.', n: 4, on: { built: (p) => +(p.type === 'duvar' || p.type === 'kapi' || p.type === 'kapig' || p.type === 'pencere') } },
     { k: 'tavan', t: 'Add a ceiling and a door', d: 'Here a ceiling or roof keeps out wolves, not rain.', n: 2, on: { built: (p) => +(p.type === 'tavan' || p.type === 'tavanu' || p.type === 'cati' || p.type === 'kapik' || p.type === 'kapic') } },

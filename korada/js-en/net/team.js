@@ -1,6 +1,7 @@
 // The team: people who have found each other by name. They cannot hurt each other, know where the others are and build at each other's houses. Who belongs together is kept by the server
 // (korada-sunucu/takim.js); here is what this game knows of it and what it says about it. What one sees of it is in ui/team.js.
 import { kok } from './giris.js';
+import { host } from '../core/host.js';
 import { clamp } from '../core/util.js';
 
 export const FULL = 8; // so many may belong together, the same number as in the server
@@ -20,8 +21,8 @@ export class Team {
   // ---- what the server says
   hear(k, ...m) {
     switch (k) {
-      case 'takim': { const was = this.t, t = m[0] || null, me = this.N.uid; this.set(t); if (now() - this.since < 2500) break; if (!t) { if (this.going) this.tell('You have left the team'); this.going = false; break; } if (!was) { this.tell(t.l.length > 1 ? 'You have joined the team' : 'The team is founded'); this.sent.clear(); break; } for (const [u, n] of t.l) if (u !== me && !was.l.some((q) => q[0] === u)) this.tell(`${n} has joined the team`); for (const [u, n] of was.l) if (u !== me && !this.u.has(u)) this.tell(`${n} has left the team`); break; }
-      case 'davet': { const [id, by, ad, sec] = m, all = sec * 1000; this.asks = this.asks.filter((a) => a.id !== id); this.asks.push({ id, by, ad: ad || '', all, end: now() + all }); this.ver++; if (this.N.ready) this.G.audio.play('gorev', null, 0.8); break; }
+      case 'takim': { const was = this.t, t = m[0] || null, me = this.N.uid; this.set(t); if (now() - this.since < 2500) break; if (!t) { if (this.going) this.tell('You have left the team'); this.going = false; break; } if (!was) { this.tell(t.l.length < 2 ? 'The team is founded' : this.N.visit.may ? 'You have joined the team. Press B: once you may go over to your friend' : 'You have joined the team'); this.sent.clear(); break; } for (const [u, n] of t.l) if (u !== me && !was.l.some((q) => q[0] === u)) this.tell(`${n} has joined the team`); for (const [u, n] of was.l) if (u !== me && !this.u.has(u)) this.tell(`${n} has left the team`); break; }
+      case 'davet': { const [id, by, ad, sec] = m, all = sec * 1000; this.asks = this.asks.filter((a) => a.id !== id); this.asks.push({ id, by, ad: ad || '', all, end: now() + all }); this.ver++; if (this.N.ready) this.G.audio.play('gorev', null, 0.8); host?.call?.(); break; }
       case 'gitti': this.sent.set(m[0], now() + 60000); this.ver++; this.tell(`${this.name(m[0])} has been invited, waiting for an answer`); break;
       case 'cevap': for (const pid of this.sent.keys()) if (this.name(pid) === m[0]) this.sent.delete(pid); this.ver++; if (m[1]) { this.tell(`${m[0]} has joined the team`); this.G.audio.play('gorev', null, 0.6); } else this.tell(`${m[0]} said no`, true); break;
       case 'hayir': this.tell(why(m[0], this.name(m[1])), true); this.ver++; break;

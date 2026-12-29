@@ -3,6 +3,7 @@ import { el } from './hud.js';
 import { clamp, lerp } from '../core/util.js';
 import { host, lang } from '../core/host.js';
 import { SURUM } from '../net/adres.js';
+import { NEWS } from './news.js';
 import { durum, giris, hesap, neden, unut, varMi } from '../net/giris.js';
 
 // where the camera stands at first and in the end, what it looks at (s: on a screen that stands upright), the hour, the width of the picture, and whether the lighthouse burns
@@ -17,13 +18,13 @@ const STAY = 17, DARK = 1.2, ASK = 45; // seconds in one place, for going dark b
 
 export class Cover {
   constructor(ui) {
-    this.ui = ui; this.G = ui.G; this.n = 0; this.t = 0; this.sure = false; this.gone = false; this.cut = false; this.busy = false; this.word = this.G.store.get('korada.soz') || ''; this.bad = !!this.word; this.G.store.del('korada.soz'); /* why the shared island was left */ const r = this.root = el('<section class="cover" aria-label="Main menu"><h1>Kamoda</h1><p></p><strong role="status" hidden></strong><div class="go"></div><small><b></b><span></span></small></section>'); this.askT = 0; this.now = null; this.told();
+    this.ui = ui; this.G = ui.G; this.n = 0; this.t = 0; this.sure = false; this.gone = false; this.cut = false; this.busy = false; this.word = this.G.store.get('korada.soz') || ''; this.bad = !!this.word; this.G.store.del('korada.soz'); /* why the shared island was left */ const r = this.root = el('<section class="cover" aria-label="Main menu"><h1>Kamoda</h1><p></p><strong role="status" hidden></strong><div class="go"></div><small><b></b><button data-a="yenile" hidden>Renew now</button><button data-a="haber"></button></small></section>'); this.askT = 0; this.now = null; this.told(); const was = this.G.store.get('korada.surum'); if (was !== SURUM) { this.G.store.set('korada.surum', SURUM); if (!this.word && (was || hesap()) && NEWS[0][0] === SURUM) this.word = `The game has been renewed to version ${SURUM}. See what changed below, under what's new.`; }
     r.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && b.dataset.a) this.click(b.dataset.a); }); r.addEventListener('submit', (e) => { e.preventDefault(); this.sign(e.target); });
   }
   open() { this.sure = false; this.gone = false; } // ui.show() draws it afterwards, once: the word is told only once
   tell(t, bad) { const s = this.root.querySelector('strong'); s.hidden = !t; s.textContent = t || ''; s.className = bad ? 'no' : ''; }
   told() { // the version, how many are on the island, and whether there is a newer one
-    const d = this.now, s = this.root.querySelector('small'); s.querySelector('b').textContent = d?.yeni ? `Version ${d.yeni} is out. Play the same version as your friends.` : d?.kisi ? `${d.kisi} on the island right now` : ''; s.querySelector('span').textContent = `Version ${SURUM}`; s.classList.toggle('yeni', !!d?.yeni);
+    const d = this.now, s = this.root.querySelector('small'); s.querySelector('b').textContent = d?.yeni ? (d.kendi ? `New version ${d.yeni} is ready.` : `Version ${d.yeni} is out. Play the same version as your friends.`) : d?.kisi ? `${d.kisi} on the island right now` : ''; s.querySelector('[data-a=yenile]').hidden = !(d?.yeni && d.kendi); s.querySelector('[data-a=haber]').textContent = `Version ${SURUM}, what's new`; s.classList.toggle('yeni', !!d?.yeni);
   }
   async ask() { this.askT = ASK; const d = await durum(); if (d) { this.now = d; this.miss = 0; this.told(); } else { this.miss = Math.min(ASK, (this.miss || 2) * 2); this.askT = Math.min(this.askT, this.miss); } } // no answer (the first question falls into the loading): again after 4, 8, 16 … seconds
   draw() {
@@ -42,7 +43,7 @@ export class Cover {
   }
   click(a) {
     const G = this.G, ui = this.ui; if (this.gone || this.busy) return; G.audio.play('tik', null, 0.4); if (a === 'goz') { const i = this.root.querySelector('[name=sifre]'), on = i.type === 'password'; i.type = on ? 'text' : 'password'; this.root.querySelector('[data-a=goz]').textContent = on ? 'Hide password' : 'Show password'; return; } if (a === 'hesap') { unut(); this.draw(); return; } if (a === 'online') { this.join(); return; }
-    if (a === 'gor') { ui.show(ui.looks); return; } if (a === 'ayar' || a === 'tus' || a === 'kim') { ui.show(ui.menus, a); return; } if (a === 'dil') { G.store.set('korada.dil', lang === 'tr' ? 'en' : 'tr'); if (G.landed) G.save.now(); location.reload(); return; } if (a === 'cik') { if (G.landed && !G.player.dead) G.save.now(); host?.quit(); return; }
+    if (a === 'gor') { ui.show(ui.looks); return; } if (a === 'ayar' || a === 'tus' || a === 'kim' || a === 'haber') { ui.show(ui.menus, a); return; } if (a === 'yenile') { this.gone = true; if (G.landed && !G.player.dead) G.save.now(); this.tell('The game closes and opens again with the new version'); setTimeout(() => host?.again(), 700); return; } if (a === 'dil') { G.store.set('korada.dil', lang === 'tr' ? 'en' : 'tr'); if (G.landed) G.save.now(); location.reload(); return; } if (a === 'cik') { if (G.landed && !G.player.dead) G.save.now(); host?.quit(); return; }
     if (a === 'yeni' && !this.sure && (G.landed || G.save.has())) { this.sure = true; this.draw(); return; } this.gone = true; ui.capture(); ui.fade(1, 0.5);
     if (a === 'yeni') { G.save.wipe(); if (G.landed) { G.save.off = true; this.again(1); return; } } setTimeout(() => ui.ashore(), 540);
   }

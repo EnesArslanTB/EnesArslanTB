@@ -2,9 +2,10 @@
 //   work/cikti/KAMODA.exe           everything in one file for Windows: a double click sets the game up and starts it, wherever the file lies
 //   work/win/KAMODA/                what is in it; the KAMODA.exe of that folder does not work without its neighbours
 //   work/linux/KAMODA/              the Linux build, only used to test the program here
+// Before the first build of a new program: node paket.mjs taban <folder of the game>
 // A third word "win" or "linux" makes only that one; "hizli" after it packs quickly and larger, for tests.
 // Needs makensis. Electron comes from npmmirror and is compared with the checksums in the npm package "electron".
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'; import { join, resolve, dirname } from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url'; import { createHash } from 'node:crypto'; import { execFileSync, spawn } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'; import { join, resolve, dirname } from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url'; import { createHash } from 'node:crypto'; import { execFileSync, spawn } from 'node:child_process'; import { names, sha, TABAN } from './paket.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url)), GAME = resolve(process.argv[2] || join(HERE, '../korada')), W = resolve(process.argv[3] || 'is'), only = process.argv[4] || '', EL = '45.8.2', NAME = 'KAMODA', VER = JSON.parse(readFileSync(join(HERE, 'package.json'))).version;
 const run = (c, a, o = {}) => execFileSync(c, a, { stdio: ['ignore', 'ignore', 'inherit'], ...o }), say = (...a) => console.log(...a), mb = (f) => (statSync(f).size / 1e6).toFixed(1) + ' MB'; mkdirSync(W, { recursive: true });
 
@@ -17,6 +18,7 @@ function fill(res, icon) { // the game and the small program round it
   rmSync(join(res, 'default_app.asar'), { force: true }); const app = join(res, 'app'); mkdirSync(app, { recursive: true }); for (const f of ['main.js', 'preload.js', 'package.json']) cpSync(join(HERE, f), join(app, f)); cpSync(join(HERE, 'simge', icon), join(app, icon));
   cpSync(GAME, join(app, 'oyun'), { recursive: true, filter: (f) => !/README\.md$|\/\.|\.map$/.test(f) }); for (const f of ['index.html', 'js/main.js', 'js-en/main.js', 'css/ui.css']) if (!existsSync(join(app, 'oyun', f))) throw new Error('not a game folder: ' + f);
   if (!readFileSync(join(GAME, 'js/net/adres.js'), 'utf8').includes(`SURUM = '${VER}'`)) throw new Error(`the game says it is another version than ${VER}: js/net/adres.js`);
+  const T = JSON.parse(readFileSync(process.env.TABAN || TABAN)); if (T.v === VER) { const l = names(GAME); for (const u of new Set([...l, ...Object.keys(T.all)])) if (!l.includes(u) || T.all[u] !== sha(readFileSync(join(GAME, u)))) throw new Error(`${u} is not what taban.json says of ${VER}: either a new version number, or node paket.mjs taban <folder of the game> as long as nobody has this program yet`); } // the packs that renew the game are made for exactly these files
 }
 const fewer = (dir) => { for (const f of readdirSync(join(dir, 'locales'))) if (!/^(tr|en-US)\.pak$/.test(f)) rmSync(join(dir, 'locales', f)); };
 function fuses(f) { // switches inside the program: it shall start as the game and as nothing else

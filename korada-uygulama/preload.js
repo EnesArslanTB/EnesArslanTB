@@ -1,4 +1,4 @@
-// What the game may know of the program round it, the one thing it may ask of it, and how far its start has got (see korada/js/core/host.js).
+// What the game may know of the program round it, the few things it may ask of it (close, start again with a newer game, blink in the task bar, keep a picture, open the page where the program is given out), and how far its start has got (see korada/js/core/host.js).
 const { contextBridge, ipcRenderer } = require('electron');
 const version = (process.argv.find((a) => a.startsWith('--korada-surum=')) || '').split('=')[1] || '';
-contextBridge.exposeInMainWorld('KORADA_APP', { version, kind: process.platform === 'win32' ? 'windows' : 'linux', quit: () => ipcRenderer.send('cik'), tell: (k, t) => ipcRenderer.send('haber', String(k).slice(0, 12), String(t ?? '').slice(0, 400)) });
+contextBridge.exposeInMainWorld('KORADA_APP', { version, kind: process.platform === 'win32' ? 'windows' : 'linux', quit: () => ipcRenderer.send('cik'), renews: !!ipcRenderer.sendSync('yeni'), again: () => ipcRenderer.send('yeniden'), about: () => ipcRenderer.sendSync('bilgi'), call: () => ipcRenderer.send('dikkat'), page: (u) => ipcRenderer.send('sayfa', String(u)), shot: () => ipcRenderer.invoke('resim'), tell: (k, t) => ipcRenderer.send('haber', String(k).slice(0, 12), String(t ?? '').slice(0, 400)) });
