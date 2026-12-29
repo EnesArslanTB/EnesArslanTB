@@ -2,7 +2,7 @@
 import { ITEMS } from './items.js';
 import { itemGeo } from './models.js';
 import { DOORS } from './build.js';
-import { clamp, qaxis, qmul, qrot, TAU } from '../core/util.js';
+import { clamp, qaxis, qlook, qmul, qrot, TAU } from '../core/util.js';
 
 const C = 8, key = (x, z) => (Math.floor(x / C) + 512) * 1024 + Math.floor(z / C) + 512;
 export class Usables {
@@ -29,6 +29,12 @@ export function itemKind(G, id) { const n = 'it.' + id; if (!G.inst.byName[n]) {
 const FLAT = qaxis([], 0, 0, 1, Math.PI / 2);
 export function laid(id, wide, deep, tall) { // how a thing lies on a counter so that it fits: its turn, the point of it that comes to lie in the middle, and its scale
   const b = itemGeo(id).boundingBox, h = ITEMS[id].held, up = b.max.y - b.min.y, lie = (h && h !== 'place') || (up > (b.max.x - b.min.x) * 1.4 && up > 0.3), x = lie ? [-b.max.y, -b.min.y] : [b.min.x, b.max.x], y = lie ? [b.min.x, b.max.x] : [b.min.y, b.max.y], a = x[1] - x[0], c = b.max.z - b.min.z, turn = a > c * 1.05; const s = Math.min(1, wide / Math.min(a, c), deep / Math.max(a, c), tall / (y[1] - y[0])), t = qaxis([], 0, 1, 0, turn ? Math.PI / 2 : 0); return { q: lie ? qmul([], t, FLAT) : t, m: qrot([], t, [((x[0] + x[1]) / 2) * s, y[0] * s, ((b.min.z + b.max.z) / 2) * s]), s };
+}
+const HUNG = new Map();
+export function hung(id, wide, tall, peg) { // the same for a thing that lies lengthwise across two pegs, `peg` left and right of the middle, its flat side towards the room; a short one lies on the left peg alone. The point is where it touches them, at its back
+  let r = HUNG.get(id); if (r) return r; const g = itemGeo(id), b = g.boundingBox, p = g.attributes.position.array, t = g.index.array, lo = [b.min.x, b.min.y, b.min.z], hi = [b.max.x, b.max.y, b.max.z], d = [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]], o = [0, 1, 2].sort((i, j) => d[j] - d[i]), s = Math.min(1, wide / d[o[0]], tall / d[o[1]]), n = (o[1] - o[0] + 3) % 3 === 1 ? 1 : -1, mid = (lo[o[0]] + hi[o[0]]) / 2, short = d[o[0]] * s < peg * 2.4; let low = 99;
+  for (const at of short ? [mid] : [mid - peg / s, mid + peg / s]) for (let i = 0; i < t.length; i += 3) for (let e = 0; e < 3; e++) { const u = t[i + e] * 3, v = t[i + ((e + 1) % 3)] * 3, x = p[u + o[0]] - at, y = p[v + o[0]] - at; if (x * y <= 0 && x !== y) low = Math.min(low, p[u + o[1]] + (x / (x - y)) * (p[v + o[1]] - p[u + o[1]])); }
+  const ax = (k) => [o[0] === k ? 1 : 0, o[1] === k ? 1 : 0, o[2] === k ? n : 0]; r = { q: qlook([], ax(2), ax(1)), m: [mid * s + (short ? peg : 0), (low < 99 ? low : lo[o[1]]) * s, (n > 0 ? lo[o[2]] : -hi[o[2]]) * s], s }; HUNG.set(id, r); return r;
 }
 export class Drops {
   constructor(G) { this.G = G; this.list = []; }

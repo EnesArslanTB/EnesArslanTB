@@ -8,6 +8,7 @@ import { T } from '../gfx/fx.js';
 import { el } from '../ui/hud.js';
 import { glyph } from '../ui/glyphs.js';
 import { told, word } from '../game/looks.js';
+import { signClip } from '../game/signs.js';
 import { SHIELD } from './guard.js';
 import { settings } from '../core/settings.js';
 import { ROUND, when } from './link.js';
@@ -61,7 +62,7 @@ export class Other extends Player { // walks and acts like one's own player, but
     const P = this.G.player, p = this.pos, q = P.pos; if (P.car || P.dead || Math.abs(q[1] - p[1]) > 1.4) return; const dx = q[0] - p[0], dz = q[2] - p[2], d = Math.hypot(dx, dz); if (d < 0.56 && d > 1e-4) { const k = ((0.56 - d) / d) * 0.6; q[0] += dx * k; q[2] += dz * k; }
   }
   // ---- being hit
-  parts() { return manParts(this.actor, this.pos, 1, this.dead); }
+  parts() { const s = this.sign?.at; return manParts(this.actor, s ? [s[0], s[4], s[2]] : this.pos, 1, this.dead); }
   ray(o, d, max, pad = 0) { return this.actor && !this.mate ? rayParts(this.parts(), o, d, max, pad) : null; }
   hurt(n, o = {}) { if (this.dead || n <= 0 || this.mate || this.G.camp.inside(this.pos)) return; const f = o.from || this.G.player.pos, N = this.L.N, foe = o.src !== 'player'; if (!foe) { /* by our own hand */ if (this.guarded) { N.guard.spared(this); return; } if (!N.guard.raise()) return; this.L.safe = 0; } N.say('q', this.pid, 'v', r1(n), o.kind || 'darbe', o.bleed ?? (o.kind === 'mermi' ? 0.35 : 0.3), r1(f[0]), r1(f[1]), r1(f[2]), foe ? 1 : 0); if (this.actor) this.actor.hit(Math.atan2(this.pos[0] - f[0], this.pos[2] - f[2]) - this.actor.yaw, clamp(n / 40, 0.3, 1.2)); }
   update() { /* live() does it */ } drop() { /* goes when the server says so */ } set() { /* minds of their own */ } burn() { /* the arrow has done enough */ } harvest() { return []; }
@@ -130,7 +131,7 @@ export class Others {
   clad() { this.lookT = 0.5; const l = this.look(), k = l.join(); if (k !== this.worn) { this.worn = k; this.N.say('o', l); } } // tells what we wear, when it has changed
   names(dt) { // over their heads, for as long as one can see them
     const G = this.G, cam = G.cam, w = innerWidth, h = innerHeight; if (!this.l.size) return; cam.updateMatrixWorld(); const V = cam.matrixWorldInverse.elements, M = cam.projectionMatrix.elements, e = cam.position; for (const O of this.l.values()) {
-      if (!O.here || !O.actor) { if (O.tag) { O.tag.remove(); O.tag = null; } continue; } const p = O.pos, mate = O.mate, far = mate ? MATE : O.crouch > 0.5 ? 24 : NAMES, up = O.car || O.sleepT > 0 || O.sign?.id === 'otur' ? O.actor.headAt()[1] - p[1] + 0.4 : O.down ? 0.9 : lerp(2.06, 1.4, O.crouch), y = p[1] + (O.tagY = O.tag ? damp(O.tagY, up, 10, dt) : up), X = V[0] * p[0] + V[4] * y + V[8] * p[2] + V[12], Y = V[1] * p[0] + V[5] * y + V[9] * p[2] + V[13], Z = V[2] * p[0] + V[6] * y + V[10] * p[2] + V[14], front = Z < -0.3; if ((O.seeT -= dt) < 0) { O.seeT = 0.25 + R() * 0.1; O.clear = front && O.d < far && !O.dead && (mate /* seen through everything */ || G.phys.clear([e.x, e.y, e.z], [p[0], y - 0.35, p[2]], SEEN)); }
+      if (!O.here || !O.actor) { if (O.tag) { O.tag.remove(); O.tag = null; } continue; } const p = O.sign?.at || O.pos, mate = O.mate, far = mate ? MATE : O.crouch > 0.5 ? 24 : NAMES, up = O.car || O.sleepT > 0 || (O.sign && signClip(O.sign)) ? O.actor.headAt()[1] - p[1] + 0.4 : O.down ? 0.9 : lerp(2.06, 1.4, O.crouch), y = p[1] + (O.tagY = O.tag ? damp(O.tagY, up, 10, dt) : up), X = V[0] * p[0] + V[4] * y + V[8] * p[2] + V[12], Y = V[1] * p[0] + V[5] * y + V[9] * p[2] + V[13], Z = V[2] * p[0] + V[6] * y + V[10] * p[2] + V[14], front = Z < -0.3; if ((O.seeT -= dt) < 0) { O.seeT = 0.25 + R() * 0.1; O.clear = front && O.d < far && !O.dead && (mate /* seen through everything */ || G.phys.clear([e.x, e.y, e.z], [p[0], y - 0.35, p[2]], SEEN)); }
       O.vis = damp(O.vis, O.clear && front ? 1 - smooth(far * 0.7, far, O.d) : 0, 9, dt); if (O.vis < 0.02) { if (O.tag) O.tag.style.opacity = 0; continue; } if (!O.tag) { O.tag = el('<span></span>'); O.tag.textContent = O.name; O.over = ''; this.root.append(O.tag); } const say = O.saidT > G.time && O.d < 70 ? O.said : '', key = (O.guarded ? SHIELD : '') + say; if (key !== O.over) { O.over = key; O.tag.textContent = O.name; if (O.guarded) O.tag.insertAdjacentHTML('beforeend', glyph('zirh')); if (say) { const t = el('<em></em>'); t.textContent = say; O.tag.prepend(t); } } /* what they have just written */ const cl = (mate ? 'mate' : O.uid === this.N.rank.first ? 'gold' : '') + (O.down ? ' down' : ''); if (O.tag.className !== cl) O.tag.className = cl; const sx = ((M[0] * X) / -Z) * 0.5 + 0.5, sy = 0.5 - ((M[5] * Y) / -Z) * 0.5, k = clamp(1.12 - O.d / 110, 0.62, 1); O.tag.style.opacity = O.vis.toFixed(2); O.tag.style.transform = `translate(${(sx * w).toFixed(1)}px,${(sy * h).toFixed(1)}px) translate(-50%,-100%) scale(${k.toFixed(2)})`;
     }
   }

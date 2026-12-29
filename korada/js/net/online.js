@@ -122,7 +122,7 @@ export class Online {
         } finally { B.loading = w; }
       } else if (k === 'i') { o.st = { ...d.s }; } else if (k === 's') { o.box.s = this.fill(o.box, d.s); }
       else {
-        const D = o, P = G.deploy; D.hp = hp; D.auth = d.k || []; if (Math.abs(x - D.x) > 0.02 || Math.abs(z - D.z) > 0.02) P.shift(D, x - D.x, z - D.z); if (D.box) D.box.s = this.fill(D.box, d.s); if (D.deal) P.told(D, this.shop.read(d)); D.burn = d.b || 0; D.cook = d.c ? [...d.c] : [0, 0]; D.water = d.w || 0; D.day = d.d ?? -1; const g = d.g ?? -1; if (D.id === 'ekim' && Math.abs(g - D.grow) > 0.02) { D.grow = g; P.sprout(D); } if (!!d.l !== D.lit) P.flame(D, !!d.l); if (!!d.r !== !!D.run) { D.run = !!d.r; G.audio.play(D.run ? 'mekanizma' : 'fisektak', [D.x, D.y + 0.9, D.z], 0.8, 0.85); } this.seed(D, t); P.pass(D, this.since(t));
+        const D = o, P = G.deploy; D.hp = hp; D.auth = d.k || []; if (Math.abs(x - D.x) > 0.02 || Math.abs(z - D.z) > 0.02) P.shift(D, x - D.x, z - D.z); if (D.box) D.box.s = this.fill(D.box, d.s); if (D.deal) P.told(D, this.shop.read(d)); else if (D.wares) P.dress(D); D.burn = d.b || 0; D.cook = d.c ? [...d.c] : [0, 0]; D.water = d.w || 0; D.day = d.d ?? -1; const g = d.g ?? -1; if (D.id === 'ekim' && Math.abs(g - D.grow) > 0.02) { D.grow = g; P.sprout(D); } if (!!d.l !== D.lit) P.flame(D, !!d.l); if (!!d.r !== !!D.run) { D.run = !!d.r; G.audio.play(D.run ? 'mekanizma' : 'fisektak', [D.x, D.y + 0.9, D.z], 0.8, 0.85); } this.seed(D, t); P.pass(D, this.since(t));
       }
     } finally { this.quiet--; } if (o.box && G.deploy.open === o.box) G.ui.dirty();
   }
