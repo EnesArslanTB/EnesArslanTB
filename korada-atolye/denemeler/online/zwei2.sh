@@ -1,0 +1,6 @@
+#!/bin/bash
+# a second pair of pages (y2, a2) on a server of its own (port 8788), so that something can be tried while the whole series runs on the first one; the scripts then run with PAIR=2: zwei2.sh [keep]
+S=/tmp/claude-0/s/501060920150/scratchpad; cd $S/stu; for d in y2 a2; do [ -d $d ] && { echo STOP > $d/zz.js; }; done; sleep 0.6; for d in y2 a2; do [ -f $d/pid ] && kill $(cat $d/pid) 2>/dev/null; done
+if [ "$1" != keep ]; then [ -f $S/net/sunucu2.pid ] && kill $(cat $S/net/sunucu2.pid) 2>/dev/null; sleep 0.4; rm -rf $S/net/kayit2; mkdir -p $S/net/kayit2; [ -n "$YAS" ] && node -e 'const n=Date.now(); console.log(JSON.stringify([["ada",JSON.stringify({id:"deneme18",t0:n-1000*process.env.YAS,n:0,rot:n})]]))' > $S/net/kayit2/ada-1.json; (cd /home/user/EnesArslanTB/korada-sunucu; YONETICI=deneme-kodu-1234-abcd setsid nohup node yerel.mjs 8788 $S/net/kayit2 > $S/net/sunucu2.log 2>&1 & echo $! > $S/net/sunucu2.pid); fi
+P="online=1&sunucu=ws://127.0.0.1:8788&q=low&tex=0.25&res=0.5&dil=tr"; (./re.sh y2 "$P" 960 540 > /dev/null) & (./re.sh a2 "$P" 960 540 > /dev/null) & wait
+(bash do.sh y2 gir 60 < in/net/gir.js | cut -c1-60) & ({ echo "window.AD='Deneme Bora';"; cat in/net/gir.js; } | bash do.sh a2 gir 60 | cut -c1-60) & wait; cat y2/log.txt a2/log.txt

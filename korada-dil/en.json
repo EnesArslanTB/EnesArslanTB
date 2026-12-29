@@ -1657,5 +1657,16 @@
   "Evine masa, raf, silahlık, tabure, sedir ve halı koyabilirsin. Masaya, rafa ve silahlığa koyduğun eşya görünür. Tabureye ve sedire F ile oturulur, yürüyünce kalkılır.": "You can furnish your house with a table, a shelf, a weapon rack, a stool, a sofa and a rug. What you put on the table, the shelf and the rack can be seen. Sit down on the stool or the sofa with F, walk to get up.",
   "Ev eşyaları: masa, raf ve silahlık. Üstlerine koyduğun eşya görünür, ne nerede açmadan bilirsin.": "Furniture: table, shelf and weapon rack. What you put on them can be seen, so you know where things are without opening them.",
   "Tabure ve sedire F ile oturulur, öteki oyuncular da görür. Sedire iki kişi yan yana sığar.": "Sit down on a stool or a sofa with F. Other players see it, and a sofa has room for two side by side.",
-  "Evinin zeminine kilim desenli halı serebilirsin.": "You can lay a woven rug on the floor of your house."
+  "Evinin zeminine kilim desenli halı serebilirsin.": "You can lay a woven rug on the floor of your house.",
+  "Kamyon durunca bin": "Get in when the truck has stopped",
+  "Kayık yavaşlayınca bin": "Get in when the boat has slowed down",
+  "Yavaşlayınca inebilirsin": "You can get out once it slows down",
+  "Direksiyona geç": "Take the wheel",
+  "Küreklere geç": "Take the oars",
+  "Yanına bin": "Ride along",
+  "Sürücü: {0}": "Driver: {0}",
+  "{0} yanına bindi": "{0} is riding with you",
+  "Takım arkadaşının kamyonuna yolcu olarak binebilirsin: biri yanına, ikisi kasaya oturur. Kayığa da iki kişi sığar.": "You can ride along in a teammate's truck: one beside the driver, two on the load bed. A boat now carries two people as well.",
+  "Sürücü inerse T ile direksiyona geçersin.": "When the driver gets out, T takes you behind the wheel.",
+  "Takım arkadaşın kamyonu sürerken kapıya gelip F ile bin: biri yanına, ikisi arkadaki kasaya oturur. Kayıkta da bir yolcu yeri var. Sürücü inerse T ile onun yerine geçersin.": "While a teammate is driving a truck, walk up to its door and press F: one rides beside them, two on the load bed behind. A boat has room for one passenger as well. When the driver gets out, T puts you in their place."
 }

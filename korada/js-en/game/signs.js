@@ -32,8 +32,11 @@ export function signing(P, dt) { // once per frame for every player: the sign th
   const S = P.sign; if (!S) return null; S.t += dt; const up = CLIP[S.id] && (P.speed > 0.8 || !P.ground || P.crouch > 0.5); if (!((S.T && S.t > S.T) || P.dead || P.car || P.swim || P.lad || P.sleepT > 0 || (S.t > 0.7 && (up || P.ads)))) return S; if (P.far) P.sign = null; else P.G.signs.stop(); return null;
 }
 export const signClip = (S) => CLIP[S.id];
-function seated(a, S, P) { // upright, the feet on the floor in front, the hands on the thighs
-  const [x, y, z, yaw, low] = S.at, q = qaxis([], 0, 1, 0, yaw), br = Math.sin(performance.now() / 900) * 0.004, at = (v) => add([x, y, z], qrot([], q, v)), foot = (s) => { const p = at([s * 0.13, 0, 0.43 + s * 0.03]); p[1] = low + 0.1; return { p, flat: 0, pole: [s * 0.25, 1, 0.6] }; }, hand = (s) => ({ p: at([s * 0.15, 0.2 + br, 0.27]), q: qlook([], qrot([], q, norm([-s * 0.25, -0.25, 1])), qrot([], q, norm([-s, 0.1, 0]))), w: 1, pole: [s, -0.6, -0.4], fist: 0.2 }); a.pos[0] = x; a.pos[1] = y; a.pos[2] = z; a.yaw = yaw; a.pitch = 0; a.lookYaw = clamp(wrapAngle(P.yaw + Math.PI - yaw), -1.2, 1.2); a.reach = { hand_r: hand(-1), hand_l: hand(1), foot_r: foot(-1), foot_l: foot(1) };
+export function perch(at, q, low) { // sitting upright, the feet on the floor in front, the hands on the thighs. at: from the frame of the body into the world, q: its turn, low: the floor, seen from the hips
+  const br = Math.sin(performance.now() / 900) * 0.004, foot = (s) => ({ p: at([s * 0.13, low + 0.1, 0.43 + s * 0.03]), flat: 0, pole: [s * 0.25, 1, 0.6] }), hand = (s) => ({ p: at([s * 0.15, 0.2 + br, 0.27]), q: qlook([], qrot([], q, norm([-s * 0.25, -0.25, 1])), qrot([], q, norm([-s, 0.1, 0]))), w: 1, pole: [s, -0.6, -0.4], fist: 0.2 }); return { hand_r: hand(-1), hand_l: hand(1), foot_r: foot(-1), foot_l: foot(1) };
+}
+function seated(a, S, P) {
+  const [x, y, z, yaw, low] = S.at, q = qaxis([], 0, 1, 0, yaw); a.pos[0] = x; a.pos[1] = y; a.pos[2] = z; a.yaw = yaw; a.pitch = 0; a.lookYaw = clamp(wrapAngle(P.yaw + Math.PI - yaw), -1.2, 1.2); a.reach = perch((v) => add([x, y, z], qrot([], q, v)), q, low - y);
 }
 export function pose(a, S, P) { // the hands go there and come back
   if (S.at) { seated(a, S, P); return; } const f = HANDS[S.id]; if (!f) return; const w = smooth(0, 0.3, S.t) * (S.T ? 1 - smooth(S.T - 0.35, S.T, S.t) : 1), q = qaxis([], 0, 1, 0, a.yaw), h = f(S.t, a.lookYaw, clamp(P.pitch, -0.9, 0.9), qrot([], qaxis([], 0, 1, 0, -a.yaw), sub(a.headAt(), a.pos))); for (const k in h) { const o = h[k]; o.p = add(a.pos, qrot([], q, o.p)); o.q = qlook([], qrot([], q, norm(o.f)), qrot([], q, norm(o.b))); o.w = w; } a.reach = h;
