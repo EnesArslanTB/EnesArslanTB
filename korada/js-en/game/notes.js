@@ -36,7 +36,7 @@ export const NOTES = { // [what it is for, how it is used, where it is found]
   eyer: ['Goes on a horse that trusts you. The horse can then gallop and carry things in its saddlebag.', 'Stand by the horse and put it on {tle}.'],
   mizrak: ['Your first weapon against wolves, boars and bears. You can also throw it.', '{Sol}: stab. {Sağ} held and {sol}: throw.'],
   pala: ['The hardest hitting weapon up close. Also good for skinning animals.', HIT],
-  yay: ['For hunting silently from a distance. Needs arrows.', 'Hold {Sol} to draw, let go to shoot. {X}: change the arrow type.'],
+  yay: ['For hunting silently from a distance. Needs arrows.', 'Hold {Sol} to draw, let go to shoot. Or hold {Sağ} and shoot with {sol}. {X}: change the arrow type.'],
   zipkin: ['A silent single-shot gun that hits hard. Needs harpoons, and you can pick up the ones you shot.', GUN],
   arbalet: ['A silent weapon that hits harder than a bow. Needs arrows.', GUN + ' {X}: change the arrow type.'],
   tabanca: ['A light and quick gun. Needs pistol ammo.', GUN],

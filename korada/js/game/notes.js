@@ -36,7 +36,7 @@ export const NOTES = { // [what it is for, how it is used, where it is found]
   eyer: ['Sana alışmış ata takılır. At dörtnala koşar ve heybesinde eşya taşır.', 'Atın yanında {tle} vur.'],
   mizrak: ['Kurda, domuza ve ayıya karşı ilk silahın. Uzaktan fırlatabilirsin de.', '{Sol}: sapla. {Sağ} basılıyken {sol}: fırlat.'],
   pala: ['Yakın dövüşte en sert vuran silah. Avladığın hayvanı da iyi yüzer.', HIT],
-  yay: ['Uzaktan ve sessizce avlanmak için. Ok ister.', '{Sol} basılı: ger, bırakınca atar. {X}: ok türünü değiştir.'],
+  yay: ['Uzaktan ve sessizce avlanmak için. Ok ister.', '{Sol} basılı: ger, bırakınca atar. {Sağ} basılıyken {sol}: at. {X}: ok türünü değiştir.'],
   zipkin: ['Sessiz, tek atışlık, sert vuran tüfek. Zıpkın şişi ister, attığın şişi geri alabilirsin.', GUN],
   arbalet: ['Yaydan sert vuran sessiz silah. Ok ister.', GUN + ' {X}: ok türünü değiştir.'],
   tabanca: ['Hafif ve hızlı ateşli silah. Tabanca mermisi ister.', GUN],

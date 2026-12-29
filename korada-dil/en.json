@@ -532,7 +532,7 @@
 "{Sol}: sapla. {Sağ} basılıyken {sol}: fırlat.": "{Sol}: stab. {Sağ} held and {sol}: throw.",
 "Yakın dövüşte en sert vuran silah. Avladığın hayvanı da iyi yüzer.": "The hardest hitting weapon up close. Also good for skinning animals.",
 "Uzaktan ve sessizce avlanmak için. Ok ister.": "For hunting silently from a distance. Needs arrows.",
-"{Sol} basılı: ger, bırakınca atar. {X}: ok türünü değiştir.": "Hold {Sol} to draw, let go to shoot. {X}: change the arrow type.",
+"{Sol} basılı: ger, bırakınca atar. {Sağ} basılıyken {sol}: at. {X}: ok türünü değiştir.": "Hold {Sol} to draw, let go to shoot. Or hold {Sağ} and shoot with {sol}. {X}: change the arrow type.",
 "Sessiz, tek atışlık, sert vuran tüfek. Zıpkın şişi ister, attığın şişi geri alabilirsin.": "A silent single-shot gun that hits hard. Needs harpoons, and you can pick up the ones you shot.",
 "Yaydan sert vuran sessiz silah. Ok ister.": "A silent weapon that hits harder than a bow. Needs arrows.",
 "{X}: ok türünü değiştir.": "{X}: change the arrow type.",
