@@ -134,4 +134,4 @@ const HEAD = 'Your head is in the way, crouch or step back';
 const inPoly = (P, x, z) => { let s = 0; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], k = (b[0] - a[0]) * (z - a[1]) - (b[1] - a[1]) * (x - a[0]); if (k * s < 0) return false; s = k || s; } return true; };
 const blocker = (o) => (o.dep ? `${ITEMS[o.dep.id]?.name || 'Something'} is in the way, pick it up first` : o.node ? (o.mat === 'wood' ? 'A tree is in the way, cut it down first' : 'A rock is in the way, break it first') : 'A ruin is in the way, build a little further on'); // says what stands in the way
 function hitPoly(a, b) { for (const [p, q] of [[a, b], [b, a]]) for (let i = 0; i < p.length; i++) { const u = p[i], v = p[(i + 1) % p.length], nx = v[1] - u[1], ny = u[0] - v[0]; let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (const s of p) { const d = s[0] * nx + s[1] * ny; a0 = Math.min(a0, d); a1 = Math.max(a1, d); } for (const s of q) { const d = s[0] * nx + s[1] * ny; b0 = Math.min(b0, d); b1 = Math.max(b1, d); } if (a1 <= b0 || b1 <= a0) return false; } return true; }
-export { FLOORS, WALLS, ROOF };
+export { FLOORS, WALLS, ROOF, hitPoly };

@@ -86,7 +86,7 @@ export const NOTES = { // [what it is for, how it is used, where it is found]
   tezgah1: ['Yanındayken demir alet, barut, giysi ve eritme ocağı yapılır.', '{Sol}: yere koy. Yanındayken {Q} ile tarifleri aç.'],
   tezgah2: ['Yanındayken ateşli silah, mermi, zırh ve çelik yapılır.', '{Sol}: yere koy. Yanındayken {Q} ile tarifleri aç.'],
   firin: ['Demir cevherini demire çevirir.', '{Sol}: yere koy. {Fle} aç, odun ve cevher koy. {Tle} yak.'],
-  sandik: ['Eşya saklamak için, 30 göz. Ölsen de içindekiler kalır.', '{Sol}: yere koy. {Fle} aç, eşyayı sürükle.'],
+  sandik: ['Eşya saklamak için, 30 göz. Ölsen de içindekiler kalır.', '{Sol}: duvarın dibine koy, duvarı boydan boya doldurur; ucuna bakarsan yarısını. {Fle} aç.'],
   dukkan: ['Sen adada yokken bile mal satar. Fiyatları sen koyarsın, herkes haritada görür.', '{Sol}: yere koy. {Fle} fiyatları ayarla, {tle} içini aç.'],
   tabure: ['Evinde oturmak için. Öteki oyuncular da oturduğunu görür.', '{Sol}: yere koy. {Fle} otur, yürüyünce kalkarsın.'],
   sedir: ['İki kişinin yan yana oturduğu yumuşak bir yer.', '{Sol}: yere koy. {Fle} otur, yürüyünce kalkarsın.'],

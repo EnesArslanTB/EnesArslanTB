@@ -841,7 +841,6 @@
 "Envanter": "Inventory",
 "Koş": "Run",
 "Boşluk": "Space",
-"Zıpla, suda yüksel": "Jump, swim up",
 "Eğil, suda dal": "Crouch, dive",
 "Doldur, parçayı döndür": "Reload, turn a part",
 "Cephane türünü değiştir": "Change the ammo type",
@@ -1700,7 +1699,6 @@
 "Al, aç, kullan, bin, in": "Take, open, use, get in, get out",
 "İkinci düğme": "Second button",
 "Silahı doldur, parçayı döndür": "Reload the gun, turn the part",
-"Zıpla, suda yüksel. Kamyonda el freni": "Jump, rise in water. Handbrake in the truck",
 "Envanter, üretim ve rehber": "Inventory, crafting and guide",
 "Bütün ada. Dokununca işaret dikilir": "The whole island. Tap it to set a marker",
 "Görevler, takım, sıralama, ayarlar": "Tasks, team, ranking, settings",
@@ -1754,5 +1752,8 @@
   "Öldüğünde kimin öldürdüğü ve bir dahaki sefere ne yapman gerektiği yazıyor.": "When you die, you read who killed you and what helps the next time.",
   "Yere düşen Külcü ya da Sürgünün gövdesine bakınca da üstünü arayabilirsin.": "You can also search a fallen Ashman or exile by looking at the body.",
   "Ana karakter yenilendi: eskisine çok benziyor ama bu oyun için sıfırdan yapıldı. Hareketleri aynı kaldı.": "The main character is new: she looks very much like before, but was made from scratch for this game. Her movements stay the same.",
-  "Keçe pelerin koşarken kollarla birlikte hareket ediyor.": "The felt cloak moves with the arms when you run."
+  "Keçe pelerin koşarken kollarla birlikte hareket ediyor.": "The felt cloak moves with the arms when you run.",
+  "{Sol}: duvarın dibine koy, duvarı boydan boya doldurur; ucuna bakarsan yarısını. {Fle} aç.": "{Sol}: place it at the foot of a wall and it fills the wall from end to end; aim at one end for half of it. Open it {fle}.",
+  "Zıpla, ara kata tırman, suda yüksel": "Jump, climb onto a half-height floor, swim up",
+  "Zıpla, ara kata tırman, suda yüksel. Kamyonda el freni": "Jump, climb onto a half-height floor, rise in water. Handbrake in the truck"
 }
