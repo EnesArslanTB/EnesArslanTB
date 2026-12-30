@@ -12,7 +12,7 @@ def wear():
     for n in('krater_govde','krater_bas','krater_ayak','yoruk_govde','yoruk_bas','yoruk_ayak','zirh','maske','bere','krater_kol','yoruk_kol'):
         d=dict(np.load(W+n+'.npz')); nl=sum(1 for q in range(3) if f'idx{q}' in d)
         for l in range(nl):
-            d[f'lay{l}']=d[f'lay{l}']-4; c=d[f'col{l}'].astype(np.float32)/255; d[f'col{l}']=np.stack([c[:,0]**2.2,c[:,0]*0,c[:,0]*0,c[:,0]*0],1)
+            d[f'lay{l}']=d[f'lay{l}']-4; c=d[f'col{l}'].astype(np.float32)/255; d[f'col{l}']=np.stack([c[:,0]**2.2,c[:,1]**2.2,c[:,0]*0,c[:,0]*0],1)
             if n.endswith('_kol'): m=np.array([ARMB.index(x) if x in ARMB else 0 for x in hn]); d[f'ji{l}']=m[d[f'ji{l}']].astype(np.uint8)
         rigput(P,n,d,K+('col',),nl)
     P.save('wear',{'layers':WEAR,'region':1})

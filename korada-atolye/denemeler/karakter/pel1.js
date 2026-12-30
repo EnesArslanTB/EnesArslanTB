@@ -1,0 +1,3 @@
+/* the cloak in many poses, from behind and from the front: window.PLV = [[clip, part of the clip, options, yaw], ...], window.PLN = file name */
+clearFig(); K.fly(null); K.hideArms = true; K.noWild = true; K.player.god = true; const o = [], X = 543, Z = -149; K.player.spawn(X, Z + 9, 0); await SIZE(420, 532); await run(0.3); const y = gy(X, Z), C = K.chars.pack.hero.head.clips.hero; let i = 0;
+for (const [c, u, op, a] of window.PLV) { clearFig(); const q = C[c], T = q[0] / q[1]; stand('hero', X, Z, 0, c, T * u, { wear: ['kepenek', 'dolak'], ...op }); const d = 3.3; cam([X + Math.sin(a) * d, y + 1.35, Z + Math.cos(a) * d], [X, y + 0.98, Z], 36, 11); await run(0.15); o.push(await pic(YKP + window.PLN + i++ + '.jpg', 3)); } return o.length;

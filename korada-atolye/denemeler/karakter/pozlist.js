@@ -1,0 +1,3 @@
+const mv = [['sprint', 8], ['jog', 8], ['walk', 8], ['idle', 3], ['walk-backwards', 4], ['strafe-left', 4], ['strafe-right', 4], ['crouch-walk', 6], ['crouch-idle', 2], ['jump-air', 2]], L = [];
+for (const [c, n] of mv) { const go = !/idle/.test(c); L.push([c + ' bos', c, n, {}], [c + ' mesale', c, n, { item: 'mesale', moves: go }], [c + ' tufek', c, n, { gun: 'tarama', up: 0 }], [c + ' tufek-nisan', c, n > 6 ? 4 : n, { gun: 'tarama', up: 1 }], [c + ' yay', c, n > 6 ? 4 : n, { gun: 'yay', up: 0 }], [c + ' yay-gergin', c, n > 6 ? 4 : n, { gun: 'yay', up: 1, draw: 1 }]); if (!go) L.push([c + ' balta', c, 2, { item: 'balta' }], [c + ' kurek', c, 2, { item: 'kurek' }], [c + ' mizrak', c, 2, { item: 'mizrak' }]); }
+window.PZL = L; return L.length;

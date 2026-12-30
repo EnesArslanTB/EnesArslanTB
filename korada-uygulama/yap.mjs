@@ -37,7 +37,7 @@ function nsis() { // a copy of NSIS that says them
 }
 
 async function windows() {
-  const from = electron('win', 'win32'), dir = join(W, 'win', NAME); rmSync(join(W, 'win'), { recursive: true, force: true }); mkdirSync(join(W, 'win'), { recursive: true }); cpSync(from, dir, { recursive: true }); fewer(dir); fill(join(dir, 'resources'), 'simge.ico'); renameSync(join(dir, 'LICENSE'), join(dir, 'LICENSE.electron.txt'));
+  const from = electron('win', 'win32'), dir = join(W, 'win', NAME); rmSync(join(W, 'win'), { recursive: true, force: true }); mkdirSync(join(W, 'win'), { recursive: true }); cpSync(from, dir, { recursive: true, filter: (f) => !/debug\.log$/.test(f) }); fewer(dir); fill(join(dir, 'resources'), 'simge.ico'); renameSync(join(dir, 'LICENSE'), join(dir, 'LICENSE.electron.txt'));
   // name, icon and version of the exe
   const lib = (n) => import(pathToFileURL(join(W, 'npm/node_modules', n, 'dist/index.js')).href).then((m) => m.default || m), P = await lib('pe-library'), R = await lib('resedit'), exe = P.NtExecutable.from(readFileSync(join(dir, 'electron.exe')), { ignoreCert: true }), res = P.NtExecutableResource.from(exe);
   const ico = R.Data.IconFile.from(readFileSync(join(HERE, 'simge/simge.ico'))); for (const g of R.Resource.IconGroupEntry.fromEntries(res.entries)) R.Resource.IconGroupEntry.replaceIconsForResource(res.entries, g.id, g.lang, ico.icons.map((i) => i.data));
@@ -50,5 +50,5 @@ async function windows() {
   const zip = join(out, NAME + '.zip'); rmSync(zip, { force: true }); run('zip', ['-q', '-j', '-1', zip, setup, join(HERE, 'anlat', 'NASIL ACILIR.png')]); say(zip, mb(zip));
 }
 const size = (d) => readdirSync(d, { withFileTypes: true }).reduce((s, e) => s + (e.isDirectory() ? size(join(d, e.name)) : statSync(join(d, e.name)).size), 0);
-function linux() { const from = electron('linux', 'linux'), dir = join(W, 'linux', NAME); rmSync(join(W, 'linux'), { recursive: true, force: true }); mkdirSync(join(W, 'linux'), { recursive: true }); cpSync(from, dir, { recursive: true }); fewer(dir); fill(join(dir, 'resources'), 'simge.png'); renameSync(join(dir, 'electron'), join(dir, 'kamoda')); fuses(join(dir, 'kamoda')); say(dir); }
+function linux() { const from = electron('linux', 'linux'), dir = join(W, 'linux', NAME); rmSync(join(W, 'linux'), { recursive: true, force: true }); mkdirSync(join(W, 'linux'), { recursive: true }); cpSync(from, dir, { recursive: true, filter: (f) => !/debug\.log$/.test(f) }); fewer(dir); fill(join(dir, 'resources'), 'simge.png'); renameSync(join(dir, 'electron'), join(dir, 'kamoda')); fuses(join(dir, 'kamoda')); say(dir); }
 if (only !== 'win') linux(); if (only !== 'linux') await windows();

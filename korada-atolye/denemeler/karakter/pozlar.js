@@ -1,0 +1,4 @@
+/* the castaway's bones as the game sets them, for many things in the hand and many ways to move, for measuring the clothes. Nothing is drawn. window.PZL = [[name, clip, phases, options], ...] */
+const P = K.player, out = {}; K.noWild = true; P.god = true; K.fly(null); clearFig(); K.skip = true; const X = 100, Z = 480, C = K.chars.pack.hero.head.clips.hero;
+for (const [name, clip, n, o] of window.PZL) { const T = C[clip][0] / C[clip][1]; const rows = []; for (let i = 0; i < n; i++) { const f = stand('hero', X, Z, 0, clip, (T * i) / n, o); for (let j = 0; j < 14; j++) K.frame(1 / 30); const a = f.a; rows.push([Array.from(a.G, (v) => Math.round(v * 1e4) / 1e4), Array.from(a.P, (v) => Math.round(v * 1e4) / 1e4)]); clearFig(); } out[name] = rows; }
+K.skip = false; return { bones: K.chars.pack.hero.head.bones?.hero || K.chars.rigs.hero.names, J: Array.from(K.chars.rigs.hero.J, (v) => Math.round(v * 1e5) / 1e5), out };
