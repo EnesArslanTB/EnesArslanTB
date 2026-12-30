@@ -1,11 +1,11 @@
 // What every thing is for, how it is used and where it comes from. The inventory, the guide, the line over the belt and the prompts all read this.
 // The words in braces are the keys: a mouse and a keyboard have other names for them than a phone.
-const HIT = '{Sol}: vur.', GUN = '{Sağ}: nişan al. {Sol}: ateş et. {R}: doldur.', EAT = 'Eline al, {solla}. Envanterden de yenir.', RAW = 'Kamp ateşini aç, pişecek gözüne koy, altına odun at ve yak.', WEAR = 'Giymek için envanterde üstüne sağ tıkla.', WOOD = 'Ağaca bakıp {solla}. Aynı çentiğe vurdukça daha çok odun çıkar.', ROCK = 'Kayaya bakıp {solla}. Aynı çatlağa vurdukça daha çok taş çıkar.', LAMP = 'Fener kulesindeki düzeneğe {fle} yerleştir.', FIND = 'Sandıklardan, terk edilmiş araçlardan ve varillerden çıkar.';
+const HIT = '{Sol}: vur.', GUN = '{Sağ}: nişan al. {Sol}: ateş et. {R}: doldur.', EAT = 'Eline al, {solla}. Envanterden de yenir.', RAW = 'Kamp ateşini aç, pişecek kutusuna koy, altına odun at ve yak.', WEAR = 'Giymek için envanterde üstüne sağ tıkla.', WOOD = 'Ağaca bakıp {solla}. Aynı çentiğe vurdukça daha çok odun çıkar.', ROCK = 'Kayaya bakıp {solla}. Aynı çatlağa vurdukça daha çok taş çıkar.', LAMP = 'Fener kulesindeki düzeneğe {fle} yerleştir.', FIND = 'Sandıklardan, terk edilmiş araçlardan ve varillerden çıkar.';
 export const NOTES = { // [what it is for, how it is used, where it is found]
   odun: ['Yapıların, kamp ateşinin ve çoğu aletin ana malzemesi. Ateşte yakıt olarak da yanar.', '', 'Ağaca, kütüğe ve sahildeki tomruklara balta ya da kürekle vur.'],
   tas: ['Taş alet, ocak ve taş duvar yapılır. Üstünde taş varsa meşaleyi çakarak da yakarsın.', '', 'Kayalara kazma ya da kürekle vur.'],
   lif: ['Bez ve halat yapılır, ilk aletlere de gerekir.', '', 'Uzun, açık yeşil lif otuna bakıp {fle} topla. Adanın her yerinde biter.'],
-  demirc: ['Eritme ocağında demire dönüşür.', 'Eritme ocağını aç, cevher gözüne koy, yakıt gözüne odun at ve yak.', 'Pas renkli kayalara kazmayla vur.'],
+  demirc: ['Eritme ocağında demire dönüşür.', 'Eritme ocağını aç, cevher kutusuna koy, yakıt kutusuna odun at ve yak.', 'Pas renkli kayalara kazmayla vur.'],
   kukurt: ['Odun kömürüyle karışınca barut olur.', '', 'Sarı kayalara kazmayla vur.'],
   komur: ['Barut ve çelik yapılır. Ocakta odundan daha uzun yanar.', '', 'Kamp ateşinde ve eritme ocağında yanan odundan kalır.'],
   demir: ['Demir alet, silah, mermi ve demir duvar yapılır. Kamyon ve otojir tamirinde de gerekir.', '', 'Cevheri erit. Sandıklardan, terk edilmiş araçlardan ve varillerden de çıkar.'],
@@ -86,16 +86,16 @@ export const NOTES = { // [what it is for, how it is used, where it is found]
   tezgah1: ['Yanındayken demir alet, barut, giysi ve eritme ocağı yapılır.', '{Sol}: yere koy. Yanındayken {Q} ile tarifleri aç.'],
   tezgah2: ['Yanındayken ateşli silah, mermi, zırh ve çelik yapılır.', '{Sol}: yere koy. Yanındayken {Q} ile tarifleri aç.'],
   firin: ['Demir cevherini demire çevirir.', '{Sol}: yere koy. {Fle} aç, odun ve cevher koy. {Tle} yak.'],
-  sandik: ['Eşya saklamak için, 30 göz. Ölsen de içindekiler kalır.', '{Sol}: duvarın dibine koy, duvarı boydan boya doldurur; ucuna bakarsan yarısını. {Fle} aç.'],
+  sandik: ['Eşya saklamak için, içinde 42 kutu var. Ölsen de içindekiler kalır.', '{Sol}: duvarın dibine koy, duvarı boydan boya doldurur; ucuna bakarsan yarısını. {Fle} aç, {Tle} desenini değiştir.'],
   dukkan: ['Sen adada yokken bile mal satar. Fiyatları sen koyarsın, herkes haritada görür.', '{Sol}: yere koy. {Fle} fiyatları ayarla, {tle} içini aç.'],
   tabure: ['Evinde oturmak için. Öteki oyuncular da oturduğunu görür.', '{Sol}: yere koy. {Fle} otur, yürüyünce kalkarsın.'],
   sedir: ['İki kişinin yan yana oturduğu yumuşak bir yer.', '{Sol}: yere koy. {Fle} otur, yürüyünce kalkarsın.'],
   masa: ['Altı çeşit eşya alır, koydukların üstünde görünür.', '{Sol}: yere koy. {Fle} aç, eşyayı sürükle.'],
-  raf: ['24 göz eşya alır, koydukların raflarda görünür. Ne nerede, açmadan bilirsin.', '{Sol}: yere koy. {Fle} aç, eşyayı sürükle.'],
+  raf: ['24 kutusu var, koydukların raflarda görünür. Ne nerede, açmadan bilirsin.', '{Sol}: yere koy. {Fle} aç, eşyayı sürükle.'],
   silahlik: ['Beş silahını ya da aletini duvarda sergiler.', '{Sol}: duvarın önüne koy. {Fle} aç, silahı sürükle.'],
   hali: ['Evin zeminine serilir.', '{Sol}: zemine ser.'],
   tabela: ['Üstüne yazı yazılır, yoldan geçen herkes okur.', '{Sol}: yere koy. {Fle} yaz.'],
-  sandikb: ['Çok eşya saklamak için, 54 göz. Ölsen de içindekiler kalır.', '{Sol}: yere koy. {Fle} aç, eşyayı sürükle.'],
+  sandikb: ['Çok eşya saklamak için, içinde 54 kutu var. Ölsen de içindekiler kalır.', '{Sol}: yere koy. {Fle} aç, eşyayı sürükle.'],
   uyku: ['Ölürsen burada uyanabilirsin. Gece uyuyup sabahı getirirsin.', '{Sol}: yere koy. {Fle} uyu.'],
   yatak: ['Uyku tulumunun sağlamı. Ölürsen burada uyanabilirsin, gece uyuyup sabahı getirirsin.', '{Sol}: yere koy. {Fle} uyu.'],
   fici: ['Zamanla tatlı suyla dolar. Göle gitmeden su içersin.', '{Sol}: yere koy. {Fle} iç, {tle} mataranı doldur.'],

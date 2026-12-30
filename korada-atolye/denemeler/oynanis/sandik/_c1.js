@@ -1,0 +1,6 @@
+window.OS = [1280, 800];
+/* every size and side of the chest on a platform in the open: a row of the longest (seen from above), the narrow ones turned to every side, the small ones */
+clearFig(); K.fly(null); K.hideArms = true; K.noWild = true; K.ai.clear(); K.player.god = true; K.wx.given = null; K.wx.day = 0; const X0 = 543, Z0 = -149, B = K.build, D = K.deploy, y = K.isl.height(X0, Z0) + 0.1; B.loading = false; for (const p of [...B.list]) if (!p.foe) B.remove?.(p); for (const d of [...D.list]) if (!d.foe && Math.hypot(d.x - X0, d.z - Z0) < 25) D.remove(d); K.player.spawn(X0, Z0 + 14, 0); if (window.OS) await SIZE(...window.OS); await run(0.3, 0.1);
+for (let i = -2; i < 3; i++) for (let j = 0; j < 4; j++) B.add('temel', 2, X0 + i * 3, y, Z0 + 1.5 + j * 3, 0, {}); await run(0.4, 0.1); const f = K.phys.support(X0, Z0 + 1.5, y + 1, 0, 1.5).y, o = []; const put = (x, z, a, e, skin) => { const d = D.add('sandik', X0 + x, f, Z0 + z, a, { e, skin }); o.push([skin, d.w, d.ext.map((v) => v.toFixed(2)).join('x')].join(' ')); };
+for (let i = 0; i < 3; i++) { put(-4 + i * 4, 0.8, 0, 300, i); put(-4.6 + i * 4, 4.2, Math.PI * 0.75, 134, i); put(-2.9 + i * 4, 4.2, -Math.PI / 4, 134, i); put(-4 + i * 4, 7.2, 0.35, 0, i); }
+await run(2, 0.1); return o.join('\n') + JSON.stringify((window.ERR || []).slice(-3));

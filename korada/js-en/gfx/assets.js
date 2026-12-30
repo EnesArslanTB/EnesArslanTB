@@ -1,10 +1,12 @@
 // Downloads everything, reports progress, builds texture arrays.
 import { loadPack } from '../core/pack.js';
 import { TextureBuilder, loadBlob, decodeImage } from './textures.js';
+import { SKINS } from './chest.js';
+import { shared } from './materials.js';
 const base = new URL('../../', import.meta.url).href;
 export const FOL = ['tree', 'shrub', 'herb'];
 export async function loadAll(gfx, q, onProgress) {
-  const total = 27.6e6; let got = 0; const tick = (n) => { got += n; onProgress(Math.min(0.92, got / total * 0.92)); }, out = { packs: {}, tex: {} }, T = new TextureBuilder(gfx, q.tex), X = out.tex;
+  const total = 31.4e6; let got = 0; const tick = (n) => { got += n; onProgress(Math.min(0.92, got / total * 0.92)); }, out = { packs: {}, tex: {} }, T = new TextureBuilder(gfx, q.tex), X = out.tex;
   const packs = Promise.all(['world', 'props', 'trees', 'hero', 'raiders', 'beasts', 'wear', 'cars', 'folk'].map(async (n) => { out.packs[n] = await loadPack(base + 'data/' + n + '.png', tick); }));
   const file = (n) => loadBlob(base + 'tex/' + n + '.webp', tick), wait = []; let free = 3; const turn = async (f) => { if (!free) await new Promise((r) => wait.push(r)); else free--; try { return await f(); } finally { wait.length ? wait.shift()() : free++; } }; // downloads run side by side, unpacked pictures are large: three pairs at a time
   const data = async (n) => { const b = await decodeImage(await file(n)), c = new OffscreenCanvas(b.width, b.height), x = c.getContext('2d', { willReadFrequently: true, colorSpace: 'srgb' }); x.drawImage(b, 0, 0); return x.getImageData(0, 0, b.width, b.height); }; const masks = Promise.all(['m1', 'm2'].map(data)).then((m) => { out.m1 = m[0]; out.m2 = m[1]; });
@@ -18,5 +20,6 @@ export async function loadAll(gfx, q, onProgress) {
   X.f = set(FOL.length, 1024, 1024, { clamp: true }); FOL.forEach((n, i) => jobs.push(one('f_a_' + n, 'f_n_' + n, i, X.f, [5, { herb: 1.5, shrub: 1.3, tree: 1.22 }[n], 4]))); // leaves
   X.hero = set(3, 2048, 1024); X.g = set(3, 1024); for (let i = 0; i < 3; i++) jobs.push(one('hero_a' + i, 'hero_n' + i, i, X.hero, i < 2 ? undefined : [2, 1.25, 1]), one('g_a' + i, 'g_n' + i, i, X.g, i < 2 ? undefined : [2, 1.15, 1])); // the player and the travellers: skin, cloth, then hair or cut edges
   X.b = set(6, 1024); jobs.push(sheet('b', 6, 1024, X.b, (l) => [2, l === 1 ? 1.25 : l === 5 ? 1.12 : 0, 4])); // animals
+  X.k = set(SKINS.length, 2048, 1024); SKINS.forEach((_, i) => jobs.push(one('k_a' + i, 'k_n' + i, i, X.k, [6, 0, 3]))); shared.uKA.value = X.k.a; shared.uKB.value = X.k.n; // the chests
   await packs; const n = out.packs.props.head.layers.length; X.p = set(n, 512); jobs.push(sheet('p', n, 512, X.p)); await Promise.all(jobs); T.done(); out.texBytes = T.bytes; out.bc = T.bc; return out; // walls, wood, metal and everything standing around
 }
