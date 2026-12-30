@@ -28,7 +28,8 @@ def regions():
         elif lo[1]>1.35: R[m]=TORSO
         else: R[m]=BAGS
     return R
-RG=regions()
+RG=d['rg0'].astype(np.uint8) if 'rg0' in d.files else regions()  # the castaway made here brings the region of every point
+_m=np.load(S+'out/char/govde.npz'); PM,TM,WM,RM=_m['P'].astype(float),_m['T'].astype(int),_m['W'].astype(float),_m['R']  # the closed body under her clothes
 hc=np.load(S+'out/char/hero_clips.npz')
 def pose(clip='idle',f=0):
     q=hc['q_'+clip]; f=f%len(q); L=nrm(q[f].astype(float)/32767); return fk(PAR,JB,L,hc['h_'+clip][f].astype(float),1)

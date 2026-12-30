@@ -21,8 +21,22 @@ def loops(F):
             b=c
         out.append(L)
     return out
+def clear(P,F,far):  # keeps the vest this far above the top and the trousers under it
+    f=T0[((RG&(TORSO|LEGS))>0)[T0].all(1)]; bv=BVHTree.FromPolygons([tuple(p) for p in P0],[tuple(map(int,q)) for q in f]); E=np.array([[q[i],q[(i+1)%len(q)]] for q in F for i in range(len(q))])
+    for k in range(6):
+        dx=np.zeros_like(P); n=0
+        for i,p in enumerate(P):
+            l,nn,_,_=bv.find_nearest(Vector(p),.05)
+            if l is None: continue
+            l=np.array(l); nn=np.array(nn); o=np.array([p[0],0,p[2]+.03]); nn=nn if nn@o>-.2*np.linalg.norm(o) else -nn; s=(p-l)@nn
+            if s<far: dx[i]=nn*(far-s); n+=1
+        e=dx.copy()
+        for _ in range(4): g=np.zeros_like(e); c=np.zeros(len(e)); np.add.at(g,E[:,0],e[E[:,1]]); np.add.at(g,E[:,1],e[E[:,0]]); np.add.at(c,E.ravel(),1); g/=np.maximum(c,1)[:,None]; m=np.linalg.norm(dx,axis=1,keepdims=True)>0; e=np.where(m&(np.linalg.norm(e,axis=1,keepdims=True)>np.linalg.norm(g,axis=1,keepdims=True)),e,g)
+        P=P+e; print('vest out',k,n,round(float(np.linalg.norm(dx,axis=1).max()),4))
+        if n<8: break
+    return P
 def armour():
-    K=Mix(); P,F,W=suit(); arm=W[:,[i for i,x in enumerate(NM) if x.startswith(('upperarm','lowerarm','hand'))]].sum(1); keep=(P[:,1]>.985)&(P[:,1]<1.56)&(arm<.40)&(np.abs(P[:,0])<.34)&((np.hypot(P[:,0]*.86,P[:,2]+.035)>.080)|(P[:,1]<1.45)); Pv,Fv,Wv=cut(P,F,W,keep); o=mesh('v',Pv,Fv); m=o.modifiers.new('s','SMOOTH'); m.factor=.5; m.iterations=7; apply_mod(o,m); Pv=verts(o); nn=np.empty(len(Pv)*3,np.float32); o.data.vertices.foreach_get('normal',nn); nn=toG(nn.reshape(-1,3).astype(float)); bpy.data.objects.remove(o); a=np.arctan2(Pv[:,0],Pv[:,2]+.03); Pv=Pv-nn*.010+nn*(.0055*np.abs(np.cos(a*13))**.7)[:,None]; U=np.stack([DRK[0]+.01+.48*np.abs((a/np.pi)%2-1),1-(DRK[1]+.006+.112*np.clip((1.56-Pv[:,1])/.575,0,1))],1); K.add(Pv,Fv,U,NOM,Wv); S0=Surf(Pv,Fv)
+    K=Mix(); P,F,W=suit(); arm=W[:,[i for i,x in enumerate(NM) if x.startswith(('upperarm','lowerarm','hand'))]].sum(1); keep=(P[:,1]>.985)&(P[:,1]<1.56)&(arm<.40)&(np.abs(P[:,0])<.34)&((np.hypot(P[:,0]*.86,P[:,2]+.035)>.080)|(P[:,1]<1.45)); Pv,Fv,Wv=cut(P,F,W,keep); o=mesh('v',Pv,Fv); m=o.modifiers.new('s','SMOOTH'); m.factor=.5; m.iterations=7; apply_mod(o,m); Pv=verts(o); nn=np.empty(len(Pv)*3,np.float32); o.data.vertices.foreach_get('normal',nn); nn=toG(nn.reshape(-1,3).astype(float)); bpy.data.objects.remove(o); a=np.arctan2(Pv[:,0],Pv[:,2]+.03); Pv=Pv-nn*.010+nn*(.0055*np.abs(np.cos(a*13))**.7)[:,None]; Pv=clear(Pv,Fv,.009); U=np.stack([DRK[0]+.01+.48*np.abs((a/np.pi)%2-1),1-(DRK[1]+.006+.112*np.clip((1.56-Pv[:,1])/.575,0,1))],1); K.add(Pv,Fv,U,NOM,Wv); S0=Surf(Pv,Fv)
     for L in loops(Fv):
         if len(L)<16: continue
         q=Pv[L]; q=np.stack([nd.gaussian_filter1d(q[:,c],2.2,mode='wrap') for c in range(3)],1); m=max(24,int(np.linalg.norm(np.diff(np.r_[q,q[:1]],axis=0),axis=1).sum()/.012)); u=np.linspace(0,len(q),m+1); q=np.stack([np.interp(u,np.arange(len(q)+1),np.r_[q[:,c],q[:1,c]]) for c in range(3)],1); pt,ft,ut=tube(q,.0075,7,STRAP); K.add(pt,ft,ut,GEAR,smooth_w(bary(S0.bv,Pv,Fv,Wv,pt)[0],[[i,i+1] for i in range(len(pt)-1)],len(pt),1))
@@ -36,11 +50,19 @@ def armour():
                 if h is None: h=np.array([np.sin(t)*.15,y,-.025+np.cos(t)*.12]); n=np.array([np.sin(t),0,np.cos(t)])
                 G[j,i]=h; N[j,i]=n
         for c in range(3): G[...,c]=nd.gaussian_filter(G[...,c],(1.6,2.0),mode='nearest'); N[...,c]=nd.gaussian_filter(N[...,c],(2.2,2.6),mode='nearest')
-        N=nrm(N); X=G+N*off; n=na+1; Q=X.reshape(-1,3); Fq=[[j*n+i,j*n+i+1,(j+1)*n+i+1,(j+1)*n+i] for j in range(ny) for i in range(na)]; Uq=np.array([(rect[0]+(rect[2]-rect[0])*(.04+.92*i/na),1-(rect[1]+(rect[3]-rect[1])*(.04+.92*(1-j/ny)))) for j in range(ny+1) for i in range(na+1)]); ww=wt(Q) if w is None else np.repeat(w[None],len(Q),0); f0=orient(Q,Fq,np.array([0,(y0+y1)/2,-.02])); K.add(Q,Fq,Uq,GEAR,ww,flip=f0)
+        N=nrm(N); X=G+N*off
+        for _ in range(4):  # no fold of the vest may come through the plate
+            U_=nd.zoom(X,(3,3,1),order=1); Un=nrm(nd.zoom(N,(3,3,1),order=1)); D_=np.zeros(U_.shape[:2])
+            for j in range(U_.shape[0]):
+                for i in range(U_.shape[1]):
+                    h,n=S0.near(U_[j,i]); n=n if n@Un[j,i]>0 else -n; D_[j,i]=max(0,off*.72-(U_[j,i]-h)@n)
+            if D_.max()<.0008: break
+            D3=nd.maximum_filter(D_,5)[np.round(np.linspace(0,D_.shape[0]-1,ny+1)).astype(int)][:,np.round(np.linspace(0,D_.shape[1]-1,na+1)).astype(int)]; X=X+N*np.maximum(D3,nd.gaussian_filter(D3,1.))[...,None]
+        n=na+1; Q=X.reshape(-1,3); Fq=[[j*n+i,j*n+i+1,(j+1)*n+i+1,(j+1)*n+i] for j in range(ny) for i in range(na)]; Uq=np.array([(rect[0]+(rect[2]-rect[0])*(.04+.92*i/na),1-(rect[1]+(rect[3]-rect[1])*(.04+.92*(1-j/ny)))) for j in range(ny+1) for i in range(na+1)]); ww=wt(Q) if w is None else np.repeat(w[None],len(Q),0); f0=orient(Q,Fq,np.array([0,(y0+y1)/2,-.02])); K.add(Q,Fq,Uq,GEAR,ww,flip=f0)
         loop=[(0,i) for i in range(na+1)]+[(j,na) for j in range(1,ny+1)]+[(ny,i) for i in range(na-1,-1,-1)]+[(j,0) for j in range(ny-1,-1,-1)]; E=np.array([X[j,i] for j,i in loop]); En=np.array([N[j,i] for j,i in loop]); E=np.concatenate([nd.gaussian_filter1d(E[:-1],.8,axis=0,mode='wrap'),]); E=np.concatenate([E,E[:1]])
         if rim: p,f,u=tube(E+En*.0005,.0052,7,(rect[0]+.01,rect[1]+.01,rect[0]+.05,rect[3]-.01)); K.add(p,f,u,GEAR,wt(p) if w is None else np.repeat(w[None],len(p),0))
         sel=[(int(round(ny*(.12 if k<nb else .88))),int(round(na*(.07+.86*(k%nb)/(nb-1))))) for k in range(2*nb)]; ww=ww.reshape(ny+1,na+1,-1); [bolts(K,[X[j,i]],[N[j,i]],.0062,.0055,ww[j,i],BRASS) for j,i in sel]; return X,N
-    ch=bw(spine_03=1.); C,_=plate(0,60,1.232,1.462,.014,26,14,cutf=lambda a: .052*np.exp(-(a/20)**2)+.03*np.clip((abs(a)-46)/14,0,1),nb=5)
+    ch=bw(spine_03=1.); C,_=plate(0,60,1.232,1.436,.014,26,14,cutf=lambda a: .034*np.exp(-(a/20)**2)+.03*np.clip((abs(a)-46)/14,0,1),nb=5)
     for k,(y0,y1) in enumerate(((1.155,1.245),(1.085,1.172),(1.012,1.100))): plate(0,64-2*k,y0,y1,.0115-.0018*k,24,5,nb=4)
     plate(np.pi,56,1.215,1.470,.014,24,13,cutf=lambda a: .02*np.exp(-(a/20)**2)+.03*np.clip((abs(a)-42)/14,0,1),nb=5); plate(np.pi,60,1.115,1.228,.011,22,6,nb=4)
     # shoulder guards: three overlapping plates around the upper arm

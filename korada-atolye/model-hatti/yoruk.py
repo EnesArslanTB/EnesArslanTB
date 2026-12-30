@@ -11,7 +11,7 @@ def ripple(a,b,seed,n=7,fa=(1,5),fb=(1.5,5)):  # smooth folds, periodic in a (ra
     r=rs(seed); h=np.zeros(np.broadcast(a,b).shape)
     for i in range(n): k=r.integers(fa[0],fa[1]+1); w=r.uniform(*fb); p=r.uniform(0,6.28); h+=(1-np.abs(np.sin(.5*(k*a+w*b*3.1+1.1*np.sin(a*r.integers(1,3)+p)+p))))**1.6*r.uniform(.6,1)
     return h/n
-def skinof(): ok=((RG&(HAIR|BAGS))==0)[T0].all(1); return Surf(P0,T0[ok])
+def skinof(): ok=((RG&(HAIR|BAGS))==0)[T0].all(1); return Surf(np.concatenate([P0,PM]),np.concatenate([T0[ok],TM+len(P0)]))  # with the closed body: under the hair she has no scalp of her own
 def head():
     K=Mix(); S0=skinof(); C=np.array([0,1.700,-.012]); f0=nrm(np.array([0,-.16,1.])); e1=np.array([1.,0,0]); e2=np.cross(f0,e1); e2=e2 if e2[1]>0 else -e2; nt,nf=96,44; th=np.linspace(0,2*np.pi,nt+1); lim=np.radians(170.); A=np.zeros((nf+1,nt+1,3)); Rr=np.zeros((nf+1,nt+1)); D=np.zeros((nf+1,nt+1,3)); PH=np.zeros((nf+1,nt+1))
     p0=np.radians(1/np.sqrt((np.cos(th)/50)**2+(np.sin(th)/np.where(np.sin(th)>0,37,60))**2))

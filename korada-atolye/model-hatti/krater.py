@@ -11,7 +11,7 @@ def calm(P,F):
     for _ in range(4): P=P+(avg(P)-P)*np.clip(k,0,.75)[:,None]
     return P
 def suit():
-    s=np.load(OUT+'suit_sim.npz',allow_pickle=True); P=s['X']; F=[list(f) for f in s['F']]; P=calm(P,F); bv=BVHTree.FromPolygons([tuple(p) for p in P0],[tuple(map(int,f)) for f in T0[(L0<2)[T0].all(1)&((RG&(HAIR|BAGS))==0)[T0].all(1)]]); Fb=T0[(L0<2)[T0].all(1)&((RG&(HAIR|BAGS))==0)[T0].all(1)]; W,D=bary(bv,P0,Fb,W0,P); W=smooth_w(W,F,len(P),9); return P,F,W
+    s=np.load(OUT+'suit_sim.npz',allow_pickle=True); P=s['X']; F=[list(f) for f in s['F']]; P=calm(P,F); bv=BVHTree.FromPolygons([tuple(p) for p in PM],[tuple(map(int,f)) for f in TM]); W,D=bary(bv,PM,TM,WM,P); W=smooth_w(W,F,len(P),9); return P,F,W
 def cut(P,F,W,keep): F=[f for f in F if keep[f].all()]; u=np.unique(np.concatenate(F)); m=np.full(len(P),-1); m[u]=np.arange(len(u)); return P[u],[[int(m[i]) for i in f] for f in F],W[u]
 def suit_uv(P,F,W):  # cylinder charts per limb, metres * 1.35 so that the weave stays even; per vertex with seams at the inside
     U=np.zeros((len(P),2)); k=1.35; g=lambda *q: W[:,[i for i,x in enumerate(NM) if x.startswith(q)]].sum(1)
@@ -38,7 +38,9 @@ class Mix(Parts):  # parts may bring uv per vertex or per corner
 def bolts(K,pts,ns,r,h,W,rect=BRASS):
     for p,n in zip(pts,ns): K.add(*lathe([(r,-.002),(r,h*.7),(r*.7,h),(0.0004,h)],7,rect,p,n,up=(0,1,.3)),GEAR,W)
 def body():
-    P,F,W=suit(); hd=W[:,[i for i,x in enumerate(NM) if x.startswith(('hand','index','middle','ring','pinky','thumb'))]].sum(1); keep=(P[:,1]<1.545)&(hd<.62)&(P[:,1]>.215); Ps,Fs,Ws=cut(P,F,W,keep); U,part=suit_uv(Ps,Fs,Ws); K=Mix(); K.add(Ps,Fs,uv_corners(Ps,Fs,U,part),SUIT,Ws); S0=Surf(P,F)
+    P,F,W=suit(); hd=W[:,[i for i,x in enumerate(NM) if x.startswith(('hand','index','middle','ring','pinky','thumb'))]].sum(1); keep=(P[:,1]<1.545)&(hd<.62)&(P[:,1]>.215)
+    for q in 'lr': B=JB[bi('hand_'+q)]; ax=nrm(B-JB[bi('lowerarm_'+q)]); keep&=~(((P-B)@ax>-.040)&((P[:,0]>0)==(q=='l'))&(np.abs(P[:,0])>.4))  # the sleeve ends inside the glove's cuff
+    Ps,Fs,Ws=cut(P,F,W,keep); U,part=suit_uv(Ps,Fs,Ws); K=Mix(); K.add(Ps,Fs,uv_corners(Ps,Fs,U,part),SUIT,Ws); S0=Surf(P,F)
     # belt and harness
     def ring(y,n=64,z0=-.03):
         q=[S0.cast((0,y,z0),(np.sin(a),0,np.cos(a))) for a in np.linspace(0,2*np.pi,n+1)]; return relax([a for a,_ in q],3),[nrm(b*[1,.2,1]) for _,b in q]
@@ -117,9 +119,9 @@ def helmet(S0):
         c=spline([a,a+[sx*.012,.045,-.022],e+en*.050+[0,-.012,0],e+en*.016],12); n=len(c); r=.0105+.0018*(np.arange(n)%2); p,f,u=tube(c,r,9,HOSE); t=np.repeat(np.linspace(0,1,n),10)[:,None]; K.add(p,f,u,GEAR,(1-t)*BK[None]+t*HD[None])
     return K
 def gloves(K):
-    ok=(RG==HANDS)|((RG==ARMS)&((W0[:,bi('lowerarm_l')]+W0[:,bi('lowerarm_r')]+W0[:,bi('hand_l')]+W0[:,bi('hand_r')])>.9)); 
+    ok=(RM==HANDS)|((RM==ARMS)&((WM[:,bi('lowerarm_l')]+WM[:,bi('lowerarm_r')]+WM[:,bi('hand_l')]+WM[:,bi('hand_r')])>.9)); 
     for i,q in enumerate('lr'):
-        A,B=JB[bi('lowerarm_'+q)],JB[bi('hand_'+q)]; ax=nrm(B-A); t=(P0-B)@ax; side=(P0[:,0]>0) if q=='l' else (P0[:,0]<0); m=ok&side&(t>-.075); F=T0[m[T0].all(1)]; u=np.unique(F); mp=np.full(len(P0),-1); mp[u]=np.arange(len(u)); o=mesh('g',P0[u],mp[F]); w=o.modifiers.new('w','WELD'); w.merge_threshold=1e-4; apply_mod(o,w); P=verts(o); nn=np.empty(len(P)*3,np.float32); o.data.vertices.foreach_get('normal',nn); nn=toG(nn.reshape(-1,3).astype(float)); t=(P-B)@ax; cuff=np.clip((-t-.012)/.05,0,1); dr=(P-B)-t[:,None]*ax; Q=P+nn*(.0042+.0*cuff)[:,None]; Q=Q+nrm(dr)*(np.maximum(0,.043+.012*cuff-np.linalg.norm(Q-B-((Q-B)@ax)[:,None]*ax,axis=1))*np.clip(cuff*2,0,1))[:,None]; F=[list(p.vertices) for p in o.data.polygons]; bv=BVHTree.FromPolygons([tuple(p) for p in P0],[tuple(map(int,f)) for f in T0[m[T0].all(1)]]); W,_=bary(bv,P0,T0[m[T0].all(1)],W0,P)
+        A,B=JB[bi('lowerarm_'+q)],JB[bi('hand_'+q)]; ax=nrm(B-A); t=(PM-B)@ax; side=(PM[:,0]>0) if q=='l' else (PM[:,0]<0); m=ok&side&(t>-.075); F=TM[m[TM].all(1)]; u=np.unique(F); mp=np.full(len(PM),-1); mp[u]=np.arange(len(u)); o=mesh('g',PM[u],mp[F]); w=o.modifiers.new('w','WELD'); w.merge_threshold=1e-4; apply_mod(o,w); P=verts(o); nn=np.empty(len(P)*3,np.float32); o.data.vertices.foreach_get('normal',nn); nn=toG(nn.reshape(-1,3).astype(float)); t=(P-B)@ax; cuff=np.clip((-t-.012)/.05,0,1); dr=(P-B)-t[:,None]*ax; Q=P+nn*(.0042+.0*cuff)[:,None]; Q=Q+nrm(dr)*(np.maximum(0,.043+.012*cuff-np.linalg.norm(Q-B-((Q-B)@ax)[:,None]*ax,axis=1))*np.clip(cuff*2,0,1))[:,None]; F=[list(p.vertices) for p in o.data.polygons]; bv=BVHTree.FromPolygons([tuple(p) for p in PM],[tuple(map(int,f)) for f in TM[m[TM].all(1)]]); W,_=bary(bv,PM,TM[m[TM].all(1)],WM,P)
         s_=nrm(np.cross(ax,(0,1,0))); U=np.stack([GLOVE[0]+.125+np.clip((Q-B)@s_*1.0,-.12,.12),1-(GLOVE[1]+.06+np.clip(t*.75,-.05,.18))],1); K.add(Q,F,U,GEAR,W); bpy.data.objects.remove(o)
         an=nrm(np.cross(ax,s_)); 
 def boots():

@@ -100,8 +100,8 @@ uniform sampler2DArray uFA,uFB;
 vec3 dyed(vec3 a){ int q=int(vDye.x+.5),rg=int(vDye.y+.5),i=0; if(q==0)return a; float mx=max(a.r,max(a.g,a.b)),mn=min(a.r,min(a.g,a.b)),lu=dot(a,vec3(.30,.55,.15));
 #ifndef VIEWMODEL
  if(vL>1.5){ i=(q>>3)&7; if(i==0)return a; return uDye[8+i]*mix(vec3(lu/.082),a/uDye[8],.3); } // hair
- if(vL>.5){ float st=(mx-mn)/max(mx,1e-4); if((rg&32)!=0||((rg&4)!=0&&vR.y<1.1)){ i=(q>>12)&7; if(i>0)a=mix(a,uDye[32+i]*mix(vec3(lu/.078),a/uDye[32],.25),smoothstep(.22,.32,st)*(1.-smoothstep(1.085,1.1,vR.y))); } // the trousers up to the belt, but for the grey pads on the knees
-  else if((rg&6)!=0&&vR.y>1.2){ i=(q>>9)&7; if(i>0)a=mix(a,uDye[24+i]*lu/.32,(1.-smoothstep(.36,.50,st))*smoothstep(.06,.14,mx)); } return a; } // what is white of the top
+ if(vL>.5){ float st=(mx-mn)/max(mx,1e-4); if((rg&32)!=0){ i=(q>>12)&7; if(i>0)a=mix(a,uDye[32+i]*mix(vec3(lu/.078),a/uDye[32],.25),smoothstep(.22,.32,st)); } // the trousers, but for the grey plate and the knitted sleeve on the knees
+  else if((rg&4)!=0){ i=(q>>9)&7; if(i>0)a=mix(a,uDye[24+i]*lu/.32,(1.-smoothstep(.36,.50,st))*smoothstep(.06,.14,mx)); } return a; } // what is white of the top
  float bl=smoothstep(1.15,1.5,a.b/max(a.r,1e-4)); if(bl>0.){ i=(q>>6)&7; if(i>0)a=mix(a,uDye[16+i]*lu/.123,bl); return a; } // ear muffs
 #endif
  i=q&7; if(i>0)a*=mix(vec3(1.),uDye[i]/uDye[0],smoothstep(1.12,1.4,a.r/max(a.g,1e-4))*smoothstep(.03,.10,a.r)); return a; } // skin
