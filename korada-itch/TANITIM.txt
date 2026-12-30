@@ -1,0 +1,72 @@
+KAMODA NASIL TANITILIR
+Hepsi parasız. Sırayla yap.
+
+1. ÖNCE TEK BİR İNDİRME LİNKİ
+- Dosyayı herkese tek tek gönderme. itch.io'da oyunun sayfasını aç, herkese o linki ver. Adım adım REHBER.txt dosyasında yazıyor.
+- Şimdilik sayfaya şifre koy, yalnız arkadaşların indirsin.
+- Herkese açmadan önce ana karakter modelinin izninin belli olması gerekiyor. Aşağıdaki 2, 5 ve 6. adımlar ondan sonra.
+- Bugün hemen bir arkadaşına vermek istersen: KAMODA.zip dosyasını Google Drive'a yükle, "Paylaş"tan "Bağlantıya sahip olan herkes"i seç, linki gönder. Drive büyük dosyalarda "virüs taraması yapılamıyor" der, arkadaşın yine de indirsin.
+- KAMODA-Gizli-Dosyalar.zip dosyasını kimseye gönderme, hiçbir yere yükleme. Oyunun anahtarları onun içinde.
+
+2. KISA VİDEOLAR
+Bu oyunu en iyi video anlatır. 10-20 saniye yeter.
+Çekmek için: oyun açıkken Windows tuşu + Alt + R kaydı başlatır, aynı tuşlara yeniden basınca kayıt biter.
+İlk saniyede bir şey olsun. Yavaş başlayan videoyu çoğu kişi geçer.
+
+Çekilecek sahneler:
+- Gece yağmacılar evine saldırıyor, siz içeriden savunuyorsunuz
+- Zeplini vurup düşürme anı
+- Tahta evin önce taşa, sonra demire dönüşmesi
+- Kamyonun kasasında arkadaşlarınla yolculuk
+- Otojirle dağın üstünden geçiş
+- Yanardağ uyanınca gökten yağan kızgın taşlar
+- Gece feneri yakıp hep birlikte koruma
+- Komik anlar: ayıdan kaçarken uçurumdan düşmek gibi
+
+Aynı videoyu TikTok, YouTube Shorts ve Instagram Reels'e koy. İndirme adresini hem profiline hem videonun üstüne yaz, çünkü yeni hesaplarda profildeki link tıklanmayabilir.
+Türkiye'de 1 Kasım 2026'dan beri 15 yaşından küçükler sosyal medya hesabı açamıyor. 15 yaşından küçüksen videoları bir büyüğün kendi hesabından paylaşsın.
+
+Videonun altına yaz (birini kopyala):
+a) Arkadaşlarınla ıssız bir adaya düşsen ilk ne yapardın? KAMODA, bilgisayar için ücretsiz hayatta kalma oyunu. Link profilde.
+b) Gece geliyorlar. Ev kur, takım ol, sabaha kadar dayan. KAMODA ücretsiz, link profilde.
+c) Bu zeplini hep birlikte düşürdük. KAMODA ücretsiz, link profilde.
+Etiketler: #hayattakalma #survivalgame #indiegame #yerlioyun #pcoyun
+
+3. HERKES AYNI SAATTE
+Yeni gelen, adada kimseyi görmezse çoğu zaman çıkar. Bir saat seç, mesela her akşam 20.00-22.00. Sen ve arkadaşların o saatte adada olun, paylaşımlarına bu saati yaz.
+Ücretsiz sunucu için de iyisi bu: yan yana 10 kişi günde yaklaşık 5-7 saat oynayabiliyor. Sınır dolarsa oyun "Sunucuya ulaşılamadı" der ve gece 03.00'te yeniden açılır. O arada "İnternetsiz oyna" çalışır.
+
+4. DUYURU KANALI
+WhatsApp'ta bir kanal aç: oyun saatini ve yenilikleri oradan yaz. Grup değil kanal olsun, kanalda telefon numaran görünmez.
+Discord Türkiye'de erişime kapalı (Aralık 2026), onu kullanma.
+Tanımadığın kişilere telefonunu, adresini, okulunu yazma.
+
+5. KÜÇÜK KANALLARA MESAJ
+Hayatta kalma oyunu oynayan küçük YouTube ve TikTok kanallarına yaz. Küçük kanalların cevap verme ihtimali büyüklerden yüksek.
+Kopyala:
+Merhaba, KAMODA adında ücretsiz bir hayatta kalma oyunumuz var. Volkanik bir adada ev kuruyor, takım oluyor, yağmacılara ve silahlı bir zepline karşı savaşıyorsun. Hepsi online. Denemek istersen adada sana eşlik ederiz. İndirme linki: [LİNK]. Vaktin için teşekkürler.
+
+6. OYUN TOPLULUKLARI
+- Reddit'te r/playmygame oyun paylaşmak için açılmış bir yer. Orada İngilizce yazılıyor. Önce kurallarını oku.
+- Mobidictum (mobidictum.com) Türk yapımı bağımsız oyunları yazıyor, onlara da haber verebilirsin.
+- Türkçe forumlarda (Technopat Sosyal, DonanımHaber) paylaşmadan önce yöneticilere sor. Technopat'ın bazı bölümlerinde yapay zekâ ile yapılan uygulamaları tanıtmak yasak.
+- Oyunun yapay zekâ yardımıyla yapıldığını gizleme. Aşağıdaki yazıda da var.
+Reddit başlığı:
+KAMODA: a free online survival game on a volcanic island (Windows)
+Reddit yazısı:
+Your ship went down and the sea threw you onto a volcanic island. Gather, build a base, upgrade it from wood to stone to metal, team up, repair old trucks, tame horses, fly an autogyro, and hold out against the masked raiders who come at night and their armed airship.
+- Shared islands, up to 40 players on each
+- Free, no e-mail needed: pick a name and a password
+- About 140 MB to download, it updates itself
+- Made with AI assistance (code, texts, music and part of the art). Credits for all other assets are in the game.
+The program is not code-signed, so Windows may show a blue warning: "More info", then "Run anyway".
+We play every evening at [TIME]. Download: [LINK]
+What confused you in the first ten minutes? That helps the most.
+
+7. YAPMA
+- "Rust", "Rust'ın aynısı", "bedava Rust" yazma. O isim başkasının, videon ya da sayfan şikâyetle kaldırılabilir. "Hayatta kalma oyunu" yaz.
+- Başka oyunların resmini ya da müziğini kullanma.
+- Aynı yazıyı bir günde onlarca yere atma, spam sayılır.
+
+8. "AÇILMIYOR" DİYENE
+KAMODA.zip içindeki NASIL ACILIR.png resmini gönder. Yine olmazsa ekranının fotoğrafını iste.
