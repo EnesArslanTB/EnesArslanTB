@@ -2,7 +2,7 @@
 import sys,time,pickle; sys.path.insert(0,'/tmp/claude-0/s/501060920150/scratchpad/pipe'); from kadin import *; import bmesh
 FACE_B=[('head/head-oval',.30),('head/head-scale-vert-decr',.20),('chin/chin-triangle',.55),('chin/chin-width-decr',.55),*both('cheek/*-cheek-bones-incr',.55),*both('cheek/*-cheek-volume-decr',.20),('nose/nose-scale-horiz-decr',.6),('nose/nose-point-width-decr',.6),('nose/nose-point-up',.25),('nose/nose-volume-decr',.5),('nose/nose-curve-concave',.1),('nose/nose-nostrils-width-decr',.4),*both('eyes/*-eye-scale-incr',.75),*both('eyes/*-eye-height2-incr',.05),*both('eyes/*-eye-corner2-up',.35),*both('eyes/*-eye-bag-decr',.7),*both('eyes/*-eye-trans-out',.15),('mouth/mouth-lowerlip-volume-incr',.35),('mouth/mouth-upperlip-volume-incr',.30),('mouth/mouth-lowerlip-height-incr',.20),('mouth/mouth-upperlip-height-incr',.25),('mouth/mouth-scale-horiz-decr',.10),('mouth/mouth-angles-down',.20),('mouth/mouth-cupidsbow-incr',.4),('forehead/forehead-nubian-incr',.10),('forehead/forehead-scale-vert-decr',.35),('forehead/forehead-temple-incr',.2),('neck/neck-scale-horiz-decr',.2)]
 BUST=[('breast/breast-point-decr',.7),('breast/nipple-point-decr',1.),('breast/nipple-size-decr',1.),('breast/breast-trans-up',.35),('breast/breast-volume-vert-up',.35)]
-LID=[(EX_+'eye-left-closure',.13),(EX_+'eye-right-closure',.13)]
+LID=[(EX_+'eye-left-closure',.05),(EX_+'eye-right-closure',.05)]
 def kadin(): return Kadin(BODY+BUST+FACE_B+LID)
 gy=lambda a: np.stack([a[:,0],a[:,2],-a[:,1]],1); by=lambda a: np.stack([a[:,0],-a[:,2],a[:,1]],1)
 def getv(o): v=np.empty(len(o.data.vertices)*3,np.float32); o.data.vertices.foreach_get('co',v); return gy(v.reshape(-1,3).astype(float))

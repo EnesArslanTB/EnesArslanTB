@@ -1,0 +1,3 @@
+/* the outfits on the castaway in the game, front and back; window.GYL = [[name, ids, clip, t, opt], ...] */
+clearFig(); K.fly(null); K.hideArms = true; K.noWild = true; K.player.god = true; const o = [], X = 543, Z = -149; K.player.spawn(X, Z + 9, 0); await SIZE(420, 640); await run(0.3); const y = gy(X, Z);
+for (const [n, wear, clip, t, opt] of window.GYL) { clearFig(); stand('hero', X, Z, 0, clip, t, { wear, ...(opt || {}) }); for (const [q, a] of [['a', 0.5], ['b', 3.5]]) { const d = 3.5, c = [X + Math.sin(a) * d, y + 1.15, Z + Math.cos(a) * d]; cam(c, [X, y + 0.93, Z], 34, 11); await run(0.2); o.push(await pic(YKP + 'gy_' + n + '_' + q + '.jpg', 3)); } } return o;

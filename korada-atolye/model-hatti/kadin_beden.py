@@ -52,8 +52,14 @@ def eyes(s):
         for i in range(n): F.append([0,1+i,1+(i+1)%n])
         for j in range(m-1):
             for i in range(n): a=1+j*n; F.append([a+i,a+n+i,a+n+(i+1)%n,a+(i+1)%n])
-        P=np.array(P); d=np.hypot(P[:,0],P[:,1]); P=P*(1+.045*np.exp(-(d/.42)**4))[:,None]; P=c+P*r*.985; U=np.array(U); U=np.stack([(x0+(x1-x0)*U[:,0])/1024,1-(y1-(y1-y0)*U[:,1])/1024],1); out.append(part((P,F,[U[f] for f in F]),wt(s,head=1),0,FACER,'göz')); out[-1].c=c; out[-1].r=r
-    q=s.fit('eyelashes','eyelashes01'); u=np.concatenate(q.U); x0,y0,x1,y1=LASH; q.U=[np.stack([(x0+(x1-x0)*w[:,0])/1024,1-(y1-(y1-y0)*w[:,1])/1024],1) for w in q.U]; q.L=2; q.rg=FACER; q.name='kirpik'; q.W=np.repeat(wt(s,head=1)[None],len(q.P),0); print('  lashes',q.nt(),'triangles, picture',u.min(0).round(3),u.max(0).round(3)); return out+[q]
+        P=np.array(P); d=np.hypot(P[:,0],P[:,1]); P=P*(1+.045*np.exp(-(d/.42)**4))[:,None]; g_=np.radians(2.6); P=np.stack([P[:,0],P[:,1]*np.cos(g_)+P[:,2]*np.sin(g_),P[:,2]*np.cos(g_)-P[:,1]*np.sin(g_)],1); P=c+P*r*.985; U=np.array(U); U=np.stack([(x0+(x1-x0)*U[:,0])/1024,1-(y1-(y1-y0)*U[:,1])/1024],1); out.append(part((P,F,[U[f] for f in F]),wt(s,head=1),0,FACER,'göz')); out[-1].c=c; out[-1].r=r
+    q=s.fit('eyelashes','eyelashes01'); q=q.copy().keep(upper(q)); u=np.concatenate(q.U); x0,y0,x1,y1=LASH; q.U=[np.stack([(x0+(x1-x0)*w[:,0])/1024,1-(y1-(y1-y0)*w[:,1])/1024],1) for w in q.U]; q.L=2; q.rg=FACER; q.name='kirpik'; q.W=np.repeat(wt(s,head=1)[None],len(q.P),0); print('  lashes',q.nt(),'triangles, picture',u.min(0).round(3),u.max(0).round(3)); return out+[q]
+def upper(q):  # the lashes of the upper lids only: those below look like a doll's
+    r=[False]*len(q.F)
+    for sg in(1,-1):
+        k=[i for i,f in enumerate(q.F) if q.P[f][:,0].mean()*sg>0]; y=np.array([q.P[q.F[i]][:,1].mean() for i in k]); m=(q.P[np.concatenate([q.F[i] for i in k])][:,1]); mid=(m.min()+m.max())/2
+        for i,b in zip(k,y>mid-.0012): r[i]=bool(b)
+    print('  lashes kept',sum(r),'of',len(r)); return r
 def tubeax(src,cen,tan,offs,n,rect,ref,far=.2,rep=1,sm=1):  # rings square to an axis; ref: where the seam lies
     R=[]
     for c,t,o in zip(cen,tan,offs):

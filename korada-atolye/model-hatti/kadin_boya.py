@@ -77,7 +77,7 @@ def paint_skin(sh,s,sk,only=None,seed=0):
             # lips
             lm=ss(.16,.52,lpm)*(z>.045)*(np.abs(yy-1.6215)<.022); c=mx(c,np.array([.770,.355,.315])*(1+.05*f2[:,None])+(c-c.mean(1,keepdims=True))*.0+(base.mean(1,keepdims=True)-.62)*.55,lm*.74); r=r*(1-lm)+lm*.34; h+=lm*np.sin(x*2*np.pi/.0017+f1*.8)*.018
             # brows
-            u_=np.stack([(x-ox)*sc/W_,1-(oy-yy)*sc/Hh],1); inb=(u_>0).all(1)&(u_<1).all(1)&(z>.02); b=np.zeros((len(P),4),np.float32); b[inb]=sample(br,u_[inb]); al_=np.clip(b[:,3]*1.0,0,1)*(z>.02); c=mx(c,np.array([.290,.180,.125])*(1+.22*f2[:,None]),al_*.84); r=r+al_*.12
+            u_=np.stack([(x-ox)*sc/W_,1-(oy-yy)*sc/Hh],1); inb=(u_>0).all(1)&(u_<1).all(1)&(z>.02); b=np.zeros((len(P),4),np.float32); b[inb]=sample(br,u_[inb]); al_=np.clip(b[:,3]*1.0,0,1)*(z>.02); c=mx(c,np.array([.355,.215,.145])*(1+.22*f2[:,None]),al_*.70); r=r+al_*.12
             # rim of the lids: dark above, moist and rosy below; soft shadow in the crease
             for rr in rims:
                 E=y.P[rr]; E=resample(E,160,True); cx=E[:,0].mean(); cy_=E[:,1].mean(); d,I=cKDTree(E).query(P); up=(E[I][:,1]>cy_-.0002).astype(float); k=np.exp(-(d/.00115)**2); k2=np.exp(-(d/.0034)**2)*up; c=mx(c,np.array([.105,.070,.055]),np.clip(k*up*.96,0,1)); c=mx(c,np.array([.60,.36,.33]),np.clip(np.exp(-(d/.0009)**2)*(1-up)*.8,0,1)); c=mx(c,c*np.array([.62,.50,.47]),np.clip(k2*.50,0,1)); r=r*(1-k*.4)+.25*k*.4
@@ -100,7 +100,7 @@ def eye(sh):
     def fn(u,v,X,Y,fb):
         x,y=u*2-1,v*2-1; r=np.hypot(x,y)*84; t=np.arctan2(y,x)  # degrees from the axis of the eye
         n=fb(400,4,1); c=np.zeros(u.shape+(3,),np.float32)+np.array([.855,.835,.815]); c=mx(c,np.array([.80,.58,.53]),np.clip(ss(48,82,r)*(.42+.25*n),0,1)); ve=np.exp(-(np.sin(t*9+1.7*np.sin(r*.09)+n*1.3)/.10)**2)*ss(34,60,r); c=mx(c,np.array([.74,.36,.32]),ve*.16)
-        ir=r/29.5; fib=np.sin(t*61+2.2*np.sin(ir*5)+n*2.)*.5+np.sin(t*37+n*3+ir*4)*.5; col=np.zeros_like(c)+np.array([.225,.435,.455]); col=mx(col,np.array([.42,.62,.60]),np.clip(ss(.9,.42,ir)*.75+fib*.22,0,1)); col=mx(col,np.array([.55,.50,.30]),np.clip(np.exp(-((ir-.44)/.085)**2)*(.55+.4*fib),0,1)); col=mx(col,np.array([.045,.085,.105]),ss(.80,1.0,ir)*.88); col*= (1-.30*ss(.15,.9,y*1.7+.25))[...,None]
+        ir=r/28.2; fib=np.sin(t*61+2.2*np.sin(ir*5)+n*2.)*.5+np.sin(t*37+n*3+ir*4)*.5; col=np.zeros_like(c)+np.array([.205,.330,.375]); col=mx(col,np.array([.36,.49,.51]),np.clip(ss(.9,.42,ir)*.75+fib*.22,0,1)); col=mx(col,np.array([.45,.42,.30]),np.clip(np.exp(-((ir-.44)/.085)**2)*(.55+.4*fib),0,1)); col=mx(col,np.array([.045,.085,.105]),ss(.80,1.0,ir)*.88); col*= (1-.30*ss(.15,.9,y*1.7+.25))[...,None]
         c=mx(c,col,ss(1.03,.965,ir)); c=mx(c,np.array([.012,.012,.014]),ss(.385,.345,ir)); g=np.exp(-(((x-.075)/.030)**2+((y-.115)/.034)**2)); c=mx(c,np.array([.95,.97,1.]),np.clip(g*1.1,0,1)*.0)
         c=c*(1-.45*ss(.22,.62,y))[...,None]; return c,0,.10+.12*ss(40,60,r),0
     sh.rect(EYE,(24,24),fn)

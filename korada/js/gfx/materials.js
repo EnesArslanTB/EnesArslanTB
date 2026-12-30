@@ -135,7 +135,7 @@ void main(){
  float ro=A.a;
 #endif
 #ifdef TWOSIDE
- if(!gl_FrontFacing)N=-N;
+ if(!gl_FrontFacing&&!(OUTL))N=-N; // hair keeps the light of the head it lies on, whichever side of it is seen
 #endif
 #ifdef BEAST
  s.rough=B.z; if(abs(vL-5.)<.5)B.xy=mix(vec2(.5),B.xy,.5);
@@ -228,13 +228,13 @@ export const shared = { uDye: { value: DYES.flatMap(([, , l]) => Array.from({ le
 export const LOOK = { // every kind of surface in the game
   prop: { inst: true, defines: { PROP: 1 } }, two: { inst: true, defines: { PROP: 1, TWOSIDE: 1 }, side: 2 }, one: { defines: { PROP: 1, TWOSIDE: 1 }, side: 2 }, ghost: { defines: { PROP: 1, GHOST: 1, TWOSIDE: 1 }, side: 2, ghost: true, noDepth: true }, paint: { inst: true, defines: { PROP: 1, CUT: 1, CUTL: '(true)' } },
   tree: { inst: true, defines: { WIND: 1, TREE: 1 }, side: 2 }, reed: { inst: true, defines: { WIND: 1, REED: 1, TWOSIDE: 1 }, side: 2 }, bake: { defines: { TREE: 1, BAKE: 1 }, side: 2, noDepth: true },
-  hero: { skin: true, side: 2, defines: { CUT: 1, CUTL: '(vL>1.5)', TWOSIDE: 1, HIDE: 1, DYE: 1 } }, folk: { skin: true, side: 2, defines: { CUT: 1, CUTL: '(vL>1.5)', TWOSIDE: 1 } }, man: { skin: true }, cloth: { skin: true, side: 2, defines: { TWOSIDE: 1 } },
+  hero: { skin: true, side: 2, defines: { CUT: 1, CUTL: '(vL>1.5)', OUTL: '(vL>1.5)', TWOSIDE: 1, HIDE: 1, DYE: 1 } }, folk: { skin: true, side: 2, defines: { CUT: 1, CUTL: '(vL>1.5)', TWOSIDE: 1 } }, man: { skin: true }, cloth: { skin: true, side: 2, defines: { TWOSIDE: 1 } },
   beast: { skin: true, side: 2, defines: { BEAST: 1, CUT: 1, CUTL: '(abs(vL-1.)<.5||abs(vL-5.)<.5)', TWOSIDE: 1 } }, fur: { skin: true, noDepth: true, defines: { BEAST: 1, FUR: 1 } },
   arm: { skin: true, side: 2, noDepth: true, defines: { VIEWMODEL: 1, TWOSIDE: 1, DYE: 1 } }, held: { side: 2, noDepth: true, defines: { VIEWMODEL: 1, TWOSIDE: 1, PROP: 1 } },
 };
 early.push(() => Object.values(LOOK).flatMap((k) => { const m = makeMat(k); return [m, m.userData.depth]; }));
 export function makeMat(o) { // {a,n, fa,fn, inst, skin, defines:{}, side}
-  const d = { ...(o.defines || {}) }; if (o.inst) d.INST = 1; if (o.skin) d.SKIN = 1; const u = { uA: { value: o.a }, uB: { value: o.n }, uFA: { value: o.fa || null }, uFB: { value: o.fn || null }, uGlow: { value: o.glow || new THREE.Vector3(1, 0.62, 0.28) }, uObjA: { value: new THREE.Vector4(0, 0, 0, 1) }, uObjQ: { value: new THREE.Vector4(0, 0, 0, 1) }, uRow: { value: 0 }, uShells: { value: 10 }, uBones: shared.uBones, uVmProj: shared.uVmProj, uPal: shared.uPal, uDye: shared.uDye };
+  const d = { OUTL: '(false)', ...(o.defines || {}) }; if (o.inst) d.INST = 1; if (o.skin) d.SKIN = 1; const u = { uA: { value: o.a }, uB: { value: o.n }, uFA: { value: o.fa || null }, uFB: { value: o.fn || null }, uGlow: { value: o.glow || new THREE.Vector3(1, 0.62, 0.28) }, uObjA: { value: new THREE.Vector4(0, 0, 0, 1) }, uObjQ: { value: new THREE.Vector4(0, 0, 0, 1) }, uRow: { value: 0 }, uShells: { value: 10 }, uBones: shared.uBones, uVmProj: shared.uVmProj, uPal: shared.uPal, uDye: shared.uDye };
   const vs = HEAD + VS.replace('uniform float uTime; uniform vec3 uWind,uCam;', 'uniform float uTime; uniform vec3 uWind,uCam;'), side = o.side ?? THREE.FrontSide; const m = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vs, fragmentShader: HEAD + WORLD + LIGHT + AUTUMN + FS, uniforms: lit(u), defines: d, side, ...(o.ghost ? { transparent: true, depthWrite: false } : {}) });
   const depth = o.noDepth ? null : new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vs, fragmentShader: HEAD + DFS, uniforms: { ...u, uTime: U.uTime, uWind: U.uWind, uCam: U.uCam }, defines: d, side: o.shadowSide ?? THREE.DoubleSide, colorWrite: false }); for (const x of [m, depth]) if (x) x.defaultAttributeValues = { color: [0, 0, 0, 0], layer: [0], uv: [0, 0] }; m.userData.depth = depth; return m;
 }

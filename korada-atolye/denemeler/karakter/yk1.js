@@ -1,0 +1,3 @@
+const P = '/tmp/claude-0/s/501060920150/scratchpad/yk/', o = []; K.noWild = true; K.player.god = true; K.hideArms = true; K.hour = 11; K.player.spawn(543, -149, 0); await run(1.5);
+const p = K.player.pos, cam = async (n, dx, dy, dz, ty, fov = 40, fr = 6) => { const c = [p[0] + dx, p[1] + dy, p[2] + dz], t = [p[0], p[1] + ty, p[2]]; K.fly({ p: c, yaw: Math.atan2(-(t[0] - c[0]), -(t[2] - c[2])) * 180 / Math.PI, pitch: Math.atan2(t[1] - c[1], Math.hypot(t[0] - c[0], t[2] - c[2])) * 180 / Math.PI, fov }); await run(0.4); o.push(await pic(P + n, fr)); };
+await cam('oy_a.jpg', 1.2, 1.3, -2.6, 0.95); await cam('oy_b.jpg', 0.45, 1.68, -0.95, 1.6); await cam('oy_c.jpg', -1.2, 1.3, 2.6, 0.95); return o;

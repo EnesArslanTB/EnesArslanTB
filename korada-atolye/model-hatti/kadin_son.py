@@ -79,11 +79,13 @@ def relief(l,bakes):  # folds of the fine cloth against the light one + painted 
             e1,e2=p.P[f[1]]-p.P[f[0]],p.P[f[2]]-p.P[f[0]]; a,b=u[1]-u[0],u[2]-u[0]; dt=a[0]*b[1]-b[0]*a[1]; dt=dt if abs(dt)>1e-14 else 1e-14; T=nrm((b[1]*e1-a[1]*e2)/dt); B=nrm((-b[0]*e1+a[0]*e2)/dt); return np.concatenate([c,np.tile(T,(len(f),1)),np.tile(B,(len(f),1))],1)
         lo,c1=ras(p,[tb(f,u,c) for f,u,c in zip(p.F,p.U,p.C)]); hi,c2=ras(d,d.C); m=c1&c2; N=lo[m][:,:3]; N/=np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-6); h=hi[m]; h/=np.maximum(np.linalg.norm(h,axis=1,keepdims=True),1e-6); k=np.maximum((h*N).sum(1),.25); x=np.stack([(h*lo[m][:,3:6]).sum(1)/k,(h*lo[m][:,6:9]).sum(1)/k],1); g=np.zeros((R,R,2),np.float32); g[m]=np.clip(x,-1.6,1.6); i=nd.distance_transform_edt(~m,return_distances=False,return_indices=True); near=nd.distance_transform_edt(~m)<7; g=np.where(near[...,None],g[i[0],i[1]],0); q+=g; print(f'  relief {p.name}: {m.sum()} points, mean turn {np.degrees(np.arctan(np.hypot(x[:,0],x[:,1]))).mean():.1f} deg')
     n=np.dstack([q,np.ones((R,R))]); n/=np.linalg.norm(n,axis=2,keepdims=True); return n[...,:2]*.5+.5,rg,me
+def hairsheet():  # the sheet of layer 2: hair and lashes, and the round of every single lock in its normals
+    sv=lambda a,f: Image.fromarray((np.clip(a,0,1)*255+.5).astype(np.uint8),'RGBA').save(OUTP+f); a=Image.open(YK+'boya2.png'); a.save(OUTP+'hero2_a.png'); z=np.load(OUTP+'sac_z.npy').astype(np.float32); k=int(H*HAIRV); z=np.asarray(Image.fromarray(z).resize((H,k),Image.BILINEAR)); Z=np.zeros((H,H),np.float32); Z[:k]=z; Z=Z.reshape(1024,2,1024,2).mean((1,3)); g=lambda q: np.pad((q[:,2:]-q[:,:-2])/2,((0,0),(1,1))); gx=np.clip(-(g(Z)*.8+g(nd.gaussian_filter1d(Z,2.6,axis=1))*1.3),-1.1,1.1); print('normals',np.degrees(np.arctan(np.abs(gx))).mean().round(1)); sv(np.dstack([.5+gx*.5/np.sqrt(1+gx*gx),np.full_like(Z,.5),np.full_like(Z,.46),np.ones_like(Z)]),'hero2_n.png')
 def pictures(bakes):
     sv=lambda a,f: Image.fromarray((np.clip(a,0,1)*255+.5).astype(np.uint8),'RGBA').save(OUTP+f)
     for l in(0,1):
         c=np.asarray(Image.open(YK+f'boya{l}.png').convert('RGB')).astype(np.float32)/255; sv(np.dstack([c,np.ones(c.shape[:2])]),f'hero{l}_a.png'); n,r,m=relief(l,bakes); sv(np.dstack([n,r,1-.5*m]),f'hero{l}_n.png')
-    a=Image.open(YK+'boya2.png'); a.save(OUTP+'hero2_a.png'); z=np.load(OUTP+'sac_z.npy').astype(np.float32); k=int(H*HAIRV); z=np.asarray(Image.fromarray(z).resize((H,k),Image.BILINEAR)); Z=np.zeros((H,H),np.float32); Z[:k]=z; Z=Z.reshape(1024,2,1024,2).mean((1,3)); gx=np.zeros_like(Z); gx[:,1:-1]=(Z[:,2:]-Z[:,:-2])/2; gx=np.clip(-gx*1.6,-.8,.8); sv(np.dstack([.5+gx*.5/np.sqrt(1+gx*gx),np.full_like(Z,.5),np.full_like(Z,.46),np.ones_like(Z)]),'hero2_n.png')
+    hairsheet()
 def under(ps,d,k):  # no skin through the elbow pads of the light ones
     for p in ps:
         if k<.048 and p.name in('askı','göğüs kayışı'): p.P=p.P+vnorm(p.P,p.F)*.0035
