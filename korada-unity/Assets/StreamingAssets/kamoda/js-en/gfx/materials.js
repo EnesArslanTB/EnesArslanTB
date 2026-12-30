@@ -37,7 +37,7 @@ out vec3 vP,vN; out vec2 vUv; flat out float vL; out vec4 vC,vT; flat out vec4 v
 ${HEAD.includes('qrot') ? '' : ''}
 void main(){ vec3 p=position,n=normal.xyz; vUv=uv; vL=layer; vC=color; vT=vec4(.5,.5,.5,1.); vM=vec4(1.,0.,0.,0.); vR=p; vSh=0.;
 #ifdef SKIN
- vec3 q=vec3(0.),m=vec3(0.); int row=int(modelMatrix[3].x+.5); 
+ vec3 q=vec3(0.),m=vec3(0.); int row=int(modelMatrix[3].x+.5); float deep=0.; // metres that this point is drawn deeper than it is
 #ifdef BEAST
  vCoat=modelMatrix[3].z;
 #endif
@@ -45,7 +45,10 @@ void main(){ vec3 p=position,n=normal.xyz; vUv=uv; vL=layer; vC=color; vT=vec4(.
  vDye=vec2(modelMatrix[3].z,color.g*255.);
 #endif
 #ifdef HIDE
- vHide=(int(modelMatrix[3].y+.5)&int(color.g*255.+.5))!=0?1.:0.; vC.g=0.;
+ int hb=int(modelMatrix[3].y+.5),rg=int(color.g*255.+.5); vHide=(hb&rg)!=0?1.:0.; vC.g=0.; if((hb&256)!=0&&(rg&44)!=0)deep=.08*smoothstep(.66,.78,p.y); // below a cloak: trunk, arms and thighs
+#endif
+#ifdef STRAP
+ if(STRAP)deep=-.02; else if(color.g>.02)deep=.08; vC.g=0.; // straps and bags lie on the cloth, the wrappings of the arms are below the cloak with them
 #endif
 #ifdef FUR
  float sh=float(gl_InstanceID+1)/uShells; vSh=sh; float fl=color.a*.06; p+=normalize(n)*fl*sh+vec3(0.,-.35,0.)*fl*sh*sh;
@@ -68,6 +71,9 @@ void main(){ vec3 p=position,n=normal.xyz; vUv=uv; vL=layer; vC=color; vT=vec4(.
  vec4 c=uVmProj*viewMatrix*vec4(P,1.); c.z=(c.z/c.w*.5+.5)*.09*c.w-c.w; gl_Position=c;
 #else
  gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
+#ifdef SKIN
+ if(deep!=0.){ float z=(viewMatrix*vec4(P,1.)).z-deep; gl_Position.z=(projectionMatrix[2][2]*z+projectionMatrix[3][2])/(projectionMatrix[2][3]*z+projectionMatrix[3][3])*gl_Position.w; } // so that a moving elbow does not come through the cloth
+#endif
 #endif
 }`;
 const FS = `
@@ -100,8 +106,8 @@ uniform sampler2DArray uFA,uFB;
 vec3 dyed(vec3 a){ int q=int(vDye.x+.5),rg=int(vDye.y+.5),i=0; if(q==0)return a; float mx=max(a.r,max(a.g,a.b)),mn=min(a.r,min(a.g,a.b)),lu=dot(a,vec3(.30,.55,.15));
 #ifndef VIEWMODEL
  if(vL>1.5){ i=(q>>3)&7; if(i==0)return a; return uDye[8+i]*mix(vec3(lu/.082),a/uDye[8],.3); } // hair
- if(vL>.5){ float st=(mx-mn)/max(mx,1e-4); if((rg&32)!=0||((rg&4)!=0&&vR.y<1.1)){ i=(q>>12)&7; if(i>0)a=mix(a,uDye[32+i]*mix(vec3(lu/.078),a/uDye[32],.25),smoothstep(.22,.32,st)*(1.-smoothstep(1.085,1.1,vR.y))); } // the trousers up to the belt, but for the grey pads on the knees
-  else if((rg&6)!=0&&vR.y>1.2){ i=(q>>9)&7; if(i>0)a=mix(a,uDye[24+i]*lu/.32,(1.-smoothstep(.36,.50,st))*smoothstep(.06,.14,mx)); } return a; } // what is white of the top
+ if(vL>.5){ float st=(mx-mn)/max(mx,1e-4); if((rg&32)!=0){ i=(q>>12)&7; if(i>0)a=mix(a,uDye[32+i]*mix(vec3(lu/.078),a/uDye[32],.25),smoothstep(.22,.32,st)); } // the trousers, but for the grey plate and the knitted sleeve on the knees
+  else if((rg&4)!=0){ i=(q>>9)&7; if(i>0)a=mix(a,uDye[24+i]*lu/.32,(1.-smoothstep(.36,.50,st))*smoothstep(.06,.14,mx)); } return a; } // what is white of the top
  float bl=smoothstep(1.15,1.5,a.b/max(a.r,1e-4)); if(bl>0.){ i=(q>>6)&7; if(i>0)a=mix(a,uDye[16+i]*lu/.123,bl); return a; } // ear muffs
 #endif
  i=q&7; if(i>0)a*=mix(vec3(1.),uDye[i]/uDye[0],smoothstep(1.12,1.4,a.r/max(a.g,1e-4))*smoothstep(.03,.10,a.r)); return a; } // skin
@@ -135,7 +141,7 @@ void main(){
  float ro=A.a;
 #endif
 #ifdef TWOSIDE
- if(!gl_FrontFacing)N=-N;
+ if(!gl_FrontFacing&&!(OUTL))N=-N; // hair keeps the light of the head it lies on, whichever side of it is seen
 #endif
 #ifdef BEAST
  s.rough=B.z; if(abs(vL-5.)<.5)B.xy=mix(vec2(.5),B.xy,.5);
@@ -228,13 +234,13 @@ export const shared = { uDye: { value: DYES.flatMap(([, , l]) => Array.from({ le
 export const LOOK = { // every kind of surface in the game
   prop: { inst: true, defines: { PROP: 1 } }, two: { inst: true, defines: { PROP: 1, TWOSIDE: 1 }, side: 2 }, one: { defines: { PROP: 1, TWOSIDE: 1 }, side: 2 }, ghost: { defines: { PROP: 1, GHOST: 1, TWOSIDE: 1 }, side: 2, ghost: true, noDepth: true }, paint: { inst: true, defines: { PROP: 1, CUT: 1, CUTL: '(true)' } },
   tree: { inst: true, defines: { WIND: 1, TREE: 1 }, side: 2 }, reed: { inst: true, defines: { WIND: 1, REED: 1, TWOSIDE: 1 }, side: 2 }, bake: { defines: { TREE: 1, BAKE: 1 }, side: 2, noDepth: true },
-  hero: { skin: true, side: 2, defines: { CUT: 1, CUTL: '(vL>1.5)', TWOSIDE: 1, HIDE: 1, DYE: 1 } }, folk: { skin: true, side: 2, defines: { CUT: 1, CUTL: '(vL>1.5)', TWOSIDE: 1 } }, man: { skin: true }, cloth: { skin: true, side: 2, defines: { TWOSIDE: 1 } },
+  hero: { skin: true, side: 2, defines: { CUT: 1, CUTL: '(vL>1.5)', OUTL: '(vL>1.5)', TWOSIDE: 1, HIDE: 1, DYE: 1 } }, folk: { skin: true, side: 2, defines: { CUT: 1, CUTL: '(vL>1.5)', TWOSIDE: 1 } }, man: { skin: true }, cloth: { skin: true, side: 2, defines: { TWOSIDE: 1, STRAP: '(layer>2.5)' } },
   beast: { skin: true, side: 2, defines: { BEAST: 1, CUT: 1, CUTL: '(abs(vL-1.)<.5||abs(vL-5.)<.5)', TWOSIDE: 1 } }, fur: { skin: true, noDepth: true, defines: { BEAST: 1, FUR: 1 } },
   arm: { skin: true, side: 2, noDepth: true, defines: { VIEWMODEL: 1, TWOSIDE: 1, DYE: 1 } }, held: { side: 2, noDepth: true, defines: { VIEWMODEL: 1, TWOSIDE: 1, PROP: 1 } },
 };
 early.push(() => Object.values(LOOK).flatMap((k) => { const m = makeMat(k); return [m, m.userData.depth]; }));
 export function makeMat(o) { // {a,n, fa,fn, inst, skin, defines:{}, side}
-  const d = { ...(o.defines || {}) }; if (o.inst) d.INST = 1; if (o.skin) d.SKIN = 1; const u = { uA: { value: o.a }, uB: { value: o.n }, uFA: { value: o.fa || null }, uFB: { value: o.fn || null }, uGlow: { value: o.glow || new THREE.Vector3(1, 0.62, 0.28) }, uObjA: { value: new THREE.Vector4(0, 0, 0, 1) }, uObjQ: { value: new THREE.Vector4(0, 0, 0, 1) }, uRow: { value: 0 }, uShells: { value: 10 }, uBones: shared.uBones, uVmProj: shared.uVmProj, uPal: shared.uPal, uDye: shared.uDye };
+  const d = { OUTL: '(false)', ...(o.defines || {}) }; if (o.inst) d.INST = 1; if (o.skin) d.SKIN = 1; const u = { uA: { value: o.a }, uB: { value: o.n }, uFA: { value: o.fa || null }, uFB: { value: o.fn || null }, uGlow: { value: o.glow || new THREE.Vector3(1, 0.62, 0.28) }, uObjA: { value: new THREE.Vector4(0, 0, 0, 1) }, uObjQ: { value: new THREE.Vector4(0, 0, 0, 1) }, uRow: { value: 0 }, uShells: { value: 10 }, uBones: shared.uBones, uVmProj: shared.uVmProj, uPal: shared.uPal, uDye: shared.uDye };
   const vs = HEAD + VS.replace('uniform float uTime; uniform vec3 uWind,uCam;', 'uniform float uTime; uniform vec3 uWind,uCam;'), side = o.side ?? THREE.FrontSide; const m = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vs, fragmentShader: HEAD + WORLD + LIGHT + AUTUMN + FS, uniforms: lit(u), defines: d, side, ...(o.ghost ? { transparent: true, depthWrite: false } : {}) });
   const depth = o.noDepth ? null : new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vs, fragmentShader: HEAD + DFS, uniforms: { ...u, uTime: U.uTime, uWind: U.uWind, uCam: U.uCam }, defines: d, side: o.shadowSide ?? THREE.DoubleSide, colorWrite: false }); for (const x of [m, depth]) if (x) x.defaultAttributeValues = { color: [0, 0, 0, 0], layer: [0], uv: [0, 0] }; m.userData.depth = depth; return m;
 }
