@@ -84,7 +84,7 @@ def paint_skin(sh,s,sk,only=None,seed=0):
             # hairline: scalp in the colour of the hair, thin fuzz at its edge
             a=np.degrees(np.arctan2(ax,z+.030)); yl=ip(a,(0,1.7780),(25,1.7760),(45,1.7640),(58,1.7380),(66,1.7220),(74,1.7100),(82,1.690)); t=(yy-yl)/.010+.35*f1+.4*n3(P*[1,.25,1],1500,1); k=ss(-.55,1.1,t); c=mx(c,np.array([.250,.172,.125])*(1+.10*f2[:,None]),k*.94); r=r+k*.1
         elif p.name=='saç dibi': c=np.array([.250,.172,.125])*(1+.10*f2[:,None]+.05*f1[:,None]); c=mx(c,sample(img,v[:,6:8]),ss(1.672,1.640,P[:,1])*.9); r=np.full(len(P),.65)
-        elif p.name=='boyun': k=ss(-.060,-.085,P[:,2]+.02*f1)*ss(1.585,1.605,P[:,1]+.004*f1); c=mx(c,np.array([.330,.225,.160]),k*.9); c=c*(1-.10*ss(1.585,1.560,P[:,1]))[:,None]
+        elif p.name=='boyun': k=ss(-.060,-.085,P[:,2]+.02*f1)*ss(1.598,1.640,P[:,1]+.006*f1+.007*n3(P*[1,.22,1],1500,1)); c=mx(c,c*np.array([.80,.70,.62]),k*.55); c=c*(1-.10*ss(1.585,1.560,P[:,1]))[:,None]
         elif p.name=='kol':
             c=mx(c,c*np.array([.99,.90,.88]),np.clip(.30+.28*blot,0,1)); rs=np.random.default_rng(5); q=np.nonzero(P[:,0]>.10)[0]; pt=P[rs.choice(q,150)]; d,I=cKDTree(pt).query(P); c=mx(c,c*np.array([.80,.62,.52]),(1-ss(.6,1.2,d/rs.uniform(.0004,.0011,150)[I]))*rs.uniform(.12,.45,150)[I]); hair=n3(P*[1,1,1],[380,2400,2400],1); h+=hair*.006; c=c*(1+.018*f1+.012*f2)[:,None]
             c=mx(c,c*np.array([.86,.77,.70]),np.clip(ss(.8,2.8,fbm(P,42,4,g=.6,seed=9))*.30,0,1))

@@ -1,0 +1,3 @@
+/* nape and hair in light colours, head bent down: the page "Görünüm", seen from behind and from the side */
+const S0 = '/tmp/claude-0/s/501060920150/scratchpad/yk/en_', draw = async (n) => { K.skip = false; for (let i = 0; i < n; i++) { K.frame(1 / 30); if (i % 3 === 2) await new Promise((r) => setTimeout(r)); } };
+K.ui.show(K.ui.looks); const T = (k, i) => document.querySelector(`.looks [data-k="${k}"][data-i="${i}"]`)?.click(); await draw(4); const M = K.ui.mirror; for (const [i, t] of [[3, 2.9], [5, 2.2], [7, 0.8]]) { T(1, i); M.turn = t; await draw(5); await PAGE(S0 + i + '.jpg'); } T(1, 0); M.turn = 0; K.ui.shut(); return 'tamam';

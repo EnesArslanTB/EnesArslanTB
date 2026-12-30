@@ -1,7 +1,7 @@
 {
   "name": "kamoda",
   "productName": "KAMODA",
-  "version": "0.23.0",
+  "version": "0.23.1",
   "description": "KAMODA",
   "main": "main.js",
   "private": true
