@@ -1,5 +1,6 @@
 // What has changed, the newest version first. Shown on the page "Yenilikler".
 export const NEWS = [
+  ['0.23.0', ['The main character is new: she looks very much like before, but was made from scratch for this game. Her movements stay the same.', 'The felt cloak moves with the arms when you run.']],
   ['0.22.1', ['When you die, you read who killed you and what helps the next time.', 'You can also search a fallen Ashman or exile by looking at the body.']],
   ['0.22.0', ['You can ride along in a teammate\'s truck: one beside the driver, two on the load bed. A boat now carries two people as well.', 'When the driver gets out, T takes you behind the wheel.', 'On a phone the tasks, the tips and the page of buttons now speak of the buttons of the phone. Tap the tasks to open the journal, tap the ammunition to change the arrow type.']],
   ['0.21.0', ['Furniture: table, shelf and weapon rack. What you put on them can be seen, so you know where things are without opening them.', 'Sit down on a stool or a sofa with F. Other players see it, and a sofa has room for two side by side.', 'You can lay a woven rug on the floor of your house.']],

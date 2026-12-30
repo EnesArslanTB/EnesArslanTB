@@ -1,5 +1,6 @@
 // What has changed, the newest version first. Shown on the page "Yenilikler".
 export const NEWS = [
+  ['0.23.0', ['Ana karakter yenilendi: eskisine çok benziyor ama bu oyun için sıfırdan yapıldı. Hareketleri aynı kaldı.', 'Keçe pelerin koşarken kollarla birlikte hareket ediyor.']],
   ['0.22.1', ['Öldüğünde kimin öldürdüğü ve bir dahaki sefere ne yapman gerektiği yazıyor.', 'Yere düşen Külcü ya da Sürgünün gövdesine bakınca da üstünü arayabilirsin.']],
   ['0.22.0', ['Takım arkadaşının kamyonuna yolcu olarak binebilirsin: biri yanına, ikisi kasaya oturur. Kayığa da iki kişi sığar.', 'Sürücü inerse T ile direksiyona geçersin.', 'Telefonda görevler, ipuçları ve düğme sayfası artık telefonun kendi düğmelerini anlatıyor. Görevlere dokununca defter açılır, cephaneye dokununca ok türü değişir.']],
   ['0.21.0', ['Ev eşyaları: masa, raf ve silahlık. Üstlerine koyduğun eşya görünür, ne nerede açmadan bilirsin.', 'Tabure ve sedire F ile oturulur, öteki oyuncular da görür. Sedire iki kişi yan yana sığar.', 'Evinin zeminine kilim desenli halı serebilirsin.']],
