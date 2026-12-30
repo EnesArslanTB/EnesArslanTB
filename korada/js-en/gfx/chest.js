@@ -1,8 +1,8 @@
 // The chest: one body that comes in any width, and several ways to paint it. Everything on it is a picture of our own: tex/k_a<n>.webp and k_n<n>.webp, one sheet for each skin, painted by the scripts in korada-atolye/model-hatti/sandik.
 // A sheet shows two metres of chest and goes on without a seam. The motif lies around the middle, what fills a long chest to its left and right follows; so a picture is never stretched.
-// Base at y = 0, front towards +Z, back flat for a wall. Layers from 100 on are the skins, see CRATE in materials.js.
+// Base at y = 0, front towards +Z, back flat for a wall. Layers from SKIN0 on are the skins, see CRATE in materials.js.
 export const NARROW = 1.26, TALL = 0.86, DEEP = 0.92, SMALL = [1.26, 0.54, 0.63]; // m: the least width, the height, the depth, and the size of the small one that stands where there is no room and at the ash people's
-export const SKINS = ['Volcano', 'Wolf', 'Ember'];
+export const SKINS = ['Volcano', 'Wolf', 'Ember'], SKIN0 = 190; // the layer number of the first skin: above those of the props' own pictures, below those of the leaves (200)
 const BIG = { d: DEEP, h: TALL, p: 0.075, q: [0.137, 0.569], t: 0.632, l: 0.64, s: [0.668, 0.796], r: 0.06, z: 1, y: [0.31, 0.47], g: 0.13 }; // p: top of the plinth; q: the picture on the front; t: top of the box; l, s: where the lid and the strip along it begin and end; r: frame of the lid; z: size of the fittings; y, g: height and half width of the handles
 const LOW = { d: SMALL[2], h: SMALL[1], p: 0.05, q: [0.094, 0.333], t: 0.376, l: 0.382, s: [0.402, 0.49], r: 0.045, z: 0.72, y: [0.17, 0.285], g: 0.095 };
 // where things lie on a sheet of 2048 pixels, the same places in every skin: rows [first, height], small parts [x, y] with their outlines
@@ -33,7 +33,7 @@ const arc = (g, y0, y1, out, n) => Array.from({ length: n + 1 }, (_, i) => { con
 
 export function chest(k, w, lod = 0, low = false, skin = 0) {
   const S = low ? LOW : BIG, X = w / 2 - 0.003, Z = S.d / 2, far = lod > 0, b = far ? 0 : 0.005 * S.z, [q0, q1] = S.q, [s0, s1] = S.s, m = (q1 - q0) / B[1], IN = 0.022 * S.z, TH = 0.024 * S.z, W = 0.058 * S.z, th = [0.006, 0.011, 0.02][lod], z = S.z / PM, long = !low && X - 0.5 > 0.22 && skin !== 2; /* the straps cover the seam between the motif and what comes after it; the third skin has them painted on */
-  k.tex(100 + skin); const o = { b, off: far ? 'BDE' : 'BD' };
+  k.tex(SKIN0 + skin); const o = { b, off: far ? 'BDE' : 'BD' };
   for (const [i, yaw, R, H] of [[0, 0, Z, X], [1, Math.PI / 2, X, Z], [2, Math.PI, Z, X], [3, -Math.PI / 2, X, Z]]) { // front, right, back, left: each seen from outside
     k.at(0, 0, 0, yaw); const N = H - IN, F = R - IN, side = i % 2, mid = side ? 1536 : 512, bk = i === 1 ? 1 : -1, fe = far ? N : N - TH, be = H - 0.004, hl = side ? (fe + be) / 2 : N; /* the two ends reach back to the boards of the back and forward to the frame of the front. bk: where the back is, seen from there; hl: half their length */
     face(k, -H + 0.008, 0, H - 0.008, S.p, R - 0.008, -H * PM, G + 4, H * PM, G + 4 + (S.p * 88) / 0.075, 0.45, 0.1);

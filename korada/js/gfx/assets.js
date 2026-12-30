@@ -1,7 +1,7 @@
 // Downloads everything, reports progress, builds texture arrays.
 import { loadPack } from '../core/pack.js';
 import { TextureBuilder, loadBlob, decodeImage } from './textures.js';
-import { SKINS } from './chest.js';
+import { SKINS, SKIN0 } from './chest.js';
 import { shared } from './materials.js';
 const base = new URL('../../', import.meta.url).href;
 export const FOL = ['tree', 'shrub', 'herb'];
@@ -21,5 +21,5 @@ export async function loadAll(gfx, q, onProgress) {
   X.hero = set(3, 2048, 1024); X.g = set(3, 1024); for (let i = 0; i < 3; i++) jobs.push(one('hero_a' + i, 'hero_n' + i, i, X.hero, i < 2 ? undefined : [2, 1.25, 1]), one('g_a' + i, 'g_n' + i, i, X.g, i < 2 ? undefined : [2, 1.15, 1])); // the player and the travellers: skin, cloth, then hair or cut edges
   X.b = set(6, 1024); jobs.push(sheet('b', 6, 1024, X.b, (l) => [2, l === 1 ? 1.25 : l === 5 ? 1.12 : 0, 4])); // animals
   X.k = set(SKINS.length, 2048, 1024); SKINS.forEach((_, i) => jobs.push(one('k_a' + i, 'k_n' + i, i, X.k, [6, 0, 3]))); shared.uKA.value = X.k.a; shared.uKB.value = X.k.n; // the chests
-  await packs; const n = out.packs.props.head.layers.length; X.p = set(n, 512); jobs.push(sheet('p', n, 512, X.p)); await Promise.all(jobs); T.done(); out.texBytes = T.bytes; out.bc = T.bc; return out; // walls, wood, metal and everything standing around
+  await packs; const n = out.packs.props.head.layers.length; if (n > SKIN0) throw new Error('SKIN0'); /* the chests' own layer numbers would be taken: a higher one is needed in chest.js */ X.p = set(n, 512); jobs.push(sheet('p', n, 512, X.p)); await Promise.all(jobs); T.done(); out.texBytes = T.bytes; out.bc = T.bc; return out; // walls, wood, metal and everything standing around
 }

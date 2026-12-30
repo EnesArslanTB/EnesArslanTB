@@ -4,6 +4,7 @@ import { early, U } from './gfx.js';
 import { lit } from './uniforms.js';
 import { HEAD, WORLD, LIGHT } from './glsl.js';
 import { GROUND, HM } from './terrain.js';
+import { SKIN0 } from './chest.js';
 
 export const AUTUMN = `vec3 autumn(vec3 c,float au,float h){ if(au<.02)return c; float isL=smoothstep(-.012,.02,c.g-c.r*.94)*smoothstep(.0,.03,c.g-c.b); float gr=dot(c,vec3(.34,.5,.16)); vec3 e=mix(vec3(2.7,.70,.12),vec3(3.1,1.45,.20),h); e=mix(e,vec3(2.2,.33,.09),smoothstep(.72,.95,au)*step(.45,h)); return mix(c,e*(gr*1.05+.012),isL*sat(au*1.6)); }`;
 const VS = `
@@ -153,7 +154,7 @@ void main(){
 #endif
 
 #ifdef CRATE
- if(vL>99.5){ tc.z-=100.; A=textureGrad(uKA,tc,gx,gy); B=textureGrad(uKB,tc,gx,gy); s.rough=B.z; s.metal=B.w; s.emis=A.rgb*A.a*CRATE; }
+ if(vL>${SKIN0 - 0.5}){ tc.z-=${SKIN0}.; A=textureGrad(uKA,tc,gx,gy); B=textureGrad(uKB,tc,gx,gy); s.rough=B.z; s.metal=B.w; s.emis=A.rgb*A.a*CRATE; }
 #endif
  s.N=perturb(N,vP,vUv,B.xy); s.alb=A.rgb;
 #ifdef DYE
