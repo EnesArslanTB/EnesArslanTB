@@ -1,6 +1,6 @@
 // Things one can point at and use, items lying on the ground, and models of items in the world.
 import { ITEMS } from './items.js';
-import { itemGeo } from './models.js';
+import { chestGeo, itemGeo } from './models.js';
 import { DOORS } from './build.js';
 import { clamp, qaxis, qlook, qmul, qrot, TAU } from '../core/util.js';
 
@@ -27,6 +27,7 @@ export { PICK };
 
 // every item can appear in the world as an instance: lying down, in someone's hand, flying
 export function itemKind(G, id) { const n = 'it.' + id; if (!G.inst.byName[n]) { const g = itemGeo(id), s = g.boundingSphere.radius; G.inst.define(n, { lods: [{ geo: g, mat: G.nat.matTwo, to: clamp(s * 150, 40, 260) }], order: 11, shadow: s > 0.7 ? 3 : s > 0.25 ? 2 : 1, top: s > 0.8, scaleFar: false, glow: 1 }); } return n; }
+export function chestKind(G, w) { const n = 'it.sandik.' + Math.round(w * 100), mat = G.nat.matTwo; if (!G.inst.byName[n]) G.inst.define(n, { lods: [[0, 16], [1, 48], [2, 230]].map(([l, to]) => ({ geo: chestGeo(w, l), mat, to })), order: 11, shadow: 3, top: true, scaleFar: false, glow: 1 }); return n; } // the long chest is made in every width
 const FLAT = qaxis([], 0, 0, 1, Math.PI / 2);
 export function laid(id, wide, deep, tall) { // how a thing lies on a counter so that it fits: its turn, the point of it that comes to lie in the middle, and its scale
   const b = itemGeo(id).boundingBox, h = ITEMS[id].held, up = b.max.y - b.min.y, lie = (h && h !== 'place') || (up > (b.max.x - b.min.x) * 1.4 && up > 0.3), x = lie ? [-b.max.y, -b.min.y] : [b.min.x, b.max.x], y = lie ? [b.min.x, b.max.x] : [b.min.y, b.max.y], a = x[1] - x[0], c = b.max.z - b.min.z, turn = a > c * 1.05; const s = Math.min(1, wide / Math.min(a, c), deep / Math.max(a, c), tall / (y[1] - y[0])), t = qaxis([], 0, 1, 0, turn ? Math.PI / 2 : 0); return { q: lie ? qmul([], t, FLAT) : t, m: qrot([], t, [((x[0] + x[1]) / 2) * s, y[0] * s, ((b.min.z + b.max.z) / 2) * s]), s };

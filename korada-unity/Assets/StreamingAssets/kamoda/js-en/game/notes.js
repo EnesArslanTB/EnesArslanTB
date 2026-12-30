@@ -86,7 +86,7 @@ export const NOTES = { // [what it is for, how it is used, where it is found]
   tezgah1: ['Stand near it to make iron tools, gunpowder, clothing and the smelter.', '{Sol}: place it. Near it, open the recipes with {Q}.'],
   tezgah2: ['Stand near it to make guns, ammo, armor and steel.', '{Sol}: place it. Near it, open the recipes with {Q}.'],
   firin: ['Turns iron ore into iron.', '{Sol}: place it. Open it {fle} and add wood and ore. Light it {tle}.'],
-  sandik: ['For storing things, 30 slots. What is inside stays even if you die.', '{Sol}: place it. Open it {fle} and drag things in.'],
+  sandik: ['For storing things, 30 slots. What is inside stays even if you die.', '{Sol}: place it at the foot of a wall and it fills the wall from end to end; aim at one end for half of it. Open it {fle}.'],
   dukkan: ['Sells goods even while you are not on the island. You set the prices, and everybody sees it on the map.', '{Sol}: put it down. {Fle} set the prices, {tle} open its box.'],
   tabure: ['To sit on in your house. Other players see you sitting.', '{Sol}: place it. Sit down {fle}, walk to get up.'],
   sedir: ['A soft place for two to sit side by side.', '{Sol}: place it. Sit down {fle}, walk to get up.'],
