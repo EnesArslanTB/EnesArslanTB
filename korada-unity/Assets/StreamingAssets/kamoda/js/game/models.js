@@ -195,8 +195,8 @@ export const DEPLOY = Object.keys(D);
 function vest(k, s = 1) { const pr = [[0.13, 0], [0.145, 0.02], [0.14, 0.2], [0.16, 0.38], [0.15, 0.46], [0.09, 0.51]]; k.at(0, 0, 0, 0, 0, 0, s); k.at(0, 0, 0); const b = k.count; k.lathe(pr, 18); for (let i = b; i < k.count; i++) { k.p[i * 3 + 2] *= 0.68; } k.end(); for (const e of [-1, 1]) k.tube([[e * 0.13, 0.43, 0], [e * 0.2, 0.36, 0.01], [e * 0.235, 0.2, 0.03], [e * 0.24, 0.05, 0.05]], [0.062, 0.058, 0.05, 0.046], 9, { caps: true }); return k.end(); }
 
 export function itemGeo(id) { if (!cache[id]) { const f = M[id]; if (!f) throw new Error('model ' + id); const k = new Kit(); k.tex('metal_plate'); f(k); cache[id] = k.build(); } return cache[id]; }
-export function chestGeo(w, lod = 0) { // the long chest in one of its widths; 0 is the small one
-  const n = `sandik.${Math.round(w * 100)}.${lod}`; if (!cache[n]) { const k = new Kit(), [a, h, d] = w ? [w, TALL, DEEP] : SMALL; chest(k, a, lod, !w); const g = cache[n] = k.build(); g.boundingBox.min.set(-a / 2, 0, -d / 2); g.boundingBox.max.set(a / 2, h, d / 2); } return cache[n];
+export function chestGeo(w, lod = 0, skin = 0) { // the long chest in one of its widths; 0 is the small one
+  const n = `sandik.${Math.round(w * 100)}.${lod}.${skin}`; if (!cache[n]) { const k = new Kit(), [a, h, d] = w ? [w, TALL, DEEP] : SMALL; chest(k, a, lod, !w, skin); const g = cache[n] = k.build(); g.boundingBox.min.set(-a / 2, 0, -d / 2); g.boundingBox.max.set(a / 2, h, d / 2); } return cache[n];
 }
 export const hasModel = (id) => id in M;
 const tool = qmul([], qaxis([], 0, 0, 1, -0.72), qaxis([], 0, 1, 0, 1.05)), gun = qmul([], qmul([], qaxis([], 0, 0, 1, 0.42), qaxis([], 1, 0, 0, 0.18)), qaxis([], 0, 1, 0, Math.PI / 2 - 0.3)), thing = qmul([], qaxis([], 1, 0, 0, 0.52), qaxis([], 0, 1, 0, -0.55)), flat = qmul([], qaxis([], 1, 0, 0, 0.95), qaxis([], 0, 1, 0, 0.5)), front = qmul([], qaxis([], 1, 0, 0, 0.12), qaxis([], 0, 1, 0, -0.35));

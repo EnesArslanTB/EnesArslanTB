@@ -1,5 +1,6 @@
 // What has changed, the newest version first. Shown on the page "Yenilikler".
 export const NEWS = [
+  ['0.24.0', ['The chest has been painted anew, now in three designs: Volcano, Wolf and Ember. Volcano and Ember glow in the dark.', 'To change the design, look at your own chest and press T (the sun button on a phone). A new chest comes with the design you chose last.', 'The chest now holds 42 stacks instead of 30. Everything in the chests you placed before is still there.']],
   ['0.23.1', ['The chest has grown: it sits right against the wall, reaches from one wall to the other and is painted with patterns. Chests you placed before grow by themselves, with everything in them.', 'You can now jump up onto a floor placed halfway up the walls: walk towards it and press Space, she grabs the edge and pulls herself up.', 'New hair for the main character: lighter, in fine strands and layers.']],
   ['0.23.0', ['The main character is new: she looks very much like before, but was made from scratch for this game. Her movements stay the same.', 'The felt cloak moves with the arms when you run.']],
   ['0.22.1', ['When you die, you read who killed you and what helps the next time.', 'You can also search a fallen Ashman or exile by looking at the body.']],

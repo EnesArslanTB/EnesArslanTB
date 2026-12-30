@@ -1,6 +1,6 @@
 // Builds texture arrays from tile sheets on the GPU. Layout: A = colour (sRGB) + roughness (or coverage), N = normal xy + metal (or height).
 // Colour sheets are ordinary pictures. The other sheets are grey planes, [ normal x | normal y ] above [ roughness/2 | metal or height/2 | empty ],
-// because WebP keeps only a quarter of the colour detail: this is sharper and much smaller than a coloured normal map.
+// (a chest has its glow in the third place below). It is done so because WebP keeps only a quarter of the colour detail: this is sharper and much smaller than a coloured normal map.
 // When the GPU knows S3TC the layers are block compressed by a fragment shader, otherwise they are kept as RGBA8 at half size.
 import * as THREE from 'three';
 import { HEAD, FULL_VS } from './glsl.js';
@@ -8,7 +8,7 @@ import { HEAD, FULL_VS } from './glsl.js';
 const FS_COPY = `out vec4 o; in vec2 vUv; uniform sampler2D a,b; uniform vec4 rc; uniform int mode; uniform float hs;
 float P(vec2 u,vec4 r){return textureLod(b,r.xy+u*r.zw,0.).g;} // one grey plane of the sheet
 void main(){ vec4 c=textureLod(a,rc.xy+vUv*rc.zw,0.); vec2 u=rc.xy+vUv*rc.zw,w=rc.xy+clamp(vUv,vec2(hs),vec2(1.-hs))*rc.zw;
- if(mode==0)o=vec4(c.rgb,P(w,vec4(0.,2./3.,.25,1./3.))); else if(mode==2)o=c; else if(mode==5)o=vec4(c.rgb,sat((c.a-.27)/.7));
+ if(mode==0)o=vec4(c.rgb,P(w,vec4(0.,2./3.,.25,1./3.))); else if(mode==6)o=vec4(c.rgb,P(w,vec4(.5,2./3.,.25,1./3.))); else if(mode==2)o=c; else if(mode==5)o=vec4(c.rgb,sat((c.a-.27)/.7));
  else { vec2 n=vec2(P(u,vec4(0.,0.,.5,2./3.)),P(u,vec4(.5,0.,.5,2./3.))); float r=P(w,vec4(0.,2./3.,.25,1./3.)),e=P(w,vec4(.25,2./3.,.25,1./3.)); o=mode==1?vec4(n,e,1.):mode==3?vec4(n,r,e):vec4(n,r,1.); } }`;
 const FS_MIP = `out vec4 o; in vec2 vUv; uniform sampler2D a; uniform int srgb; uniform float cover;
 vec3 L(vec3 c){return mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(.04045,c));} vec3 S(vec3 c){return mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));}
@@ -42,7 +42,7 @@ export class TextureBuilder {
     for (let w = s; w >= 1; w >>= 1) l.push({ w, t: mk(gl.RGBA8, w), b: this.bc ? mk(gl.RGBA32UI, Math.max(1, w >> 2)) : null }); return (this.chain[s] = l);
   }
   // writes one sheet tile into a layer. a = colour sheet, b = plane sheet, rect = the tile as [x, y, w, h] in parts of the sheet
-  // mode: 0 colour + rough, 1 normal + metal, 2 colour + alpha, 3 normal + rough + height, 4 normal + rough, 5 colour + alpha stored with a floor of a quarter
+  // mode: 0 colour + rough, 1 normal + metal, 2 colour + alpha, 3 normal + rough + height, 4 normal + rough, 5 colour + alpha stored with a floor of a quarter, 6 colour + glow
   tile(tex, layer, a, b, rect, mode, cover = 0) {
     const gl = this.gl, d = tex.userData, L = this.levels(d.size), at = (t) => { gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); }; gl.bindVertexArray(this.vao); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.SCISSOR_TEST); gl.colorMask(true, true, true, true);
     const use = (p) => { gl.useProgram(p.p); return p.u; }, bind = (n, t, loc) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, t); if (loc) gl.uniform1i(loc, n); }; const go = (w) => { gl.viewport(0, 0, w, w); gl.drawArrays(gl.TRIANGLES, 0, 3); }; bind(1, null); bind(0, null);
