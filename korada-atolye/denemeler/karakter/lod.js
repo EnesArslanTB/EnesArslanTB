@@ -1,0 +1,3 @@
+/* the castaway at the distances where a coarser model takes over, always as big on the picture */
+if (K.ui.panel) K.ui.shut(); K.settings.gor = 0; clearFig(); K.fly(null); K.hideArms = true; K.noWild = true; K.player.god = true; const o = [], X = 543, Z = -149; await SIZE(300, 480); K.player.spawn(X, Z + 60, 0); await run(0.3); const y = gy(X, Z);
+stand('hero', X, Z, 0, window.LODC || 'idle', window.LODT ?? 0.4, { wear: window.LODW }); for (const [n, d] of [['a', 10.6], ['b', 11.4], ['c', 31], ['d', 33]]) { const a = window.LODA ?? 0.6; cam([X + Math.sin(a) * d, y + 1.2, Z + Math.cos(a) * d], [X, y + 0.95, Z], (2 * Math.atan(1.12 / d) * 180) / Math.PI, 11); await run(0.2); o.push([d, await pic(YKP + 'lod_' + (window.LODN || '') + n + '.jpg', 3)]); } return o;

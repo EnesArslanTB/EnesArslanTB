@@ -94,8 +94,8 @@ def under(ps,d,k):  # no skin through the elbow pads of the light ones
 def main():
     t=time.time(); s=kadin(); G=pickle.load(open(OUTP+'parca.pkl','rb')); n=s.names; r={}
     p0,bakes,bs=level0(s,G,None); print('level 0',round(time.time()-t,1),sum(p.nt() for p in p0)); pictures(bakes); print('pictures',round(time.time()-t,1))
-    gd=lambda P: np.maximum(.80*ss(1.615,1.64,P[:,1])*ss(.0,.03,P[:,2])*(np.abs(P[:,0])<.05),.55*(P[:,1]>1.522)*(P[:,1]<1.60)*(np.abs(P[:,0])<.09))
-    L=[p0,light(p0,6600,n,DROP1,gd),light(p0,1820,n,DROP2,gd)]; [under(q,d,k) for q,d,k in((L[1],.0030,.050),(L[2],.0050,.046))]; print('light ones',[sum(p.nt() for p in q) for q in L],round(time.time()-t,1))
+    gd=lambda P: np.maximum(.88*ss(1.580,1.600,P[:,1])*ss(.0,.03,P[:,2])*(np.abs(P[:,0])<.056),.55*(P[:,1]>1.522)*(P[:,1]<1.60)*(np.abs(P[:,0])<.09))
+    L=[p0,light(p0,7300,n,DROP1,gd),light(p0,2150,n,DROP2,gd)]; [under(q,d,k) for q,d,k in((L[1],.0030,.050),(L[2],.0050,.046))]; print('light ones',[sum(p.nt() for p in q) for q in L],round(time.time()-t,1))
     fine={p.name+str(p.P[:,0].mean()>0):p for p in p0}
     for q in L[1:]:
         for p in q:

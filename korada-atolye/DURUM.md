@@ -1,4 +1,4 @@
-# KAMODA: durum (29.12.2026)
+# KAMODA: durum (30.12.2026)
 
 Kullanıcı 29 Aralık 13.00'e (Türkiye saati) kadar geliştirmeye devam edilmesini istedi. Sıra: online, uygulama, göl ve nehir görüntüsü, satışa kapalı iki model, itch.io sayfası, sonra tam Unity sürümü.
 
@@ -58,12 +58,16 @@ Kullanıcı 29 Aralık 13.00'e (Türkiye saati) kadar geliştirmeye devam edilme
 - Bir parçadaki hata bütün oyunu dondurmaz: `G.part()` (`js/main.js`), `stumble()` (`js/core/util.js`). Denemelerde (`?test=1`) hatalar bilerek fırlatılır, `K.soft = true` gerçek oyundaki gibi davranır.
 - Gün batımından sonra yer simsiyah kalıyordu: `world/weather.js` `uGlow` kalan ışığı verir. Ayarlar'da Parlaklık (`uGam`).
 
+- **Ana karakter (0.23.0):** kullanıcının gönderdiği `RTC7d.fbx` (kaynağı bilinmeyen model) oyundan tümüyle çıktı. Yeni kadın sıfırdan yapıldı: beden ve ten MakeHuman, kumaşlar Poly Haven (hepsi CC0); yüz, saç, kıyafet, kamuflaj, kulaklık, birinci şahıs kol ve ayakta bekleme hareketi bu oyuna özel. Öteki 39 hareket zaten Mesh2Motion'dandı (CC0), hiçbiri değişmedi. Boy, kemikler ve tutuş ölçüleri eskisiyle aynı, bu yüzden silahlar, araçlar ve kıyafet takımları olduğu gibi kaldı.
+  Betikler `model-hatti/`: `bakis/hepsi.sh` bütün karakteri yapar (`kadin*.py`), `kadin_paket.py hero wear doku` paketler, `repack.mjs hero,wear` oyunun `hero.png` ve `wear.png` dosyalarını yazar (ikisi aynı anda çalıştırılmaz). `h_a2`/`h_n2` yeniden sıkıştırılmasın (`doku` oyunun kendi dosyasını okur). `yoruk.py` yeniden çalışırsa ardından bir kez `dirsek.py … duzelt` (pelerin dirseği izlesin). Eski modeli kesen betikler (`userchar.py`, `heroarm.py`, `userbd.py`) artık kullanılmaz.
+  İz denetimi `denemeler/karakter/iz/`: `iz.mjs <eski oyun> <yeni oyun>`, `fbx.py` + `kars.mjs` + `kars.py` (özgün dosyayla), `doku.py`. Sonuç: eski oyunda özgün dosyayla aynı 27.554 üçgen vardı, yenisinde 0; dokularda ortak parça yok. Bakış betikleri `denemeler/karakter/` (hareketler `klip.js`, uzaklık `lod2.js`, araçlar `binek.js`, at `binat.js`, gece `gece2.js`, nöbetçi `nob.js`, eldeki eşya `fp1.js`, kıyafet `giy1.js`).
+
 ## Oyuncu başına ayrı kalanlar
 Toplanan malzemeyle ve hikâye parçalarıyla ilgili görevler, keşfedilen yerler, deniz ağları.
 
 ## Kalanlar
-1. Ana karakter (`RTC7d.fbx`): kaynağı bilinmiyor. Dosyada "Camille RTC" adı var. Kullanıcıya soruldu, yanıt yok. Lisansı uygun değilse serbest lisanslı bir karakterle değişecek (önce sor).
-2. itch.io sayfası hazır: `korada-itch/` (kapak, 12 resim, Türkçe + İngilizce yazı, `REHBER.txt`), kullanıcıya gönderildi. Karakterin lisansı belli olana kadar sayfa herkese açılmaz: "Restricted" + şifre ile yalnız arkadaşlar (taslaktan başkası indiremez). CrazyGames yalnız tarayıcı oyunu alır. Resim araçları `denemeler/resim/itch/`.
+1. Kullanıcının istemesi beklenen: 15-20 saniyelik ilk tanıtım videosu (önerildi, istenmedi).
+2. itch.io sayfası hazır: `korada-itch/` (kapak, 12 resim, Türkçe + İngilizce yazı, `REHBER.txt`), kullanıcıya gönderildi. Karakter değişti, sayfa herkese açılabilir; yalnız 0.23.0 ve sonrasının dosyası yüklenir (eskilerin içinde eski karakter var). CrazyGames yalnız tarayıcı oyunu alır. Resim araçları `denemeler/resim/itch/`.
    Tanıtım rehberi: `korada-itch/TANITIM.txt` (30 Aralık 2026). O gün bakılanlar: Discord Türkiye'de kapalı; 1 Kasım 2026'dan beri 15 yaş altına sosyal medya hesabı yasak; 7578 sayılı Kanun'da yaş derecesi görevi "oyun platformu"nun, geliştiricinin değil (yönetmelik çıkmamıştı, avukat görüşü değil); Technopat'ın bazı bölümlerinde yapay zekâ ile yapılan uygulamaların tanıtımı yasak.
 3. Tam Unity (C#) sürümü, aşağıda.
 

@@ -1,9 +1,8 @@
 KAMODA'YI ITCH.IO'YA YÜKLEME REHBERİ
 
 ÖNCE BUNU OKU
-Oyunu herkese açmadan önce tek bir soru kaldı: ana karakterin modeli (RTC7d.fbx) nereden geldi ve başkalarına dağıtmaya izin veriyor mu?
-Bunu bilmiyorsan sayfayı herkese açma. "Restricted" seçip şifre koyarsan yalnız şifreyi verdiğin arkadaşların indirir (3. adım).
-Öteki bütün modellerin, dokuların ve seslerin lisansı belli ve oyundaki "Emeği geçenler" sayfasında yazıyor.
+Oyundaki bütün modellerin, dokuların ve seslerin izni belli. Ana karakter bu oyun için sıfırdan yapıldı, ötekilerin sahipleri oyundaki "Emeği geçenler" sayfasında yazıyor. Sayfayı herkese açabilirsin.
+Yalnız yeni KAMODA.zip dosyasını yükle (0.23.0 ve sonrası). Eski dosyaların içinde izni belli olmayan eski karakter var, onları hiçbir yere yükleme.
 
 1. HESAP
 - Önce itch.io'nun hem sende hem bir arkadaşında açıldığına bak. Bazı internet bağlantılarında açılmadığını yazanlar olmuş.
@@ -39,8 +38,8 @@ Screenshots ............ resimler klasöründeki resimler, numara sırasıyla
 3. KİMLER İNDİREBİLSİN
 Sayfanın en altındaki "Visibility & access" bölümünden seçilir:
 - "Draft" (taslak): sen bakarsın, başkası indiremez. Önce bunu seç, "Save & view page" düğmesine bas ve sayfana bak.
-- "Restricted" (kısıtlı): sayfa aramalarda çıkmaz. Bir şifre koy, linki ve şifreyi arkadaşlarına ver. Şimdilik doğru seçim bu.
-- "Public" (herkese açık): ana karakterin izni belli olunca bunu seç.
+- "Restricted" (kısıtlı): sayfa aramalarda çıkmaz. Bir şifre koy, linki ve şifreyi arkadaşlarına ver. Önce arkadaşların denesin istersen bunu seç.
+- "Public" (herkese açık): sayfanı herkes bulur ve indirir. Hazır olunca bunu seç.
 Her değişiklikten sonra "Save" düğmesine bas. Linki göndermeden önce bir arkadaşından denemesini iste.
 
 4. YENİ SÜRÜM GELİNCE

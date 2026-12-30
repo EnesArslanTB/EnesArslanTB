@@ -1,0 +1,6 @@
+/* the castaway on a horse, seen from three sides, then walking the horse */
+const P = K.player, o = []; clearFig(); K.fly(null); K.noWild = true; P.god = true; K.hideArms = true; K.wx.hour = 11; K.hour = 11; await SIZE(560, 380); if (P.car) { P.car.own.leave(P, true); }
+const go = (sec) => { K.skip = true; for (let t = 0; t < sec; t += 1 / 30) K.frame(1 / 30); K.skip = false; }; const r = K.horses.list[0], x = 108, z = 567, yaw = 1.2; P.spawn(x, z, 0); if (r.m) r.m.drop(); r.x = x + 2; r.z = z; r.yaw = yaw; r.tame = true; r.saddle = true; r.hp = undefined; go(0.2); const m = r.m || K.horses.wake(r); m.dress?.(); go(0.2); K.horses.enter(m); P.third = true; P.car.yaw = yaw; go(0.8);
+const eye2 = (a, d, up, f) => { const q = P.car.pos, h = P.car.yaw + a; cam([q[0] + Math.sin(h) * d, q[1] + up, q[2] + Math.cos(h) * d], [q[0], q[1] + 1.45, q[2]], f, 11); };
+let i = 0; for (const a of [0.75, 2.6]) { eye2(a, 3.4, 1.8, 46); await run(0.2); eye2(a, 3.4, 1.8, 46); o.push(await pic(YKP + 'bn_at' + i++ + '.jpg', 3)); }
+KEY('KeyW', true); KEY('ShiftLeft', true); go(2.4); eye2(1.2, 4.2, 1.7, 46); o.push(await pic(YKP + 'bn_at2.jpg', 3)); KEY('KeyW', false); KEY('ShiftLeft', false); o.push(!!P.car); K.fly(null); if (P.car) P.car.own.leave(P, true); await run(0.3); P.third = false; return o;

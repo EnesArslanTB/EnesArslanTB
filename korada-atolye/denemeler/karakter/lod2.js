@@ -1,0 +1,3 @@
+/* only the head, at the distances of the coarser models */
+clearFig(); K.fly(null); K.hideArms = true; K.noWild = true; K.player.god = true; const o = [], X = 543, Z = -149; await SIZE(420, 420); K.player.spawn(X, Z + 60, 0); await run(0.3); const y = gy(X, Z); stand('hero', X, Z, 0, 'idle', 0.4, {});
+for (const [n, d, a] of [['a', 10.5, 0.45], ['b', 11.5, 0.45], ['c', 12.5, 1.5], ['d', 33, 0.45], ['e', 33, 1.5]]) { cam([X + Math.sin(a) * d, y + 1.75, Z + Math.cos(a) * d], [X, y + 1.62, Z], (2 * Math.atan(0.24 / d) * 180) / Math.PI, 11); await run(0.2); o.push(await pic(YKP + 'lk_' + n + '.jpg', 3)); } return o;

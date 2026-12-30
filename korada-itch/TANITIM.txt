@@ -3,8 +3,9 @@ Hepsi parasız. Sırayla yap.
 
 1. ÖNCE TEK BİR İNDİRME LİNKİ
 - Dosyayı herkese tek tek gönderme. itch.io'da oyunun sayfasını aç, herkese o linki ver. Adım adım REHBER.txt dosyasında yazıyor.
-- Şimdilik sayfaya şifre koy, yalnız arkadaşların indirsin.
-- Herkese açmadan önce ana karakter modelinin izninin belli olması gerekiyor. Aşağıdaki 2, 5 ve 6. adımlar ondan sonra.
+- Oyundaki her şeyin izni belli: ana karakter de artık bu oyun için sıfırdan yapıldı. Sayfayı herkese açabilirsin.
+- Yalnız yeni KAMODA.zip dosyasını yükle (0.23.0 ve sonrası). Eski dosyaların içinde eski karakter var, onları kimseye verme.
+- İstersen önce sayfaya şifre koy, birkaç arkadaşın denesin. Sonra herkese aç.
 - Bugün hemen bir arkadaşına vermek istersen: KAMODA.zip dosyasını Google Drive'a yükle, "Paylaş"tan "Bağlantıya sahip olan herkes"i seç, linki gönder. Drive büyük dosyalarda "virüs taraması yapılamıyor" der, arkadaşın yine de indirsin.
 - KAMODA-Gizli-Dosyalar.zip dosyasını kimseye gönderme, hiçbir yere yükleme. Oyunun anahtarları onun içinde.
 
