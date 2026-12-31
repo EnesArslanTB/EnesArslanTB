@@ -1295,7 +1295,10 @@
 "Toprağa, duvarların ortasına ya da üstüne konur.": "Goes on the ground, halfway up between walls, or on top of them.",
 "Kenarları eşit üçgen. Toprağa, duvarların ortasına ya da üstüne konur.": "A triangle with equal sides. Goes on the ground, halfway up between walls, or on top of them.",
 "İki duvarın arası gerek": "It needs two walls around it",
-"Başın değiyor, eğil ya da geri çekil": "Your head is in the way, crouch or step back",
+"Başın değiyor, biraz geri çekil": "Your head is in the way, step back a little",
+"Buraya sığmıyor, arada duvar var": "It does not fit here, there is a wall in between",
+"Burada merdiven var": "There are stairs here",
+", ortaya": ", halfway up",
 "Kilitli, sen açabilirsin": "Locked, you can open it",
 "Yetki al": "Join this house",
 "Artık bu evde yapı kurabilirsin": "You can build at this house now",
@@ -1765,5 +1768,8 @@
   "Kor": "Ember",
   "Sandığın deseni baştan çizildi, artık üç desen var: Yanardağ, Kurt ve Kor. Yanardağ ile Kor karanlıkta parlar.": "The chest has been painted anew, now in three designs: Volcano, Wolf and Ember. Volcano and Ember glow in the dark.",
   "Deseni değiştirmek için kendi sandığına bak ve T tuşuna bas (telefonda güneş düğmesi). Yeni koyduğun sandık en son seçtiğin desenle gelir.": "To change the design, look at your own chest and press T (the sun button on a phone). A new chest comes with the design you chose last.",
-  "Sandığın içi 30 kutudan 42 kutuya çıktı. Eskiden koyduğun sandıkların içindekiler duruyor.": "The chest now holds 42 stacks instead of 30. Everything in the chests you placed before is still there."
+  "Sandığın içi 30 kutudan 42 kutuya çıktı. Eskiden koyduğun sandıkların içindekiler duruyor.": "The chest now holds 42 stacks instead of 30. Everything in the chests you placed before is still there.",
+  "Yapıcı artık uzaktan da duvarın ortasına koyuyor: odanın neresinde durursan dur, duvarın ortasına bak, zemin oraya gelir. Duvarın tepesine bakarsan en üste gelir.": "The builder now also places a floor halfway up a wall from afar: wherever you stand in the room, look at the middle of the wall and the floor goes there. Look at the top of the wall and it goes on top.",
+  "Üçgen zemin artık kare odanın ortasına da konuyor, tek duvar yeter.": "A triangle floor now also fits halfway up in a square room, one wall is enough.",
+  "Durduğun yere de zemin koyabilirsin: karakter kendiliğinden eğilir ya da zeminin üstüne çıkar. Bir yere konmuyorsa nedeni parçanın adının altında yazar.": "You can place a floor right where you stand: your character ducks by itself or climbs on top of it. If a floor cannot go somewhere, the reason is written under the name of the piece."
 }
