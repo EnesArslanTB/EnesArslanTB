@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the phone may not shrink the picture of the game or hold back its pace by itself: the game does both as far as it is needed -->
+<game-mode-config xmlns:android="http://schemas.android.com/apk/res/android" android:supportsBatteryGameMode="false" android:supportsPerformanceGameMode="false" android:allowGameDownscaling="false" android:allowGameFpsOverride="false" />

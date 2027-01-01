@@ -2,8 +2,11 @@ package com.kamoda.oyun;
 
 import android.app.Activity;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.view.DisplayCutout;
 import android.view.View;
+import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
@@ -13,6 +16,7 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -31,6 +35,7 @@ public class Oyun extends Activity {
   }
 
   private WebView page;
+  private FrameLayout frame; // holds the page; black where the camera sits in the screen
   private String rules = "default-src 'self'";
 
   @Override protected void onCreate(Bundle b) {
@@ -42,6 +47,10 @@ public class Oyun extends Activity {
       while (n < a.length && (k = in.read(a, n, a.length - n)) > 0) n += k;
       rules = new String(a, 0, n, "UTF-8").trim();
     } catch (IOException e) { /* the strict rule above stays */ }
+    frame = new FrameLayout(this);
+    frame.setBackgroundColor(0xff000000);
+    if (Build.VERSION.SDK_INT >= 28) frame.setOnApplyWindowInsetsListener(new Hole());
+    setContentView(frame);
     open();
   }
 
@@ -66,9 +75,20 @@ public class Oyun extends Activity {
     s.setTextZoom(100);
     page.addJavascriptInterface(new Program(), "KORADA_APP");
     page.setWebViewClient(new Client());
-    setContentView(page);
+    frame.removeAllViews();
+    frame.addView(page);
     full();
     page.loadUrl("https://" + HOST + "/index.html");
+  }
+
+  /** Since Android 15 a program always gets the whole screen, the camera hole included: the page stays beside it, or a button could lie under the camera. On its own, so that phones older than Android 9 never load it. */
+  private static class Hole implements View.OnApplyWindowInsetsListener {
+    @Override public WindowInsets onApplyWindowInsets(View v, WindowInsets in) {
+      DisplayCutout c = in.getDisplayCutout();
+      if (c == null) v.setPadding(0, 0, 0, 0);
+      else v.setPadding(c.getSafeInsetLeft(), c.getSafeInsetTop(), c.getSafeInsetRight(), c.getSafeInsetBottom());
+      return in.consumeDisplayCutout();
+    }
   }
 
   /** The one thing the game may ask of the program round it, see korada/js/core/host.js. */
@@ -86,10 +106,9 @@ public class Oyun extends Activity {
     }
     @SuppressWarnings("deprecation")
     @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return !HOST.equals(Uri.parse(url).getHost()); }
-    /* since Android 7; the library used for compiling is older */
-    public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return !HOST.equals(r.getUrl().getHost()); }
+    @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return !HOST.equals(r.getUrl().getHost()); }
     /* since Android 8: the page has died, most often for want of memory. The game has been saved, it opens again */
-    public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+    @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
       if (v == page) open();
       v.destroy();
       return true;
@@ -134,5 +153,5 @@ public class Oyun extends Activity {
 
   @Override protected void onPause() { page.onPause(); super.onPause(); }
   @Override protected void onResume() { super.onResume(); page.onResume(); full(); }
-  @Override protected void onDestroy() { page.destroy(); super.onDestroy(); }
+  @Override protected void onDestroy() { frame.removeAllViews(); page.destroy(); super.onDestroy(); }
 }
