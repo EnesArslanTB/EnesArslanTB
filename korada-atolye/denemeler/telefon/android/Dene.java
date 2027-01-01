@@ -1,0 +1,11 @@
+package com.kamoda.oyun;
+import android.view.*; import android.webkit.*; import android.widget.*; import android.net.Uri;
+public class Dene { static WebResourceResponse get(WebView w,String u){ final Uri x=Uri.parse(u); return w.cl.shouldInterceptRequest(w,new WebResourceRequest(){ public Uri getUrl(){return x;} }); }
+ static void say(Object o){System.out.println("  "+o);} static void must(boolean b,String s){ System.out.println((b?"  iyi  ":"  KOTU ")+s); if(!b) System.exitCode=1; }
+ static class System{ static java.io.PrintStream out=java.lang.System.out; static int exitCode=0; }
+ public static void main(String[] a) throws Exception{ int sdk=Integer.getInteger("sdk"); Oyun o=new Oyun(); o.onCreate(null); o.onResume(); o.onWindowFocusChanged(true); FrameLayout f=(FrameLayout)o.content; WebView w=(WebView)f.kids.get(0);
+  must(f.kids.size()==1&&w.url.endsWith("/index.html"),"sayfa cercevenin icinde");
+  must((f.ins!=null)==(sdk>=28),"kamera deligi dinleyicisi yalniz Android 9 ve sonrasinda");
+  if(f.ins!=null){ WindowInsets r=f.ins.onApplyWindowInsets(f,new WindowInsets(new DisplayCutout(96,0,0,0))); must(f.pad.equals("96,0,0,0")&&r.getDisplayCutout()==null,"delik solda: "+f.pad); f.ins.onApplyWindowInsets(f,new WindowInsets(new DisplayCutout(0,0,96,0))); must(f.pad.equals("0,0,96,0"),"telefon ters cevrildi: "+f.pad); f.ins.onApplyWindowInsets(f,new WindowInsets(null)); must(f.pad.equals("0,0,0,0"),"deliksiz: "+f.pad); }
+  WebResourceResponse p=get(w,"https://kamoda.invalid/index.html"); must(p.code==200&&p.type.equals("text/html")&&p.h.get("Content-Security-Policy").contains("wss:"),"index.html ve kurallari"); must(get(w,"https://kamoda.invalid/js/gfx/hafif.js").code==200,"hafif.js pakette"); must(get(w,"https://kamoda.invalid/yok.js").code==404,"olmayan dosya 404"); must(get(w,"https://ornek.workers.dev/durum")==null,"sunucu istegi internete gider");
+  w.cl.onRenderProcessGone(w,null); WebView y=(WebView)f.kids.get(0); must(y!=w&&w.dead&&f.kids.size()==1,"sayfa olurse yenisi acilir"); WebView.answer="0"; o.onBackPressed(); WebView.answer="1"; o.onBackPressed(); o.onPause(); o.onResume(); o.onDestroy(); must(true,"Android "+sdk+" bitti"); java.lang.System.exit(System.exitCode); } }

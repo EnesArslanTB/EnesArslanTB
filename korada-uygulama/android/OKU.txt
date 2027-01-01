@@ -19,8 +19,9 @@ Telefonu yan tut. Sol başparmakla yürü, sağ yarıda parmağını kaydırarak
 El düğmesi alır, açar, biner. Güneş düğmesi ikinci işlemi yapar ve feneri yakar. Çanta envanteri açar.
 Sol üstteki göreve dokununca günlük açılır, orada görevin nasıl yapılacağı yazar.
 Bütün düğmeler menüdeki "Düğmeler ve ipuçları" sayfasında yazar.
-Oyun yavaşsa Ayarlar'da "Görüntü" için Düşük, "Netlik" için daha küçük bir sayı seç.
+Oyun netliği kendisi ayarlar: telefon yetişemezse biraz düşürür, yetişince geri açar. Yine de yavaşsa Ayarlar'da "Görüntü" için Düşük'ü seç.
+Görüntüde bir şey eksikse: Ayarlar sayfasının en altında telefonun görüntü kartı ve arıza yazar. Oranın ekran görüntüsünü bu dosyayı sana verene gönder.
 
-Gerekenler: Android 7 ya da yenisi, yaklaşık 100 MB boş yer. Ekran kartı güçlü bir telefonda daha akıcı çalışır.
+Gerekenler: Android 7 ya da yenisi, yaklaşık 100 MB boş yer.
 
 Telefondaki oyun kendini yenilemez. Ana menüde "Yeni sürüm çıktı" yazarsa bu dosyayı sana verenden yenisini iste ve eskisinin üstüne kur. Karakterin internette durduğu için bir şey kaybolmaz.

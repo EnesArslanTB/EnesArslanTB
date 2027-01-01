@@ -1,0 +1,5 @@
+// ground of many kinds, the same places on two pages
+const D='/tmp/claude-0/s/501060920150/scratchpad/yk/h/', T=window.TAG, out={}; clearFig(); K.fly(null); K.noWild=true; K.ai.clear(); K.player.god=true; K.hideArms=true; await SIZE(915,412); K.settings.fov=75; K.wx.day=0; K.set({third:false}); const P=K.player; for(let i=0;i<K.inv.belt.s.length;i++)K.inv.belt.s[i]=null;
+const at=async(n,x,z,yaw,pitch,hour,wet=0,y)=>{ if(window.ONLY&&!ONLY.includes(n))return; K.stopClock=false; K.wx.hour=hour; K.jump=true; P.spawn(x,z,yaw,y); P.pitch=pitch; await run(0.6,0.05); K.stopClock=true; if(window.WETU===undefined)window.WETU=1; const W=K.gfx.U||null; const U=(await import('/js/gfx/gfx.js')).U; const w0=U.uWet.value; if(wet)U.uWet.value=wet; P.yaw=yaw; P.pitch=pitch; out[n]=await pic(D+T+'_'+n+'.jpg',3); U.uWet.value=w0; };
+await at('cayir',70,352,0.3,-0.35,10); await at('yol',40,352,2.4,-0.45,13); await at('sahil',110,590,3.0,-0.35,17); await at('krater',-70,-205,3.1,-0.35,15); await at('ucurum',-70,-120,0,-0.1,11); await at('kar',-160,-330,1,-0.35,12); await at('gol',118,120,1.9,-0.3,9); await at('islakyol',40,352,2.4,-0.45,16,0.9);
+return out;

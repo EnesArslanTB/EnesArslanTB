@@ -1,0 +1,1 @@
+await run(1,0.05); const m=MEMO.sum(); return {m, js: performance.memory && Math.round(performance.memory.usedJSHeapSize/1048576), jsTop: performance.memory && Math.round(performance.memory.totalJSHeapSize/1048576), dm: navigator.deviceMemory, q:K.q};

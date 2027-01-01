@@ -1,0 +1,2 @@
+const D='/tmp/claude-0/s/501060920150/scratchpad/yk/h/'; K.skip=false; K.hideArms=true; K.noWild=true; K.ui.cover&&K.ui.shut?.(); K.title=false; K.ui.fadeV=0; K.player.spawn(70,352,0.3); K.player.pitch=-0.15; for(let i=0;i<5;i++) K.frame(0.03);
+const u=document.getElementById('view'); K.frame(0.03); await SAVE(D+'bz_'+window.BOZ+'.jpg',u.toDataURL('image/jpeg',0.9)); return [window.BOZ,window.BOZN,K.faults,K.ter.isPlain,GLX.errs.length,GLX.progs.length];
