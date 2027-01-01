@@ -1771,5 +1771,11 @@
   "Sandığın içi 30 kutudan 42 kutuya çıktı. Eskiden koyduğun sandıkların içindekiler duruyor.": "The chest now holds 42 stacks instead of 30. Everything in the chests you placed before is still there.",
   "Yapıcı artık uzaktan da duvarın ortasına koyuyor: odanın neresinde durursan dur, duvarın ortasına bak, zemin oraya gelir. Duvarın tepesine bakarsan en üste gelir.": "The builder now also places a floor halfway up a wall from afar: wherever you stand in the room, look at the middle of the wall and the floor goes there. Look at the top of the wall and it goes on top.",
   "Üçgen zemin artık kare odanın ortasına da konuyor, tek duvar yeter.": "A triangle floor now also fits halfway up in a square room, one wall is enough.",
-  "Durduğun yere de zemin koyabilirsin: karakter kendiliğinden eğilir ya da zeminin üstüne çıkar. Bir yere konmuyorsa nedeni parçanın adının altında yazar.": "You can place a floor right where you stand: your character ducks by itself or climbs on top of it. If a floor cannot go somewhere, the reason is written under the name of the piece."
+  "Durduğun yere de zemin koyabilirsin: karakter kendiliğinden eğilir ya da zeminin üstüne çıkar. Bir yere konmuyorsa nedeni parçanın adının altında yazar.": "You can place a floor right where you stand: your character ducks by itself or climbs on top of it. If a floor cannot go somewhere, the reason is written under the name of the piece.",
+  "Telefonun görüntü kartı: {0}. Ekran {1} × {2} nokta. {3}": "Your phone's graphics chip: {0}. Screen {1} × {2} dots. {3}",
+  "Arıza:": "Fault:",
+  "Görüntüde arıza yok.": "No fault in the picture.",
+  "Telefon için görüntü baştan yazıldı: yer görünsün, oyun takılmasın, ekran net olsun diye. Bilgisayarda görüntü aynı.": "The picture was written anew for phones, so that the ground shows, the game does not stutter and the screen is sharp. On computers it looks the same.",
+  "Telefon yavaşlarsa oyun netliği kendisi ayarlar, hızlanınca geri açar.": "If the phone slows down, the game adjusts the sharpness by itself and turns it back up later.",
+  "Telefonda Ayarlar sayfasının en altında görüntü kartın ve varsa görüntü arızası yazıyor.": "On phones the bottom of the settings page names your graphics chip and any fault in the picture."
 }

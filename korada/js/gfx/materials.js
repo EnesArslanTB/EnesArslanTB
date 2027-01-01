@@ -5,6 +5,8 @@ import { lit } from './uniforms.js';
 import { HEAD, WORLD, LIGHT } from './glsl.js';
 import { GROUND, HM } from './terrain.js';
 import { SKIN0 } from './chest.js';
+import { LITE } from '../core/settings.js';
+import { swap } from './hafif.js';
 
 export const AUTUMN = `vec3 autumn(vec3 c,float au,float h){ if(au<.02)return c; float isL=smoothstep(-.012,.02,c.g-c.r*.94)*smoothstep(.0,.03,c.g-c.b); float gr=dot(c,vec3(.34,.5,.16)); vec3 e=mix(vec3(2.7,.70,.12),vec3(3.1,1.45,.20),h); e=mix(e,vec3(2.2,.33,.09),smoothstep(.72,.95,au)*step(.45,h)); return mix(c,e*(gr*1.05+.012),isL*sat(au*1.6)); }`;
 const VS = `
@@ -247,10 +249,33 @@ export const LOOK = { // every kind of surface in the game
   beast: { skin: true, side: 2, defines: { BEAST: 1, CUT: 1, CUTL: '(abs(vL-1.)<.5||abs(vL-5.)<.5)', TWOSIDE: 1 } }, fur: { skin: true, noDepth: true, defines: { BEAST: 1, FUR: 1 } },
   arm: { skin: true, side: 2, noDepth: true, defines: { VIEWMODEL: 1, TWOSIDE: 1, DYE: 1 } }, held: { side: 2, noDepth: true, defines: { VIEWMODEL: 1, TWOSIDE: 1, PROP: 1, CRATE } },
 };
+// Phones: haze and the shadow of far hills are worked out at the corners of the triangles; leaves, bark and reed get all of their light there.
+const VS_L = LITE && HEAD + '#define VERT\n' + WORLD + LIGHT + swap(VS, [['uniform mat4 viewMatrix,projectionMatrix; uniform float uTime; uniform vec3 uWind,uCam;', 'uniform mat4 viewMatrix,projectionMatrix; out vec4 vF; out float vS;\n#if defined(TREE)||defined(REED)\nout vec3 vLi;\n#endif'], [' vP=P; vN=N;', ` vP=P; vN=N; vF=fogV(P);
+#if defined(TREE)||defined(REED)
+ vS=distance(P,uCam); { float lf=step(199.5,layer);
+#ifdef REED
+ float a0=1.-color.r*.8,tr=.9*(1.-color.r);
+#else
+ float a0=mix(1.-color.r,mix(1.,.32,color.r),lf),tr=lf*.75*(1.-color.r*.7);
+#endif
+ vLi=lightV(P,normalize(N),(uCam-P)/max(vS,1e-3),a0,tr,vS); }
+#else
+ vS=farShadow(P);
+#endif`]]);
+const FS_L = LITE && HEAD + WORLD + 'in vec4 vF; in float vS;\n#define FARSH vS\n#define FOGV vF\n' + LIGHT + swap(FS, [['+uFrame*3.1', ''], ['vec2 gx=dFdx(t)*uMip,gy=dFdy(t)*uMip;', ''], ['A=textureGrad(uA,tc,gx,gy); B=textureGrad(uB,tc,gx,gy);', '\n#ifdef BEAST\n A=texture(uA,tc,hb); B=texture(uB,tc,hb);\n#else\n A=texture(uA,tc); B=texture(uB,tc); if(vL>62.5&&vL<82.5&&(vL<67.5||vL>79.5)){ vec3 k=vec3(t*6.,36.); A.rgb*=texture(uA,k).g*32.; B.xy+=texture(uB,k).xy-.5; } // one small picture covers a whole boulder: the cracks of dark_rock_02 over it, finer\n#endif\n'], ['if(abs(vL-5.)<.5){ float kb=vC.b*.034; gx+=vec2(kb,0.); gy+=vec2(0.,kb); }', 'float hb=abs(vL-5.)<.5?vC.b*4.5:0.;'], ['A=textureGrad(uKA,tc,gx,gy); B=textureGrad(uKB,tc,gx,gy);', 'A=texture(uKA,tc); B=texture(uKB,tc);'], [FS.slice(FS.indexOf(' if(vL>199.5){\n#ifndef BAKE'), FS.indexOf(' { vec3 tc=vec3(t,vL);\n')), '#endif\n']]);
+const LEAF_L = LITE && HEAD + WORLD + AUTUMN + `in vec2 vUv; flat in float vL; in vec4 vC,vT; flat in vec4 vM; in vec3 vLi; in vec4 vF; in float vS; layout(location=0) out vec4 o; uniform sampler2DArray uA,uFA;
+void main(){ if(vM.x<.995){ float d=ign(gl_FragCoord.xy); if(vM.x>.5?d>(vM.x-.5)*2.:d<1.-vM.x*2.)discard; } vec2 t=vec2(vUv.x,1.-vUv.y); vec3 c;
+#ifdef REED
+ float m=abs(vUv.x-.5)*2.; c=mix(vec3(.085,.30,.03),vec3(.34,.80,.10),vC.g); c=mix(c,vec3(.60,.95,.28),smoothstep(.30,.0,m)*.50+smoothstep(.80,1.,m)*.30); if(vUv.y>9.)c=vec3(.80,.90,.52); c*=vT.rgb*2.;
+#else
+ if(vL>199.5){ if(vS<1.7&&vS<.45+1.25*ign(gl_FragCoord.yx))discard; vec4 A=texture(uFA,vec3(t,vL-200.),-.6); if(A.a<.42)discard; c=A.rgb*vT.rgb*2.; if(vL<200.5){ c=c*1.25+vec3(.004,.006,.0); c=autumn(c,vT.a,vC.g); if(vT.a<.02)c*=mix(vec3(.50,.74,.62),vec3(.92,.94,.66),vC.g); } else c*=mix(vec3(1.),vec3(1.12,1.04,.72),sat(vC.g)); c*=mix(1.,.72,vC.r); }
+ else c=texture(uA,vec3(t,vL)).rgb*vT.rgb*2.;
+#endif
+ if(uWet>.01)c*=1.-.25*uWet; o=vec4(c*vLi*vF.a+vF.rgb,1.); }`;
 early.push(() => Object.values(LOOK).flatMap((k) => { const m = makeMat(k); return [m, m.userData.depth]; }));
 export function makeMat(o) { // {a,n, fa,fn, inst, skin, defines:{}, side}
   const d = { OUTL: '(false)', ...(o.defines || {}) }; if (o.inst) d.INST = 1; if (o.skin) d.SKIN = 1; const u = { uA: { value: o.a }, uB: { value: o.n }, uFA: { value: o.fa || null }, uFB: { value: o.fn || null }, uGlow: { value: o.glow || new THREE.Vector3(1, 0.62, 0.28) }, uObjA: { value: new THREE.Vector4(0, 0, 0, 1) }, uObjQ: { value: new THREE.Vector4(0, 0, 0, 1) }, uRow: { value: 0 }, uShells: { value: 10 }, uBones: shared.uBones, uVmProj: shared.uVmProj, uPal: shared.uPal, uDye: shared.uDye, uKA: shared.uKA, uKB: shared.uKB };
-  const vs = HEAD + VS.replace('uniform float uTime; uniform vec3 uWind,uCam;', 'uniform float uTime; uniform vec3 uWind,uCam;'), side = o.side ?? THREE.FrontSide; const m = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vs, fragmentShader: HEAD + WORLD + LIGHT + AUTUMN + FS, uniforms: lit(u), defines: d, side, ...(o.ghost ? { transparent: true, depthWrite: false } : {}) });
+  const vs = HEAD + VS.replace('uniform float uTime; uniform vec3 uWind,uCam;', 'uniform float uTime; uniform vec3 uWind,uCam;'), side = o.side ?? THREE.FrontSide, lite = LITE && !d.BAKE; const m = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: lite ? VS_L : vs, fragmentShader: lite ? (d.TREE || d.REED ? LEAF_L : FS_L) : HEAD + WORLD + LIGHT + AUTUMN + FS, uniforms: lit(u), defines: d, side, ...(o.ghost ? { transparent: true, depthWrite: false } : {}) });
   const depth = o.noDepth ? null : new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vs, fragmentShader: HEAD + DFS, uniforms: { ...u, uTime: U.uTime, uWind: U.uWind, uCam: U.uCam }, defines: d, side: o.shadowSide ?? THREE.DoubleSide, colorWrite: false }); for (const x of [m, depth]) if (x) x.defaultAttributeValues = { color: [0, 0, 0, 0], layer: [0], uv: [0, 0] }; m.userData.depth = depth; return m;
 }
 void GROUND; void HM;

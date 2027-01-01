@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { ITEMS } from './game/items.js';
 import { Gfx, U, early } from './gfx/gfx.js';
 import { initUniforms } from './gfx/uniforms.js';
-import { PRESETS, TOUCH, quality, settings, saveSettings, store } from './core/settings.js';
+import { PRESETS, TOUCH, LITE, quality, settings, saveSettings, store } from './core/settings.js';
 import { Input } from './core/input.js';
 import { Emitter, clamp, dist2, qaxis, stumble } from './core/util.js';
 import { loadAll } from './gfx/assets.js';
@@ -12,6 +12,7 @@ import { Sky } from './gfx/sky.js';
 import { Shadows } from './gfx/shadow.js';
 import { Terrain } from './gfx/terrain.js';
 import { Pipeline } from './gfx/pipeline.js';
+import { PhonePipeline } from './gfx/hafifhat.js';
 import { Water } from './gfx/water.js';
 import { Instances } from './gfx/instances.js';
 import { Flora } from './gfx/flora.js';
@@ -50,13 +51,13 @@ import { host } from './core/host.js';
 import { Audio } from './audio/audio.js';
 
 const P = new URLSearchParams(location.search), T0 = performance.now(), TEST = P.has('test'), log = (...a) => { if (TEST || P.has('log')) console.log(((performance.now() - T0) / 1000).toFixed(1) + 's', ...a); };
-const G = Object.assign(new Emitter(), { THREE, U, mobs: [], time: 0, busyUI: false, paused: false, torchOn: false, test: TEST }); window.KORADA = G; if (TEST) window.K = G;
+const G = Object.assign(new Emitter(), { THREE, U, mobs: [], time: 0, busyUI: false, paused: false, torchOn: false, test: TEST, faults: [] }); window.KORADA = G; if (TEST) window.K = G;
 const bar = document.getElementById('bar'), say = document.getElementById('loadtext'), step = (f, t) => { if (bar) bar.style.transform = `scaleX(${f})`; moved = performance.now(); if (t && say && t !== stage) { stage = t; say.textContent = t; host?.tell?.('adim', t); } };
 const fail = (t, card) => { over = true; document.getElementById('load').classList.add('bad'); if (say) say.textContent = t; host?.tell?.(card ? 'ekran' : 'hata', t); }; // card: the picture is what has failed, the program round the game tries another way of drawing
 let stage = '', moved = 0, over = false; const slowly = setInterval(() => { if (G.ready || over) { clearInterval(slowly); return; } const s = Math.round((performance.now() - moved) / 1000); if (s >= 20 && say) say.textContent = `${stage}. İlk açılış biraz sürebilir, bekle. (${s} sn)`; }, 1000); // a long wait says that it is one
 const breathe = () => new Promise((r) => setTimeout(r));
 
-function preset(g) { const q = P.get('q') || settings.preset || (Date.now() - settings.foundT < 6048e5 && settings.found); if (PRESETS[q]) return q; const s = g.gpu; if (g.soft) return 'low'; if (TOUCH) return /apple/i.test(s) ? 'medium' : 'low'; if (/rtx|radeon rx|radeon pro|apple m\d|arc(\(tm\))? a\d/i.test(s)) return 'high'; if (/intel|uhd|iris|mali|adreno|radeon(\(tm\))? (vega \d+ |r\d |\d+m |)graphics|geforce (mx|gt |[89][1-4]0m)/i.test(s)) return 'medium'; return /nvidia|geforce|radeon|amd/i.test(s) ? 'high' : 'medium'; } // graphics that share the memory of the processor get the middle one
+function preset(g) { const q = P.get('q') || settings.preset || (Date.now() - settings.foundT < 6048e5 && settings.found); if (PRESETS[q]) return q; const s = g.gpu; if (g.soft) return 'low'; if (TOUCH || LITE) return /apple|immortalis|xclipse|adreno[^\d]*(6[3-9]0|7[2-5]\d|8\d\d)|mali-g(7[6-9]|6[1-9]\d|7\d\d)/i.test(s) ? 'medium' : 'low'; if (/rtx|radeon rx|radeon pro|apple m\d|arc(\(tm\))? a\d/i.test(s)) return 'high'; if (/intel|uhd|iris|mali|adreno|radeon(\(tm\))? (vega \d+ |r\d |\d+m |)graphics|geforce (mx|gt |[89][1-4]0m)/i.test(s)) return 'medium'; return /nvidia|geforce|radeon|amd/i.test(s) ? 'high' : 'medium'; } // graphics that share the memory of the processor get the middle one
 
 function lost() { // the graphics driver took the picture away: save and start again, one step lighter if it happened soon
   if (!G.ready) { fail('Ekran kartı görüntüyü bıraktı. Başka programları kapatıp oyunu yeniden aç.', true); return; } if (G.lost) return; G.lost = true; if (!G.player.dead && !G.save.off) G.save.now(); if (G.net.live) store.set('korada.basla', 'online');
@@ -66,12 +67,16 @@ function lost() { // the graphics driver took the picture away: save and start a
 
 async function boot() {
   const cv = document.getElementById('view'); cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost(); }); let g; try { g = new Gfx(cv); } catch { fail(host ? 'Ekran kartı oyunu açamadı. Ekran kartı sürücüsünü güncelle.' : 'Ekran kartı oyunu açamadı. Ekran kartı sürücüsünü ve tarayıcını güncelle, donanım hızlandırmayı aç.', true); return; } if (!g.gl.createVertexArray) { fail('Bu oyun için WebGL 2 gerekiyor.', true); return; } host?.tell?.('kart', g.gpu);
-  initUniforms(); const name = preset(g), q = quality(name, g.soft && !P.has('q')); if (P.has('tex')) q.tex = +P.get('tex'); if (P.has('res')) settings.res = P.get('res'); Object.assign(G, { gfx: g, q, preset: name }); log('gpu', g.gpu, name); step(0.02, 'Ada yükleniyor'); const load = loadAll(g, q, (f) => step(0.02 + f * 0.8)); g.r.resetState(); for (const f of early) g.warm([f()].flat()); const sky = G.sky = new Sky(g, q), sh = G.sh = new Shadows(g, q); G.pipe = new Pipeline(g, q); G.pipe.scale = sharp(); const A = await load; G.packs = A.packs; G.tex = A.tex; log('assets', (A.texBytes / 1e6 | 0) + 'MB'); step(0.84, 'Dağlar yükseliyor'); await breathe();
+  if (LITE) g.r.debug.onShaderError = (gl, p, v, f) => { const t = [gl.getProgramInfoLog(p), gl.getShaderInfoLog(f), gl.getShaderInfoLog(v)].filter(Boolean).join(' ').trim() || 'bos'; G.faults.push(t.slice(0, 120)); if (/uniform vec4 uGL\[13\]/.test(gl.getShaderSource(f) || '')) G.noGround = true; console.error('SHADER', t); }; // what a phone cannot build is told on the page of the settings
+  initUniforms(); const name = preset(g), q = quality(name, g.soft && !P.has('q')); if (P.has('tex')) q.tex = +P.get('tex'); if (P.has('res')) settings.res = P.get('res'); Object.assign(G, { gfx: g, q, preset: name }); log('gpu', g.gpu, name); step(0.02, 'Ada yükleniyor'); const load = loadAll(g, q, (f) => step(0.02 + f * 0.8)); g.r.resetState(); for (const f of early) g.warm([f()].flat()); const sky = G.sky = new Sky(g, q), sh = G.sh = new Shadows(g, q); G.pipe = new (LITE ? PhonePipeline : Pipeline)(g, q); G.pipe.scale = sharp(); const A = await load; G.packs = A.packs; G.tex = A.tex; log('assets', (A.texBytes / 1e6 | 0) + 'MB'); step(0.84, 'Dağlar yükseliyor'); await breathe();
   const isl = G.isl = new Island(A.packs.world, A.m1, A.m2); setLayers(A.packs.props.head.layers); setModels(A.packs.props); G.ter = new Terrain(g, isl, A.tex.t); G.wat = new Water(g, isl, q); sky.update(true); step(0.88, 'Ormanlar büyüyor'); await breathe();
   const inst = G.inst = new Instances(sh); G.flora = new Flora(g, inst, A.tex, q, A.packs.trees); G.nat = new Nature(inst, isl, A.packs, A.tex, g, q); log('nature', G.nat.nodes.length); step(0.92, 'Harabeler kuruluyor'); await breathe(); G.phys = new Physics(isl); G.phys.nature = G.nat; G.wx = new Weather(sky, G.wat, isl); G.fx = new Fx(g, q); G.chars = new Chars(g, sh, A.packs, A.tex, q);
   const sc = G.scene = new THREE.Scene(); sc.matrixWorldAutoUpdate = false; sc.add(G.ter.mesh, sky.mesh, inst.scene, G.flora.grass.scene, G.chars.scene); G.cam = new THREE.PerspectiveCamera(settings.fov, 1, 0.06, 6000); G.fr = new THREE.Frustum(); G.m4 = new THREE.Matrix4();
   G.input = new Input(cv); G.net = new Online(G); G.audio = new Audio(G); G.use = new Usables(G); G.drops = new Drops(G); G.inv = new Inventory(G); G.ghost = new Ghost(G); G.build = new Build(G); G.deploy = new Deploy(G); G.sites = new Sites(G); G.trucks = new Trucks(G); G.forts = new Forts(G); G.camp = new Camp(G); G.boats = new Boats(G); G.flyers = new Flyers(G); step(0.96, 'Kurtlar uyanıyor'); await breathe(); G.player = new Player(G); G.signs = new Signs(G); G.boards = new Boards(G); G.vm = new ViewModel(g, G.chars, A.packs, A.tex); recolour(G); G.combat = new Combat(G); G.ai = new Mobs(G); G.horses = new Horses(G); G.events = new Events(G); G.ash = new AshShip(G); G.ui = new UI(G); G.save = new Save(G);
-  G.nat.blocked = (x, z) => G.build.covers(x, z) || G.sites.covers(x, z); G.nat.crags((x, z) => G.sites.covers(x, z) || G.forts.covers(x, z)); G.nat.litter((x, z) => G.sites.covers(x, z) || G.forts.covers(x, z)); G.nat.reeds((x, z) => G.sites.covers(x, z) || G.forts.covers(x, z)); G.deploy.fixtures(); log('crags', G.nat.nodes.length); size(); addEventListener('resize', size); log('built'); if (P.has('new')) G.save.wipe(); const how = store.get('korada.basla'), on = varMi && how === 'online', go = !on && (TEST ? !P.has('online') : !!how); store.del('korada.basla'); if (go) G.land(); else G.ui.home(); frame(1 / 60, true); G.ui.icons(); step(1, ''); await breathe(); document.getElementById('load').classList.add('done'); setTimeout(() => document.getElementById('load').remove(), 1400); G.input.active = true; G.ready = true; window.READY = true; log('ready'); host?.tell?.('hazir', name); if (on) G.ui.cover.join(); if (!TEST) { if (go) G.ui.begin(); last = performance.now(); requestAnimationFrame(loop); }
+  G.nat.blocked = (x, z) => G.build.covers(x, z) || G.sites.covers(x, z); G.nat.crags((x, z) => G.sites.covers(x, z) || G.forts.covers(x, z)); G.nat.litter((x, z) => G.sites.covers(x, z) || G.forts.covers(x, z)); G.nat.reeds((x, z) => G.sites.covers(x, z) || G.forts.covers(x, z)); G.deploy.fixtures(); log('crags', G.nat.nodes.length); size(); addEventListener('resize', size); log('built'); if (P.has('new')) G.save.wipe(); const how = store.get('korada.basla'), on = varMi && how === 'online', go = !on && (TEST ? !P.has('online') : !!how); store.del('korada.basla'); if (go) G.land(); else G.ui.home(); frame(1 / 60, true); if (LITE) proof(); G.ui.icons(); step(1, ''); await breathe(); document.getElementById('load').classList.add('done'); setTimeout(() => document.getElementById('load').remove(), 1400); G.input.active = true; G.ready = true; window.READY = true; log('ready'); host?.tell?.('hazir', name); if (on) G.ui.cover.join(); if (!TEST) { if (go) G.ui.begin(); last = performance.now(); requestAnimationFrame(loop); }
+}
+function proof() { // phones differ too much to trust them: is the picture there, and is the ground in it?
+  try { if (G.pipe.small && G.pipe.look() < 0.004) { G.faults.push('renk'); G.pipe.small = null; G.pipe.setScale(G.pipe.scale, true); frame(1 / 60, true); } const a = G.noGround ? 1 : G.ter.there(); /* a program that could not be built draws with the one before it: looking is not enough then */ if (a > 0.06) { G.ter.plain(); const b = G.ter.there(); G.faults.push(`yer:${Math.round(a * 100)}/${Math.round(b * 100)}`); } } catch (e) { stumble('proof', e); G.faults.push('bakma'); } log('proof', G.faults.join(', ') || 'ok');
 }
 function size() { const w = Math.max(2, innerWidth), h = Math.max(2, innerHeight); G.pipe.resize(w, h); G.cam.aspect = w / h; G.cam.updateProjectionMatrix(); G.ui?.resize?.(); }
 
@@ -104,9 +109,25 @@ export function frame(dt, first = false) {
 }
 // Keeps the game smooth without making it blurred: when frames take too long, first a few points fewer are drawn, which can hardly be seen, and then the next lighter setting takes over. Only the lightest one may go down
 // to half of the points per side. When there is room the points come back, and a number that was too much is not tried again for a while. If fewer points do not help at all, something else sets the pace (a browser saving power, for example) and the sharp picture comes back.
+const even = { cap: 0, scale: 0, sum: 0, n: 0, cpu: 0, base: 16.7, min: 99, last: 0, bad: 9, rest: 0, back: 30, up: false, good: 0, over: 0, from: 0, top: 0, steps: 0, flat: 0, hold: 180, at: 0, wait: 40, born: 0, off: 0 }; // see steady()
 let bad = 9, rest = 0, back = 20, worst = 0, up = false, born = 0, from = 0, same = 0, flat = 0, wait = 120;
-function sharp() { return settings.res === 'oto' ? G.q.scale : clamp(+settings.res || 1, 0.4, 1); } // the share of points the player wants, or the one of the setting
-G.sharpen = () => { bad = 9; rest = from = flat = worst = same = 0; back = 20; G.pipe.setScale(sharp()); };
+function sharp() { return settings.res === 'oto' ? (LITE && even.scale) || G.q.scale : clamp(+settings.res || 1, 0.4, 1); } // the share of points the player wants, or the one of the setting
+G.sharpen = () => { even.scale = 0; even.bad = bad = 9; rest = from = flat = worst = same = 0; back = 20; G.pipe.setScale(sharp()); };
+function beat(t) { const d = t - even.last; even.last = t; if (d > 5 && d < even.min) even.min = d; } // how often this screen changes its picture
+function steady(ms, cpu) { // phones: thirty even pictures a second, as sharp as that allows, are worth more than forty uneven ones. Sixty only where they hold by themselves, which is tried now and then
+  const E = even, now = performance.now(), p = G.pipe; E.born ||= now; if (now - E.born < 2500) return; E.sum += ms; E.cpu += cpu; E.n++; if (ms > (Math.ceil((1000 / (E.cap || 60) - 1) / E.base) + 0.5) * E.base) E.off++; if (E.sum < 1500) return; const m = E.sum / E.n, c = E.cpu / E.n, off = E.off / E.n; E.sum = E.cpu = E.n = E.off = 0; if (E.min < 40) E.base = clamp(E.min, 6.5, 17); E.min = 99; E.rest -= 1.5; if (!E.cap) { E.cap = 60; return; }
+  const goal = Math.ceil((1000 / E.cap - 1) / E.base) * E.base, late = off > 0.06, much = m > goal * 1.35, auto = settings.res === 'oto', s = p.scale, go = (v) => { p.setScale(v); E.scale = p.scale; };
+  if (late) {
+    E.good = 0; if (++E.over < (much ? 1 : 2)) return; E.over = 0; if (E.cap === 60) { E.cap = 30; if (E.at) E.wait = Math.min(900, E.wait * 2); E.at = now; return; }
+    if (!auto || (E.flat && now - E.flat < E.hold * 1000)) return; if (!E.steps) { E.from = m; E.top = s; }
+    if (E.steps > 1 && m > E.from * 0.94) { E.flat = now; E.hold = Math.min(1800, E.hold * 2); E.steps = 0; go(E.top); return; } /* fewer points do not help: the processor is what sets the pace, so the picture may as well be sharp */
+    if (s > G.q.least + 0.001) { E.steps++; if (E.up) E.back = Math.min(900, E.back * 2); E.up = false; E.bad = s; E.rest = E.back; go(Math.max(G.q.least, s - (much ? 0.12 : 0.06))); }
+    else { const L = Object.keys(PRESETS), next = settings.preset ? '' : L[L.indexOf(G.preset) - 1]; if (next && much) { E.scale = 0; G.ui.preset(next); settings.found = next; settings.foundT = Date.now(); saveSettings(); } else if (much && !next && !E.thin) { E.thin = true; G.q.veg *= 0.75; G.q.grass *= 0.5; } } /* the last thing that can go: some of the trees and half of the grass */
+  } else {
+    E.over = E.steps = 0; E.good++; if (auto && E.good > 3 && s < 0.99 && off < 0.02 && (s + 0.05 < E.bad - 0.03 || E.rest <= 0)) { E.good = 0; E.up = true; go(Math.min(1, s + 0.05)); return; }
+    if (E.cap === 30 && c < 13 && E.good > 5 && now - E.at > E.wait * 1000) { E.cap = 60; E.good = 0; }
+  }
+}
 function pace(ms) {
   const now = performance.now(); born ||= now; if (settings.res !== 'oto' || now - born < 5000 || (tune += ms) < 1300) return; const p = G.pipe, top = G.q.scale, L = Object.keys(PRESETS), next = settings.preset ? '' : L[L.indexOf(G.preset) - 1], least = next || avg > 36 ? G.q.least : Math.max(G.q.least, 0.58); rest -= tune / 1000; tune = 0;
   if (avg > 24) {
@@ -117,7 +138,7 @@ function pace(ms) {
   } else { worst = same = from = 0; if (avg < 17.6 && p.scale < top - 0.01 && (p.scale + 0.05 < bad - 0.005 || rest <= 0) && ++slow > 3) { slow = 0; up = true; p.setScale(Math.min(top, p.scale + 0.05)); } }
 }
 function loop(t) {
-  requestAnimationFrame(loop); if (document.hidden) { last = t; return; } let ms = t - last; if (settings.cap && ms < 1000 / settings.cap - 1) return; last = t; ms = Math.min(ms, 250); frame(Math.min(ms, 60) / 1000); avg += (ms - avg) * (ms > avg * 3 ? 0.012 : 0.05); G.fps = 1000 / avg; pace(ms);
+  requestAnimationFrame(loop); if (document.hidden) { last = t; return; } let ms = t - last; if (LITE) beat(t); const cap = settings.cap || even.cap; if (cap && ms < 1000 / cap - 1) return; last = t; ms = Math.min(ms, 250); const t0 = LITE ? performance.now() : 0; frame(Math.min(ms, 60) / 1000); avg += (ms - avg) * (ms > avg * 3 ? 0.012 : 0.05); G.fps = 1000 / avg; if (LITE) steady(ms, performance.now() - t0); else pace(ms);
 }
 if (TEST) { // hooks for automatic checks
   G.frame = (dt = 1 / 30) => frame(dt); let was = null; Object.defineProperty(G, 'hour', { set(h) { G.wx.hour = h; G.jump = true; G.stopClock = false; }, get() { return G.wx.hour; } });

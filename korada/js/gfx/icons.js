@@ -2,11 +2,12 @@
 import * as THREE from 'three';
 import { U } from './gfx.js';
 import { qrot, qmat, clamp, smooth } from '../core/util.js';
+import { LITE } from '../core/settings.js';
 
 const tents = {};
 function tent(soft) { // light of a white tent with two bright panels, stored like the sky maps
   if (tents[soft]) return tents[soft]; const n = 48, d = new Float32Array(n * n * 4); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let a = ((x + 0.5) / n) * 2 - 1, b = ((y + 0.5) / n) * 2 - 1; if (soft) { a = clamp((a * 0.5 + 0.5 - 0.0625) / 0.875) * 2 - 1; b = clamp((b * 0.5 + 0.5 - 0.0625) / 0.875) * 2 - 1; } let v = 1 - Math.abs(a) - Math.abs(b), X = a, Z = b; if (v < 0) { X = (1 - Math.abs(b)) * Math.sign(a || 1); Z = (1 - Math.abs(a)) * Math.sign(b || 1); } const l = Math.hypot(X, v, Z), up = v / l, k = soft ? 1.5 + 1.1 * up : 0.9 + 1.5 * smooth(-0.1, 0.8, up) + 5 * smooth(0.72, 0.8, (-X * 0.62 + v * 0.45 + Z * 0.62) / l) + 2.5 * smooth(0.82, 0.88, (X * 0.9 + v * 0.2 + Z * 0.35) / l), i = (y * n + x) * 4; d[i] = k; d[i + 1] = k * 0.99; d[i + 2] = k * 0.95; d[i + 3] = 1; }
-  const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat, THREE.FloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return (tents[soft] = t);
+  const t = new THREE.DataTexture(LITE ? Uint16Array.from(d, (v) => THREE.DataUtils.toHalfFloat(v)) : d, n, n, THREE.RGBAFormat, LITE ? THREE.HalfFloatType : THREE.FloatType); /* many phones cannot smooth 32 bit numbers and would read black */ t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return (tents[soft] = t);
 }
 export function studio() { // even light for pictures taken outside the world; returns the way back
   const keep = { S: U.uSunDir.value.clone(), C: U.uSunCol.value.clone(), I: U.uShInf.value.clone(), P: U.uCloudPar.value.clone(), cam: U.uCam.value.clone(), nl: U.uNL.value, w: U.uWet.value, a: U.uAshOn.value, sp: U.uSpC.value.w, irr: U.uIrr.value, env: U.uEnv.value };

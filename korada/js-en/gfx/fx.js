@@ -4,6 +4,9 @@ import { early, U } from './gfx.js';
 import { lit } from './uniforms.js';
 import { HEAD, WORLD, LIGHT } from './glsl.js';
 import { rng, TAU, clamp } from '../core/util.js';
+import { LITE } from '../core/settings.js';
+import { swap } from './hafif.js';
+import { HM } from './terrain.js';
 
 const R = rng(99);
 export const T = { smoke: 0, spark: 1, chunk: 2, flame: 3, flash: 4, leaf: 5, mist: 6, glow: 7, ember: 8, drop: 9, ring: 10, line: 11 };
@@ -28,7 +31,8 @@ void main(){ int ty=int(vK.x+.5); float se=vK.y,age=vK.z; float r=length(vU); fl
  else if(ty==10){ float n=vnoise(vU*7.+se*40.); float d=smoothstep(.95,.35,r+(n-.5)*.5); a*=d; c*=.35; }
  a*=soft; if(a<=.003)discard; float Tr; vec3 q=c; if(ad<.5)q=fogApply(c,vP,Tr); else { fogApply(vec3(0.),vP,Tr); q*=Tr; } o=vec4(q*a,a*(1.-ad)); }`;
 const BED = [[0, 0, 0.215], [0.15, -0.05, 0.165], [-0.13, 0.1, 0.16], [0.04, 0.16, 0.14], [-0.07, -0.15, 0.16], [-0.18, -0.05, 0.12], [0.13, 0.11, 0.13]]; // tongues of a wood fire: where in the pit and how tall
-const SRC = { glslVersion: THREE.GLSL3, vertexShader: HEAD + '#define VERT\n' + WORLD + LIGHT + VS, fragmentShader: HEAD + WORLD + LIGHT + FS }; early.push(() => new THREE.RawShaderMaterial(SRC));
+const SRC = LITE ? { glslVersion: THREE.GLSL3, vertexShader: HEAD + '#define VERT\n' + WORLD + LIGHT + HM + swap(VS, [['out float vZ;', 'out float vZ; out vec4 vF;'], ['vec4 v=viewMatrix*vec4(W,1.); vZ=-v.z;', 'vec4 v=viewMatrix*vec4(W,1.); vZ=ty==0||ty==6?(W.y-hm(W.xz))/max(a3.w,.02)+.1:1.; vF=fogV(W);']]), /* smoke thins out towards the ground, known from the map of heights */
+  fragmentShader: HEAD + 'uniform float uTime; in vec4 vF;\n' + swap(FS, [['uniform highp sampler2D uDep; uniform vec2 uRes; uniform vec4 uNF; float linD(float d){return uNF.x*uNF.y/(uNF.y-d*(uNF.y-uNF.x));}', ''], ['float D=linD(texelFetch(uDep,ivec2(gl_FragCoord.xy),0).r); float soft=sat((D-vZ)/max(vK.w,.02));', 'float soft=sat(vZ);'], ['float Tr; vec3 q=c; if(ad<.5)q=fogApply(c,vP,Tr); else { fogApply(vec3(0.),vP,Tr); q*=Tr; }', 'vec3 q=c*vF.a; if(ad<.5)q+=vF.rgb;']]) } : { glslVersion: THREE.GLSL3, vertexShader: HEAD + '#define VERT\n' + WORLD + LIGHT + VS, fragmentShader: HEAD + WORLD + LIGHT + FS }; early.push(() => new THREE.RawShaderMaterial(SRC));
 export class Fx {
   constructor(gfx, q) {
     this.g = gfx; this.q = q; const n = this.max = Math.round(1800 * q.parts); this.scene = new THREE.Scene(); this.scene.matrixWorldAutoUpdate = false; this.buf = new Float32Array(n * 16); this.list = []; this.stat = []; this.lights = []; this.pulse = []; this.wind = [0, 0]; this.marks = [];

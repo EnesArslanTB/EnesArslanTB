@@ -1,5 +1,8 @@
-// Shared GLSL. Every world material includes COMMON (uniforms + lighting).
-export const HEAD = /* glsl */`
+// Shared GLSL. Every world material includes COMMON (uniforms + lighting). Phones get lighter versions of the same functions from hafif.js.
+import { LITE } from '../core/settings.js';
+import { lightHead, LIGHT_L } from './hafif.js';
+
+const HEAD_PC = /* glsl */`
 precision highp float; precision highp int; precision highp sampler2D; precision highp sampler2DArray; precision highp sampler2DShadow; precision highp sampler3D;
 #define PI 3.14159265
 #define sat(x) clamp(x,0.,1.)
@@ -14,6 +17,7 @@ vec2 octE(vec3 n){n/=abs(n.x)+abs(n.y)+abs(n.z);vec2 o=n.y>=0.?n.xz:(1.-abs(n.zx
 vec3 octD(vec2 u){u=u*2.-1.;vec3 n=vec3(u.x,1.-abs(u.x)-abs(u.y),u.y);if(n.y<0.)n.xz=(1.-abs(n.zx))*vec2(n.x>=0.?1.:-1.,n.z>=0.?1.:-1.);return normalize(n);}
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 `;
+export const HEAD = LITE ? lightHead(HEAD_PC) : HEAD_PC;
 // uniforms shared by all world materials (same objects, see uniforms.js)
 export const WORLD = /* glsl */`
 uniform float uTime,uFrame,uWet,uAshOn,uSnow,uStorm,uMip; uniform vec3 uCam,uSunDir,uSunCol,uWind; uniform vec4 uFogA,uFogB; uniform vec3 uFogCol,uLava;
@@ -22,7 +26,7 @@ uniform sampler2D uTShadow,uCloudSh,uEnv,uIrr; uniform vec4 uCloudPar;
 uniform int uNL; uniform vec4 uLp[8]; uniform vec4 uLc[8]; uniform vec4 uSpP,uSpD,uSpC;
 uniform sampler2D uWN,uM1,uM2;
 `;
-export const LIGHT = /* glsl */`
+const LIGHT_PC = /* glsl */`
 #ifdef VERT
 #define RNDA .37
 #define RNDB .61
@@ -74,4 +78,5 @@ vec3 perturb(vec3 N,vec3 P,vec2 uv,vec2 nxy){ vec3 p1=dFdx(P),p2=dFdy(P); vec2 u
 void weather(inout vec3 alb,inout float rough,inout float metal,vec3 P,vec3 N,float sky){ float up=smoothstep(.35,.85,N.y)*sky; if(uAshOn>.01){ float n=vnoise(P.xz*3.1)+.5*vnoise(P.xz*11.); float a=smoothstep(1.35-uAshOn*1.3,1.55-uAshOn*1.1,n*.67+up*.75); alb=mix(alb,vec3(.105,.098,.095),a*.92); rough=mix(rough,.95,a); metal*=1.-a; }
   if(uWet>.01){ float w=uWet*mix(.35,1.,up)*sky; alb*=mix(1.,.55,w*(1.-metal)); rough=mix(rough,max(.12,rough*.42),w*.85); } }
 `;
+export const LIGHT = LITE ? LIGHT_L : LIGHT_PC;
 export const FULL_VS = /* glsl */`out vec2 vUv; void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);vUv=p;gl_Position=vec4(p*2.-1.,0.,1.);}`;
