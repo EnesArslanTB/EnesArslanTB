@@ -2,6 +2,7 @@
 import { el } from './hud.js';
 import { clamp, lerp } from '../core/util.js';
 import { host, lang } from '../core/host.js';
+import { TOUCH } from '../core/settings.js';
 import { SURUM } from '../net/adres.js';
 import { NEWS } from './news.js';
 import { durum, giris, hesap, neden, unut, varMi } from '../net/giris.js';
@@ -31,7 +32,7 @@ export class Cover {
     const G = this.G, R = this.root, me = varMi ? hesap() : null, go = R.querySelector('.go'), sign = varMi && !me; R.classList.toggle('sign', sign); this.tell(this.word || '', this.bad); this.word = ''; const rest = [['dil', 'English', '']]; if (host) rest.push(['cik', 'Çık', '']); const row = (l) => l.map((q) => (q ? `<button data-a="${q[0]}" class="${q[2]}">${q[1]}</button>` : '<i></i>')).join('');
     const k = G.landed ? { day: G.wx.day + 1, x: G.player.pos[0], z: G.player.pos[2] } : G.save.peek(), d = G.landed ? this.ui.was[0] + 1 : k ? k.day : 0, c = varMi ? '' : 'pri', solo = []; if (k) solo.push(['devam', `${varMi ? 'İnternetsiz devam et' : 'Devam et'}<span>${d}. gün, ${G.isl.region(k.x, k.z)}</span>`, c], ['yeni', this.sure ? 'Emin misin? Eski oyunun silinir' : varMi ? 'İnternetsiz yeni oyun' : 'Yeni oyun', this.sure ? 'warn' : '']); else solo.push(['yeni', varMi ? 'İnternetsiz oyna' : 'Oyna', c]); if (varMi && !this.cut && !G.landed) solo.length = 0; /* alone only when the shared island cannot be reached */
     if (sign) { R.querySelector('p').textContent = 'İsmini ve şifreni yaz. İsmin yeniyse hesabın hemen açılır.'; go.innerHTML = '<form><label><span>İsim</span><input name="ad" maxlength="16" autocomplete="username" spellcheck="false" enterkeyhint="next"></label><label><span>Şifre</span><input name="sifre" type="password" maxlength="64" autocomplete="current-password" enterkeyhint="go"></label><button type="submit" class="pri">Giriş yap</button></form>' + row([null, ['goz', 'Şifreyi göster', ''], ...solo, ...rest]); return; }
-    const l = me ? [['online', 'Oyna', 'pri'], ...solo, null] : solo; l.push(['gor', 'Görünüm', ''], ['ayar', 'Ayarlar', ''], ['tus', 'Tuşlar ve ipuçları', ''], ['kim', 'Emeği geçenler', '']); if (me) l.push(['hesap', 'Hesap değiştir<span></span>', '']); l.push(...rest);
+    const l = me ? [['online', 'Oyna', 'pri'], ...solo, null] : solo; l.push(['gor', 'Görünüm', ''], ['ayar', 'Ayarlar', ''], ['tus', TOUCH ? 'Düğmeler ve ipuçları' : 'Tuşlar ve ipuçları', ''], ['kim', 'Emeği geçenler', '']); if (me) l.push(['hesap', 'Hesap değiştir<span></span>', '']); l.push(...rest);
     R.querySelector('p').textContent = 'Volkanik bir adada hayatta kal, üssünü kur, sönmüş feneri yeniden yak.'; go.innerHTML = row(l); if (me) go.querySelector('[data-a=hesap] span').textContent = me.ad;
   }
   async sign(f) { // name and password; the island is asked at once, so that a mistake shows here and not later

@@ -2,6 +2,7 @@
 import { el } from './hud.js';
 import { clamp, lerp } from '../core/util.js';
 import { host, lang } from '../core/host.js';
+import { TOUCH } from '../core/settings.js';
 import { SURUM } from '../net/adres.js';
 import { NEWS } from './news.js';
 import { durum, giris, hesap, neden, unut, varMi } from '../net/giris.js';
@@ -31,7 +32,7 @@ export class Cover {
     const G = this.G, R = this.root, me = varMi ? hesap() : null, go = R.querySelector('.go'), sign = varMi && !me; R.classList.toggle('sign', sign); this.tell(this.word || '', this.bad); this.word = ''; const rest = [['dil', 'Türkçe', '']]; if (host) rest.push(['cik', 'Quit', '']); const row = (l) => l.map((q) => (q ? `<button data-a="${q[0]}" class="${q[2]}">${q[1]}</button>` : '<i></i>')).join('');
     const k = G.landed ? { day: G.wx.day + 1, x: G.player.pos[0], z: G.player.pos[2] } : G.save.peek(), d = G.landed ? this.ui.was[0] + 1 : k ? k.day : 0, c = varMi ? '' : 'pri', solo = []; if (k) solo.push(['devam', `${varMi ? 'Continue offline' : 'Continue'}<span>Day ${d}, ${G.isl.region(k.x, k.z)}</span>`, c], ['yeni', this.sure ? 'Sure? Your old game is deleted' : varMi ? 'New game offline' : 'New game', this.sure ? 'warn' : '']); else solo.push(['yeni', varMi ? 'Play offline' : 'Play', c]); if (varMi && !this.cut && !G.landed) solo.length = 0; /* alone only when the shared island cannot be reached */
     if (sign) { R.querySelector('p').textContent = 'Type your name and password. If the name is new, your account is opened right away.'; go.innerHTML = '<form><label><span>Name</span><input name="ad" maxlength="16" autocomplete="username" spellcheck="false" enterkeyhint="next"></label><label><span>Password</span><input name="sifre" type="password" maxlength="64" autocomplete="current-password" enterkeyhint="go"></label><button type="submit" class="pri">Sign in</button></form>' + row([null, ['goz', 'Show password', ''], ...solo, ...rest]); return; }
-    const l = me ? [['online', 'Play', 'pri'], ...solo, null] : solo; l.push(['gor', 'Looks', ''], ['ayar', 'Settings', ''], ['tus', 'Controls and tips', ''], ['kim', 'Credits', '']); if (me) l.push(['hesap', 'Change account<span></span>', '']); l.push(...rest);
+    const l = me ? [['online', 'Play', 'pri'], ...solo, null] : solo; l.push(['gor', 'Looks', ''], ['ayar', 'Settings', ''], ['tus', TOUCH ? 'Buttons and tips' : 'Controls and tips', ''], ['kim', 'Credits', '']); if (me) l.push(['hesap', 'Change account<span></span>', '']); l.push(...rest);
     R.querySelector('p').textContent = 'Survive a volcanic island, build your base, relight the dead lighthouse.'; go.innerHTML = row(l); if (me) go.querySelector('[data-a=hesap] span').textContent = me.ad;
   }
   async sign(f) { // name and password; the island is asked at once, so that a mistake shows here and not later
