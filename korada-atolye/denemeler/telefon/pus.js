@@ -1,0 +1,3 @@
+// one figure in the shade, the same sight on two pages: how much veil lies over it
+const D='/tmp/claude-0/s/501060920150/scratchpad/yk/h/', T=window.TAG; clearFig(); K.fly(null); K.noWild=true; K.ai.clear(); K.player.god=true; K.hideArms=true; await SIZE(915,412); K.settings.fov=75; K.wx.day=0; K.set({third:false}); const P=K.player; for(let i=0;i<K.inv.belt.s.length;i++)K.inv.belt.s[i]=null;
+K.stopClock=false; K.wx.hour=8.25; K.jump=true; P.spawn(70,346.5,Math.PI); await run(0.6,0.05); K.stopClock=true; await stand('hero',70,352,0,'idle',0); look(70,gy(70,352)+1.25,352); const r=await pic(D+T+'_pus.png',window.NP||6); return [r,K.wx.hour,P.pos.map(x=>+x.toFixed(2)),K.pipe.w,K.pipe.h];
