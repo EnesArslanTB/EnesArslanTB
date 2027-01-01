@@ -98,7 +98,8 @@ Toplanan malzemeyle ve hikâye parçalarıyla ilgili görevler, keşfedilen yerl
 1. Kullanıcının istemesi beklenen: 15-20 saniyelik ilk tanıtım videosu (önerildi, istenmedi).
 2. itch.io sayfası hazır: `korada-itch/` (kapak, 12 resim, Türkçe + İngilizce yazı, `REHBER.txt`), kullanıcıya gönderildi. Karakter değişti, sayfa herkese açılabilir; yalnız 0.23.0 ve sonrasının dosyası yüklenir (eskilerin içinde eski karakter var). CrazyGames yalnız tarayıcı oyunu alır. Resim araçları `denemeler/resim/itch/`.
    Tanıtım rehberi: `korada-itch/TANITIM.txt` (30 Aralık 2026). O gün bakılanlar: Discord Türkiye'de kapalı; 1 Kasım 2026'dan beri 15 yaş altına sosyal medya hesabı yasak; 7578 sayılı Kanun'da yaş derecesi görevi "oyun platformu"nun, geliştiricinin değil (yönetmelik çıkmamıştı, avukat görüşü değil); Technopat'ın bazı bölümlerinde yapay zekâ ile yapılan uygulamaların tanıtımı yasak.
-3. Tam Unity (C#) sürümü, aşağıda.
+3. Telefona kurma (1 Ocak 2027, kullanıcı sordu): adımlar `korada-uygulama/android/OKU.txt`'de, sonraki pakette zip'e girer. Google'ın geliştirici doğrulaması Ocak 2027'den başlayarak bütün ülkelere yayılıyor (Türkiye için tarih yok): kayıtsız geliştiricinin APK'sı varsayılan olarak engellenir, telefon sahibi geliştirici seçeneklerinden bir kereye mahsus 24 saat bekleyerek açabilir. Ücretsiz "limited distribution" hesabı 50 cihaza kadar izin verir (kimlik istemez; iki adımlı doğrulama ve Google ödeme profili ister), tam hesap 25 dolar ve kimlik doğrulaması. Kaynak: developer.android.com/developer-verification. Hesabı ancak kullanıcı açabilir. Samsung'da Otomatik Engelleyici açıkken hiç APK kurulmaz.
+4. Tam Unity (C#) sürümü, aşağıda.
 
 ## Tam Unity sürümü (ara verildi)
 - `korada-unity/`: Unity projesi (6000.7.1f1), adı artık Kamoda. Güncel oyunu kendi penceresinde açar, online da çalışır (sayfa `?pencere=1` ile açılınca `host` vardır). Paket: `sh korada-unity/guncelle.sh cikti.zip`.

@@ -1,11 +1,17 @@
 KAMODA - ANDROID TELEFON VE TABLET
 
 Kurmak için
-1. KAMODA-Android.zip dosyasını telefona indir. Bilgisayara indirdiysen kabloyla, WhatsApp'tan kendine göndererek ya da Drive ile telefona aktar.
-2. Telefondaki "Dosyalarım" (ya da "Dosyalar") uygulamasında zip'e dokun, "Çıkart" de.
-3. Çıkan KAMODA-Android dosyasına dokun.
-4. Telefon "bilinmeyen uygulama" derse Ayarlar'a bas, izni aç, geri dön ve "Yükle" de.
-5. Play Protect sorarsa "Ayrıntılar", sonra "Yine de yükle" de. Bu soru, oyunun Play Store'dan gelmediğini söyler.
+1. Bilgisayarda KAMODA-Android.zip dosyasına sağ tıkla, "Tümünü ayıkla" de. İçinden KAMODA-Android.apk çıkar.
+2. Bu dosyayı telefona gönder: WhatsApp'tan kendine at, kabloyla kopyala ya da Drive'a koy.
+   (Zip doğrudan telefondaysa "Dosyalarım" ya da "Dosyalar" uygulamasında ona dokun, "Çıkart" de.)
+3. Telefonda KAMODA-Android dosyasına dokun.
+4. Telefon "bilinmeyen uygulama" derse Ayarlar'a bas, "Bu kaynaktan izin ver"i aç, geri dön ve "Yükle" de.
+5. Play Protect sorarsa taramasına izin ver. Engellendi derse "Ayrıntılar", sonra "Yine de yükle" de. Bu soru, oyunun Play Store'dan gelmediğini söyler.
+
+Kurulmuyorsa
+Samsung'da: Ayarlar > Güvenlik ve gizlilik > Otomatik Engelleyici'yi kapat, oyunu kur, sonra yeniden aç.
+"Geliştirici doğrulanmadı" gibi bir yazı çıkarsa: bu, Google'ın 2027'de ülke ülke başlattığı yeni kuraldır. Bu dosyayı sana verene haber ver.
+iPhone'a kurulmaz, yalnız Android içindir.
 
 Oynamak için
 Bilgisayardaki isim ve şifrenle giriş yap: aynı karakter, aynı ev, aynı ada, aynı arkadaşlar. İnternet gerekir.
